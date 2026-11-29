@@ -553,7 +553,9 @@ type AdderArgs<E extends (...args: any) => any, ListBody extends boolean> = E ex
 } ? [
     BodyArgs<Parameters<E>, true>
 ] extends [never] ? NoCall : KeepUnion<BodyArgs<Parameters<E>, ListBody>> : NoCall;
-/** Resolved value of a (union member) endpoint: its schema's, or its own when it has none */
+/** Resolved value of a (union member) endpoint: its schema's, or its own when it has none
+ *
+ * Not EndpointData: this also covers plain functions with no `schema` member */
 type SchemaResult<E extends (...args: any) => any> = E extends {
     schema: infer S;
 } ? [

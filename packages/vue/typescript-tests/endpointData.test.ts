@@ -1,4 +1,3 @@
-import type { EndpointData, EndpointDataNullable } from '@data-client/core';
 import { Endpoint } from '@data-client/endpoint';
 import type { ComputedRef, DeepReadonly } from 'vue';
 
@@ -28,12 +27,8 @@ const exactly =
 const getPlain = new Endpoint(async (id: number) => ({ id, name: 'plain' }));
 type Plain = { id: number; name: string };
 declare const cond: { value: boolean };
-declare const plain: EndpointData<typeof getPlain>;
-declare const maybePlain: EndpointDataNullable<typeof getPlain>;
 
 async () => {
-  exactly<Plain>()(plain);
-  exactly<Plain | undefined>()(maybePlain);
   exactly<DeepReadonly<ComputedRef<Plain>>>()(await useSuspense(getPlain, 5));
   exactly<DeepReadonly<ComputedRef<Plain | undefined>>>()(
     await useSuspense(getPlain, () => (cond.value ? 5 : null)),

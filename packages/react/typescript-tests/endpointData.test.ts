@@ -86,9 +86,7 @@ assert<
   exactly<CoolerArticle | undefined>()(
     controller.getResponse(getArticle, { id: 5 }, state).data,
   );
-  exactly<Plain | undefined>()(
-    snap.getResponse(getPlain, id === null ? null : id).data,
-  );
+  exactly<Plain | undefined>()(snap.getResponse(getPlain, id).data);
   exactly<CoolerArticle | undefined>()(
     snap.getResponseMeta(getArticle, null).data,
   );
@@ -105,15 +103,15 @@ assert<
 // react hooks (web and native)
 () => {
   exactly<Plain>()(useSuspense(getPlain, 5));
-  exactly<Plain | undefined>()(useSuspense(getPlain, id === null ? null : id));
+  exactly<Plain | undefined>()(useSuspense(getPlain, id));
   exactly<CoolerArticle | undefined>()(useSuspenseNative(getArticle, null));
   exactly<Plain>()(useLive(getPlain, 5));
   // useFetch keeps its own conditional (see plans/next-breaking-release.md)
   useFetch(getPlain, 5) satisfies PromiseLike<Plain>;
   useFetch(getPlain, null) satisfies undefined | PromiseLike<Plain | undefined>;
-  exactly<Plain | undefined>()(useCache(getPlain, id === null ? null : id));
+  exactly<Plain | undefined>()(useCache(getPlain, id));
   exactly<CoolerArticle | undefined>()(useCache(getArticle, { id: 5 }));
-  exactly<Plain | undefined>()(useDLE(getPlain, id === null ? null : id).data);
+  exactly<Plain | undefined>()(useDLE(getPlain, id).data);
   exactly<CoolerArticle | undefined>()(
     useDLENative(getArticle, id === null ? null : { id }).data,
   );
