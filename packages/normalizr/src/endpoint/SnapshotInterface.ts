@@ -3,6 +3,7 @@ import type { ErrorTypes } from './ErrorTypes.js';
 import type { ExpiryStatusInterface } from '../Expiry.js';
 import { Queryable } from '../interface.js';
 import { DenormalizeNullable } from '../types.js';
+import type { ResolveType } from './utility.js';
 
 export interface SnapshotInterface {
   /**
@@ -15,7 +16,7 @@ export interface SnapshotInterface {
     endpoint: E,
     ...args: readonly any[]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: ResponseData<E>;
     expiryStatus: ExpiryStatusInterface;
     expiresAt: number;
   };
@@ -30,7 +31,7 @@ export interface SnapshotInterface {
     endpoint: E,
     ...args: readonly any[]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: ResponseData<E>;
     expiryStatus: ExpiryStatusInterface;
     expiresAt: number;
   };
@@ -65,3 +66,13 @@ export interface SnapshotInterface {
   readonly fetchedAt: number;
   readonly abort: Error;
 }
+
+/** `data` from getResponse(): what the endpoint resolves to when it has no schema.
+ * Endpoint objects that are not callable have no resolve type, so their data is `undefined`.
+ */
+type ResponseData<E extends Pick<EndpointInterface, 'schema'>> =
+  E['schema'] extends undefined | null ?
+    E extends (...args: any) => any ?
+      ResolveType<E> | undefined
+    : undefined
+  : DenormalizeNullable<E['schema']>;

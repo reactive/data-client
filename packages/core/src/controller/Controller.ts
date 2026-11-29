@@ -47,7 +47,9 @@ import { initialState } from '../state/reducer/createReducer.js';
 import selectMeta from '../state/selectMeta.js';
 import type { ActionTypes, State } from '../types.js';
 
-/** `data` from getResponse(): what the endpoint resolves to when it has no schema */
+/** `data` from getResponse(): what the endpoint resolves to when it has no schema.
+ * Endpoint objects that are not callable have no resolve type, so their data is `undefined`.
+ */
 type ResponseData<E extends Pick<EndpointInterface, 'schema'>> =
   E['schema'] extends undefined | null ?
     E extends (...args: any) => any ?

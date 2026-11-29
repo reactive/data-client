@@ -1,12 +1,16 @@
 ---
 '@data-client/core': patch
+'@data-client/endpoint': patch
+'@data-client/rest': patch
+'@data-client/graphql': patch
+'@data-client/normalizr': patch
 '@data-client/react': patch
 '@data-client/vue': patch
 ---
 
 Fix `Controller.getResponse()` and `getResponseMeta()` typing `data` as `undefined` for endpoints without a schema
 
-`data` is now typed as the endpoint's resolved value or `undefined`, like `useCache()`. This also fixes `Snapshot.getResponse()` and `Snapshot.getResponseMeta()`.
+`data` is now typed as the endpoint's resolved value or `undefined`, like `useCache()`. This also fixes `Snapshot.getResponse()` and `Snapshot.getResponseMeta()`, including the snapshot that update functions such as `getOptimisticResponse()` receive.
 
 ```ts
 import { Endpoint } from '@data-client/endpoint';
