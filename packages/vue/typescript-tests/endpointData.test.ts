@@ -4,6 +4,7 @@ import type { ComputedRef, DeepReadonly } from 'vue';
 
 import useCache from '../src/consumers/useCache';
 import useDLE from '../src/consumers/useDLE';
+import useFetch from '../src/consumers/useFetch';
 import useLive from '../src/consumers/useLive';
 import useSuspense from '../src/consumers/useSuspense';
 
@@ -45,4 +46,5 @@ async () => {
     useDLE(getPlain, () => (cond.value ? 5 : null)).data.value,
   );
   exactly<Plain | undefined>()(useDLE(getPlain, 5).data.value);
+  exactly<Plain>()(await useFetch(getPlain, 5).value);
 };

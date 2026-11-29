@@ -23,13 +23,13 @@ const ENDPOINT_DATA_SYNTAX_RULES = [
   {
     selector: 'TSConditionalType[checkType.indexType.literal.value="schema"]',
     message:
-      "Use EndpointData, EndpointDataNullable or ResultEntry from @data-client/normalizr instead of a hand-written E['schema'] conditional, so every API types endpoint data the same way.",
+      "Use EndpointData, EndpointDataNullable or ResultEntry (from @data-client/normalizr, or @data-client/core in react and vue) instead of a hand-written E['schema'] conditional, so every API types endpoint data the same way.",
   },
   {
     selector:
       'TSTypeReference[typeName.name=/^(Denormalize|DenormalizeNullable|Normalize)$/] > TSTypeParameterInstantiation > TSIndexedAccessType[indexType.literal.value="schema"]',
     message:
-      "Denormalize<E['schema']> is wrong for endpoints without a schema. Use EndpointData, EndpointDataNullable or ResultEntry from @data-client/normalizr.",
+      "Denormalize<E['schema']> is wrong for endpoints without a schema. Use EndpointData, EndpointDataNullable or ResultEntry (from @data-client/normalizr, or @data-client/core in react and vue).",
   },
 ];
 

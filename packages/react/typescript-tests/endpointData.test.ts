@@ -14,6 +14,7 @@ import { CoolerArticle, CoolerArticleResource } from '__tests__/new';
 import useCache from '../src/hooks/useCache';
 import useDLE from '../src/hooks/useDLE';
 import useDLENative from '../src/hooks/useDLE.native';
+import useFetch from '../src/hooks/useFetch';
 import useLive from '../src/hooks/useLive';
 import useSuspense from '../src/hooks/useSuspense';
 import useSuspenseNative from '../src/hooks/useSuspense.native';
@@ -69,6 +70,9 @@ assert<
 // (endpoint's DenormalizeNullable keeps nested members, so entity results
 // differ between the mirrors by design; compare schema-less only)
 assert<
+  Eq<Ep.EndpointData<typeof getArticle>, N.EndpointData<typeof getArticle>>
+>();
+assert<
   Eq<Ep.ResultEntry<typeof getArticle>, N.ResultEntry<typeof getArticle>>
 >();
 
@@ -94,6 +98,8 @@ assert<
   // @ts-expect-error not any, and may be undefined
   g.title;
   exactly<Promise<Plain>>()(controller.fetchIfStale(getPlain, 5));
+  exactly<Promise<Plain>>()(controller.fetch(getPlain, 5));
+  exactly<Promise<CoolerArticle>>()(controller.fetch(getArticle, { id: 5 }));
 };
 
 // react hooks (web and native)
@@ -102,6 +108,9 @@ assert<
   exactly<Plain | undefined>()(useSuspense(getPlain, id === null ? null : id));
   exactly<CoolerArticle | undefined>()(useSuspenseNative(getArticle, null));
   exactly<Plain>()(useLive(getPlain, 5));
+  // useFetch keeps its own conditional (see plans/next-breaking-release.md)
+  useFetch(getPlain, 5) satisfies PromiseLike<Plain>;
+  useFetch(getPlain, null) satisfies undefined | PromiseLike<Plain | undefined>;
   exactly<Plain | undefined>()(useCache(getPlain, id === null ? null : id));
   exactly<CoolerArticle | undefined>()(useCache(getArticle, { id: 5 }));
   exactly<Plain | undefined>()(useDLE(getPlain, id === null ? null : id).data);
