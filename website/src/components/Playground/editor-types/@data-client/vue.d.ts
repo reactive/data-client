@@ -1,6 +1,6 @@
 import * as _data_client_core from '@data-client/core';
-import { __INTERNAL__, actions, applyManager, createReducer, initManager, EndpointInterface, FetchFunction, Schema, ResolveType, Denormalize, DenormalizeNullable, Queryable, SchemaArgs, ErrorTypes, Controller, DevToolsManager, DevToolsConfig, NetworkManager, SubscriptionManager, Manager, State, GCInterface } from '@data-client/core';
-export { AbstractInstanceType, ActionTypes, Controller, CreateCountRef, DataClientDispatch, DefaultConnectionListener, Denormalize, DenormalizeNullable, DevToolsManager, Dispatch, EndpointExtraOptions, EndpointInterface, EntityInterface, ErrorTypes, ExpiryStatus, FetchAction, FetchFunction, GCInterface, GCOptions, GCPolicy, GenericDispatch, InvalidateAction, LogoutManager, Manager, Middleware, MiddlewareAPI, NetworkError, NetworkManager, Normalize, NormalizeNullable, PK, PollingSubscription, Queryable, ResetAction, ResolveType, Schema, SchemaArgs, SchemaClass, SetAction, SetResponseAction, State, SubscribeAction, SubscriptionManager, UnknownError, UnsubscribeAction, UpdateFunction, actionTypes } from '@data-client/core';
+import { __INTERNAL__, actions, applyManager, createReducer, initManager, EndpointInterface, FetchFunction, Schema, EndpointData, EndpointDataNullable, Queryable, SchemaArgs, DenormalizeNullable, ResolveType, ErrorTypes, Controller, DevToolsManager, DevToolsConfig, NetworkManager, SubscriptionManager, Manager, State, GCInterface } from '@data-client/core';
+export { AbstractInstanceType, ActionTypes, Controller, CreateCountRef, DataClientDispatch, DefaultConnectionListener, Denormalize, DenormalizeNullable, DevToolsManager, Dispatch, EndpointData, EndpointDataNullable, EndpointExtraOptions, EndpointInterface, EntityInterface, ErrorTypes, ExpiryStatus, FetchAction, FetchFunction, GCInterface, GCOptions, GCPolicy, GenericDispatch, InvalidateAction, LogoutManager, Manager, Middleware, MiddlewareAPI, NetworkError, NetworkManager, Normalize, NormalizeNullable, PK, PollingSubscription, Queryable, ResetAction, ResolveType, Schema, SchemaArgs, SchemaClass, SetAction, SetResponseAction, State, SubscribeAction, SubscriptionManager, UnknownError, UnsubscribeAction, UpdateFunction, actionTypes } from '@data-client/core';
 import { MaybeRefOrGetter, DeepReadonly, ComputedRef, Ref, App, ShallowRef } from 'vue';
 
 declare const initialState: _data_client_core.State<unknown>;
@@ -35,8 +35,8 @@ type MaybeRefsOrGettersNullable<T extends readonly any[]> = {
  * @throws {Promise} If data is not yet available.
  * @throws {NetworkError} If fetch fails.
  */
-declare function useSuspense<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGetters<Parameters<E>>): Promise<DeepReadonly<ComputedRef<E['schema'] extends undefined | null ? ResolveType<E> : Denormalize<E['schema']>>>>;
-declare function useSuspense<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGettersNullable<Parameters<E>> | readonly [null]): Promise<DeepReadonly<ComputedRef<E['schema'] extends undefined | null ? ResolveType<E> | undefined : DenormalizeNullable<E['schema']>>>>;
+declare function useSuspense<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGetters<Parameters<E>>): Promise<DeepReadonly<ComputedRef<EndpointData<E>>>>;
+declare function useSuspense<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGettersNullable<Parameters<E>> | readonly [null]): Promise<DeepReadonly<ComputedRef<EndpointDataNullable<E>>>>;
 
 /**
  * Keeps a resource fresh by subscribing to updates.
@@ -61,8 +61,8 @@ declare function useQuery<S extends Queryable>(schema: S, ...args: MaybeRefsOrGe
  * @throws {Promise} If data is not yet available.
  * @throws {NetworkError} If fetch fails.
  */
-declare function useLive<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGetters<Parameters<E>>): Promise<DeepReadonly<ComputedRef<E['schema'] extends undefined | null ? ResolveType<E> : Denormalize<E['schema']>>>>;
-declare function useLive<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGettersNullable<Parameters<E>> | readonly [null]): Promise<DeepReadonly<ComputedRef<E['schema'] extends undefined | null ? ResolveType<E> | undefined : DenormalizeNullable<E['schema']>>>>;
+declare function useLive<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGetters<Parameters<E>>): Promise<DeepReadonly<ComputedRef<EndpointData<E>>>>;
+declare function useLive<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGettersNullable<Parameters<E>> | readonly [null]): Promise<DeepReadonly<ComputedRef<EndpointDataNullable<E>>>>;
 
 /**
  * Takes an async function and tracks resolution as a boolean.
@@ -106,7 +106,7 @@ type FetchPromise<T = any> = Promise<T> & {
  * Fetch an Endpoint if it is not in cache or stale.
  * @see https://dataclient.io/docs/api/useFetch
  */
-declare function useFetch<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGetters<Parameters<E>>): Readonly<Ref<FetchPromise<E['schema'] extends undefined | null ? ResolveType<E> : Denormalize<E['schema']>>>>;
+declare function useFetch<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGetters<Parameters<E>>): Readonly<Ref<FetchPromise<EndpointData<E>>>>;
 declare function useFetch<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGettersNullable<Parameters<E>> | readonly [null]): Readonly<Ref<FetchPromise<E['schema'] extends undefined | null ? ResolveType<E> : DenormalizeNullable<E['schema']>> | undefined>>;
 
 /**
@@ -115,20 +115,20 @@ declare function useFetch<E extends EndpointInterface<FetchFunction, Schema | un
  * `useCache` is globally memoized.
  * @see https://dataclient.io/docs/api/useCache
  */
-declare function useCache<E extends Pick<EndpointInterface<FetchFunction, Schema | undefined, undefined | boolean>, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: MaybeRefsOrGetters<Parameters<E['key']>>): ComputedRef<E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : any : DenormalizeNullable<E['schema']>>;
-declare function useCache<E extends Pick<EndpointInterface<FetchFunction, Schema | undefined, undefined | boolean>, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: MaybeRefsOrGettersNullable<Parameters<E['key']>> | readonly [null]): ComputedRef<E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : any : DenormalizeNullable<E['schema']>>;
+declare function useCache<E extends Pick<EndpointInterface<FetchFunction, Schema | undefined, undefined | boolean>, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: MaybeRefsOrGetters<Parameters<E['key']>>): ComputedRef<EndpointDataNullable<E>>;
+declare function useCache<E extends Pick<EndpointInterface<FetchFunction, Schema | undefined, undefined | boolean>, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: MaybeRefsOrGettersNullable<Parameters<E['key']>> | readonly [null]): ComputedRef<EndpointDataNullable<E>>;
 
 /**
  * Use async data with { data, loading, error } (DLE)
  * @see https://dataclient.io/docs/api/useDLE
  */
 declare function useDLE<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGetters<Parameters<E>>): {
-    data: ComputedRef<E['schema'] extends undefined | null ? ResolveType<E> | undefined : Denormalize<E['schema']> | DenormalizeNullable<E['schema']>>;
+    data: ComputedRef<EndpointData<E> | EndpointDataNullable<E>>;
     loading: ComputedRef<boolean>;
     error: ComputedRef<ErrorTypes | undefined>;
 };
 declare function useDLE<E extends EndpointInterface<FetchFunction, Schema | undefined, undefined | false>>(endpoint: E, ...args: MaybeRefsOrGettersNullable<Parameters<E>> | readonly [null]): {
-    data: ComputedRef<E['schema'] extends undefined | null ? ResolveType<E> | undefined : DenormalizeNullable<E['schema']>>;
+    data: ComputedRef<EndpointDataNullable<E>>;
     loading: ComputedRef<boolean>;
     error: ComputedRef<ErrorTypes | undefined>;
 };

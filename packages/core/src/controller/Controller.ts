@@ -17,6 +17,8 @@ import {
   FetchFunction,
   ResolveType,
   DenormalizeNullable,
+  EndpointData,
+  EndpointDataNullable,
   EntityPath,
   MemoCache,
   denormalize,
@@ -184,10 +186,7 @@ export default class Controller<
   >(
     endpoint: E,
     ...args: readonly [...Parameters<E>]
-  ): Promise<
-    E['schema'] extends undefined | null ? ResolveType<E>
-    : Denormalize<E['schema']>
-  > => {
+  ): Promise<EndpointData<E>> => {
     const state = this.getState();
     const { data, expiresAt, expiryStatus } = this.getResponseMeta(
       endpoint,
@@ -461,7 +460,7 @@ export default class Controller<
       | readonly [null, State<unknown>]
       | readonly [...Parameters<E>, State<unknown>]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
     countRef: () => () => void;
@@ -476,7 +475,7 @@ export default class Controller<
       State<unknown>,
     ]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
     countRef: () => () => void;
@@ -505,7 +504,7 @@ export default class Controller<
       | readonly [null, State<unknown>]
       | readonly [...Parameters<E>, State<unknown>]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
     countRef: () => () => void;
@@ -520,7 +519,7 @@ export default class Controller<
       State<unknown>,
     ]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
     countRef: () => () => void;
@@ -729,7 +728,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [null]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -738,7 +737,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E>]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -749,7 +748,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E['key']>] | readonly [null]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -760,7 +759,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E['key']>] | readonly [null]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   } {
@@ -772,7 +771,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [null]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -781,7 +780,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E>]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -792,7 +791,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E['key']>] | readonly [null]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -803,7 +802,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E['key']>] | readonly [null]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   } {

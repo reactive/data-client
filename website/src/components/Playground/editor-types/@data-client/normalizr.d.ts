@@ -480,6 +480,24 @@ type ErrorTypes = NetworkError | UnknownError;
 
 /** What the function's promise resolves to */
 type ResolveType<E extends (...args: any) => any> = ReturnType<E> extends Promise<infer R> ? R : never;
+/** Data of an endpoint: what it resolves to with no schema, else its denormalized schema
+ * @see https://dataclient.io/rest/api/Endpoint#endpointdata
+ */
+type EndpointData<E extends ((...args: any) => any) & {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? ResolveType<E> : Denormalize<E['schema']>;
+/** EndpointData when it may be missing (null args, or not fetched yet)
+ *
+ * Endpoint objects that are not functions and have no schema are `any`
+ * @see https://dataclient.io/rest/api/Endpoint#endpointdata
+ */
+type EndpointDataNullable<E extends {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : any : DenormalizeNullable<E['schema']>;
+/** The normalized form of an endpoint's data, as stored in the cache */
+type ResultEntry<E extends ((...args: any) => any) & {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? ResolveType<E> : Normalize<E['schema']>;
 /** Fallback to schema if fetch function isn't defined */
 type InferReturn<F extends FetchFunction, S extends Schema | undefined> = S extends undefined ? ReturnType<F> : ReturnType<F> extends unknown ? Promise<Denormalize<S>> : ReturnType<F>;
 
@@ -507,7 +525,7 @@ interface SnapshotInterface {
      * @see https://dataclient.io/docs/api/Snapshot#getResponse
      */
     getResponse<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly any[]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
@@ -516,7 +534,7 @@ interface SnapshotInterface {
      * @see https://dataclient.io/docs/api/Snapshot#getResponseMeta
      */
     getResponseMeta<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly any[]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
@@ -579,4 +597,4 @@ type FetchFunction<A extends readonly any[] = any, R = any> = (...args: A) => Pr
 
 declare function validateQueryKey(queryKey: unknown): boolean;
 
-export { type AbstractInstanceType, type ArrayElement, BaseDelegate, type CheckLoop, type DenormGetEntity, type Denormalize, type DenormalizeNullable, type EndpointExtraOptions, type EndpointInterface, type EndpointsCache, type EntitiesInterface, type EntitiesPath, type EntityCache, type EntityInterface, type EntityPath, type EntityTable, type ErrorTypes, ExpiryStatus, type ExpiryStatusInterface, type FetchFunction, type GetEntity, type GetIndex, type IDenormalizeDelegate, type IMemoPolicy, INVALID, type INormalizeDelegate, type IQueryDelegate, type IndexInterface, type IndexParams, type IndexPath, type InferReturn, MemoCache, MemoPolicy, type Mergeable, type MutateEndpoint, type NI, type NetworkError, type Normalize, type NormalizeNullable, type NormalizeReturnType, type NormalizedIndex, type NormalizedSchema, type OptimisticUpdateParams, type QueryPath, type Queryable, type ReadEndpoint, type ResolveType, type Schema, type SchemaArgs, type SchemaClass, type SchemaSimple, type Serializable, type SetInvalidateSchema, type SetManySchema, type SetManyValue, type SetValue, type SkipInfer, type SnapshotInterface, type UnknownError, type UpdateFunction, type Visit, WeakDependencyMap, denormalize, isEntity, normalize, validateQueryKey };
+export { type AbstractInstanceType, type ArrayElement, BaseDelegate, type CheckLoop, type DenormGetEntity, type Denormalize, type DenormalizeNullable, type EndpointData, type EndpointDataNullable, type EndpointExtraOptions, type EndpointInterface, type EndpointsCache, type EntitiesInterface, type EntitiesPath, type EntityCache, type EntityInterface, type EntityPath, type EntityTable, type ErrorTypes, ExpiryStatus, type ExpiryStatusInterface, type FetchFunction, type GetEntity, type GetIndex, type IDenormalizeDelegate, type IMemoPolicy, INVALID, type INormalizeDelegate, type IQueryDelegate, type IndexInterface, type IndexParams, type IndexPath, type InferReturn, MemoCache, MemoPolicy, type Mergeable, type MutateEndpoint, type NI, type NetworkError, type Normalize, type NormalizeNullable, type NormalizeReturnType, type NormalizedIndex, type NormalizedSchema, type OptimisticUpdateParams, type QueryPath, type Queryable, type ReadEndpoint, type ResolveType, type ResultEntry, type Schema, type SchemaArgs, type SchemaClass, type SchemaSimple, type Serializable, type SetInvalidateSchema, type SetManySchema, type SetManyValue, type SetValue, type SkipInfer, type SnapshotInterface, type UnknownError, type UpdateFunction, type Visit, WeakDependencyMap, denormalize, isEntity, normalize, validateQueryKey };

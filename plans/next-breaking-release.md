@@ -46,3 +46,14 @@ Type and API cleanups deferred because they would break users or mixed package v
 
 - **Remove the `core`, `react`, `vue` and `migrations` entries** from `.claude-plugin/marketplace.json`, along with their lockstep test in `.claude-plugin/marketplace.test.mjs`.
   - Breaks: Claude Code users who still have an old plugin name installed stop getting updates. Migration: `claude plugin install data-client@data-client`, then uninstall the old one.
+
+## Endpoint data types in `useFetch()` and `getResponse()`
+
+[#4718](https://github.com/reactive/data-client/pull/4718) added `EndpointData` and `EndpointDataNullable` as the one owner of how endpoint data is typed. A few sites keep the old inline conditional, because changing them breaks users' explicit annotations.
+
+- **React `useFetch()`** (`packages/react/src/hooks/useFetch.ts` and `.native.ts`): return `UsablePromise<EndpointData<E>>` and `UsablePromise<EndpointDataNullable<E>> | undefined`. TypeScript does not treat a wrapper around the alias as assignable to the old deferred conditional.
+  - Breaks: generic wrappers whose return type spells out the old conditional. Migration: annotate with `UsablePromise<EndpointData<E>>`.
+- **Vue `useFetch()` with nullable args** (`packages/vue/src/consumers/useFetch.ts`): pairs `ResolveType<E>` with `DenormalizeNullable`, which no other API does. Pick `EndpointData` or `EndpointDataNullable`.
+  - Breaks: code relying on the current pairing. Migration: none for most users; annotations that spell out the type change.
+- **Non-callable endpoint objects with no schema**: `EndpointDataNullable` gives `any` (what `useCache()` always returned). Consider `unknown`.
+  - Breaks: code using that `any` without narrowing. Migration: narrow or cast the value.

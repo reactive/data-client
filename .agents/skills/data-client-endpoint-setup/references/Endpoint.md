@@ -339,6 +339,19 @@ const getUser = new Endpoint(
 );
 ```
 
+#### Typing endpoint data {#endpointdata}
+
+`EndpointData<E>` is the type of data an endpoint gives you: its [schema](https://dataclient.io/rest/api/schema)'s denormalized form, or what its function resolves to when it has no schema. `EndpointDataNullable<E>` adds `undefined` for when the data may be missing, such as with `null` args or before the first fetch. `useSuspense()`, `useCache()`, `useDLE()`, `useLive()` and [Controller](https://dataclient.io/docs/api/Controller) reads type their data with these, so use them to annotate your own helpers.
+
+```ts
+import type { EndpointData, EndpointDataNullable } from '@data-client/endpoint';
+
+type UserData = EndpointData<typeof getUser>;
+// User
+type MaybeUserData = EndpointDataNullable<typeof getUser>;
+// User | undefined
+```
+
 ### dataExpiryLength?: number {#dataexpirylength}
 
 Custom data cache lifetime for the fetched resource. Will override the value set in NetworkManager.

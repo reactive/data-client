@@ -413,6 +413,24 @@ type ErrorTypes = NetworkError | UnknownError;
 
 /** What the function's promise resolves to */
 type ResolveType<E extends (...args: any) => any> = ReturnType<E> extends Promise<infer R> ? R : never;
+/** Data of an endpoint: what it resolves to with no schema, else its denormalized schema
+ * @see https://dataclient.io/rest/api/Endpoint#endpointdata
+ */
+type EndpointData<E extends ((...args: any) => any) & {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? ResolveType<E> : Denormalize<E['schema']>;
+/** EndpointData when it may be missing (null args, or not fetched yet)
+ *
+ * Endpoint objects that are not functions and have no schema are `any`
+ * @see https://dataclient.io/rest/api/Endpoint#endpointdata
+ */
+type EndpointDataNullable<E extends {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : any : DenormalizeNullable<E['schema']>;
+/** The normalized form of an endpoint's data, as stored in the cache */
+type ResultEntry<E extends ((...args: any) => any) & {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? ResolveType<E> : Normalize<E['schema']>;
 
 declare enum ExpiryStatus {
     Invalid = 1,
@@ -427,7 +445,7 @@ interface SnapshotInterface {
      * @see https://dataclient.io/docs/api/Snapshot#getResponse
      */
     getResponse<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly any[]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
@@ -436,7 +454,7 @@ interface SnapshotInterface {
      * @see https://dataclient.io/docs/api/Snapshot#getResponseMeta
      */
     getResponseMeta<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly any[]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
@@ -489,7 +507,6 @@ type FetchFunction<A extends readonly any[] = any, R = any> = (...args: A) => Pr
 declare class AbortOptimistic extends Error {
 }
 
-type ResultEntry<E extends EndpointInterface> = E['schema'] extends undefined | null ? ResolveType<E> : Normalize<E['schema']>;
 type EndpointUpdateFunction<Source extends EndpointInterface, Updaters extends Record<string, any> = Record<string, any>> = (source: ResultEntry<Source>, ...args: any) => {
     [K in keyof Updaters]: (result: Updaters[K]) => Updaters[K];
 };
@@ -536,7 +553,9 @@ type AdderArgs<E extends (...args: any) => any, ListBody extends boolean> = E ex
 } ? [
     BodyArgs<Parameters<E>, true>
 ] extends [never] ? NoCall : KeepUnion<BodyArgs<Parameters<E>, ListBody>> : NoCall;
-/** Resolved value of a (union member) endpoint: its schema's, or its own when it has none */
+/** Resolved value of a (union member) endpoint: its schema's, or its own when it has none
+ *
+ * Not EndpointData: this also covers plain functions with no `schema` member */
 type SchemaResult<E extends (...args: any) => any> = E extends {
     schema: infer S;
 } ? [
@@ -899,7 +918,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
      */
     fetchIfStale: <E extends EndpointInterface & {
         update?: EndpointUpdateFunction<E>;
-    }>(endpoint: E, ...args: readonly [...Parameters<E>]) => Promise<E['schema'] extends undefined | null ? ResolveType<E> : Denormalize<E['schema']>>;
+    }>(endpoint: E, ...args: readonly [...Parameters<E>]) => Promise<EndpointData<E>>;
     /**
      * Forces refetching on useSuspense with the same Endpoint and parameters, suspending until it resolves
      * (mounted Vue components keep their current data instead).
@@ -1002,7 +1021,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
      * @see https://dataclient.io/docs/api/Controller#getResponse
      */
     getResponse<E extends EndpointInterface>(endpoint: E, ...rest: readonly [null, State<unknown>] | readonly [...Parameters<E>, State<unknown>]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -1011,7 +1030,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
         ...(readonly [...Parameters<E['key']>] | readonly [null]),
         State<unknown>
     ]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -1021,7 +1040,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
      * @see https://dataclient.io/docs/api/Controller#getResponseMeta
      */
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...rest: readonly [null, State<unknown>] | readonly [...Parameters<E>, State<unknown>]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -1030,7 +1049,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
         ...(readonly [...Parameters<E['key']>] | readonly [null]),
         State<unknown>
     ]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -1067,33 +1086,33 @@ declare class Snapshot<T = unknown> implements SnapshotInterface {
     /*************** Data Access ***************/
     /** @see https://dataclient.io/docs/api/Snapshot#getResponse */
     getResponse<E extends EndpointInterface>(endpoint: E, ...args: readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponse<E extends EndpointInterface>(endpoint: E, ...args: readonly [...Parameters<E>]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponse<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly [...Parameters<E['key']>] | readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     /** @see https://dataclient.io/docs/api/Snapshot#getResponseMeta */
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...args: readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...args: readonly [...Parameters<E>]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponseMeta<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly [...Parameters<E['key']>] | readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
@@ -1650,4 +1669,4 @@ interface Props {
     shouldLogout?: (error: UnknownError) => boolean;
 }
 
-export { type AbstractInstanceType, type ActionMeta, type ActionTypes, type ConnectionListener, Controller, type CreateCountRef, type DataClientDispatch, DefaultConnectionListener, type Denormalize, type DenormalizeNullable, type DevToolsConfig, DevToolsManager, type Dispatch, type EndpointExtraOptions, type EndpointInterface, type EndpointUpdateFunction, type EntityInterface, type ErrorTypes, type ExpireAllAction, ExpiryStatus, type FetchAction, type FetchFunction, type FetchMeta, type FetchingMeta, type GCAction, type GCInterface, type GCOptions, GCPolicy, type GenericDispatch, type INormalizeDelegate, type IQueryDelegate, ImmortalGCPolicy, type InvalidateAction, type InvalidateAllAction, LogoutManager, type Manager, type Mergeable, type Middleware, type MiddlewareAPI, type NI, type NetworkError, NetworkManager, type Normalize, type NormalizeNullable, type OptimisticAction, type PK, PollingSubscription, type Queryable, type ResetAction, ResetError, type ResolveType, type ResultEntry, type Schema, type SchemaArgs, type SchemaClass, type SetAction, type SetResponseAction, type SetResponseActionBase, type SetResponseActionError, type SetResponseActionSuccess, type State, type SubscribeAction, SubscriptionManager, type UnknownError, type UnsubscribeAction, type UpdateFunction, internal_d as __INTERNAL__, actionTypes_d as actionTypes, index_d as actions, applyManager, createReducer, initManager, initialState };
+export { type AbstractInstanceType, type ActionMeta, type ActionTypes, type ConnectionListener, Controller, type CreateCountRef, type DataClientDispatch, DefaultConnectionListener, type Denormalize, type DenormalizeNullable, type DevToolsConfig, DevToolsManager, type Dispatch, type EndpointData, type EndpointDataNullable, type EndpointExtraOptions, type EndpointInterface, type EndpointUpdateFunction, type EntityInterface, type ErrorTypes, type ExpireAllAction, ExpiryStatus, type FetchAction, type FetchFunction, type FetchMeta, type FetchingMeta, type GCAction, type GCInterface, type GCOptions, GCPolicy, type GenericDispatch, type INormalizeDelegate, type IQueryDelegate, ImmortalGCPolicy, type InvalidateAction, type InvalidateAllAction, LogoutManager, type Manager, type Mergeable, type Middleware, type MiddlewareAPI, type NI, type NetworkError, NetworkManager, type Normalize, type NormalizeNullable, type OptimisticAction, type PK, PollingSubscription, type Queryable, type ResetAction, ResetError, type ResolveType, type ResultEntry, type Schema, type SchemaArgs, type SchemaClass, type SetAction, type SetResponseAction, type SetResponseActionBase, type SetResponseActionError, type SetResponseActionSuccess, type State, type SubscribeAction, SubscriptionManager, type UnknownError, type UnsubscribeAction, type UpdateFunction, internal_d as __INTERNAL__, actionTypes_d as actionTypes, index_d as actions, applyManager, createReducer, initManager, initialState };

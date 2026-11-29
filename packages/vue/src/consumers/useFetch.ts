@@ -1,10 +1,10 @@
 import type {
   EndpointInterface,
-  Denormalize,
   Schema,
   FetchFunction,
   DenormalizeNullable,
   ResolveType,
+  EndpointData,
 } from '@data-client/core';
 import { watch, ref } from 'vue';
 import type { Ref } from 'vue';
@@ -45,14 +45,7 @@ export default function useFetch<
 >(
   endpoint: E,
   ...args: MaybeRefsOrGetters<Parameters<E>>
-): Readonly<
-  Ref<
-    FetchPromise<
-      E['schema'] extends undefined | null ? ResolveType<E>
-      : Denormalize<E['schema']>
-    >
-  >
->;
+): Readonly<Ref<FetchPromise<EndpointData<E>>>>;
 
 export default function useFetch<
   E extends EndpointInterface<

@@ -2,7 +2,7 @@ import type { EndpointInterface } from './EndpointInterface.js';
 import type { ErrorTypes } from './ErrorTypes.js';
 import type { ExpiryStatusInterface } from '../Expiry.js';
 import { Queryable } from '../interface.js';
-import { DenormalizeNullable } from '../types.js';
+import type { EndpointDataNullable } from './utility.js';
 
 export interface SnapshotInterface {
   /**
@@ -15,7 +15,7 @@ export interface SnapshotInterface {
     endpoint: E,
     ...args: readonly any[]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatusInterface;
     expiresAt: number;
   };
@@ -30,7 +30,7 @@ export interface SnapshotInterface {
     endpoint: E,
     ...args: readonly any[]
   ): {
-    data: DenormalizeNullable<E['schema']>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatusInterface;
     expiresAt: number;
   };

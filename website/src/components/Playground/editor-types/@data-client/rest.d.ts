@@ -144,6 +144,37 @@ interface UnknownError extends Error {
 }
 type ErrorTypes = NetworkError$1 | UnknownError;
 
+/** Removes Rem's length worth of leading elements from Orig */
+type RemoveArray<Orig extends any[], Rem extends any[]> = Rem extends [any, ...infer RestRem] ? Orig extends [any, ...infer RestOrig] ? RemoveArray<RestOrig, RestRem> : never : Orig;
+
+/** Get the Params type for a given Shape */
+type EndpointParam<E> = E extends (first: infer A, ...rest: any) => any ? A : E extends {
+    key: (first: infer A, ...rest: any) => any;
+} ? A : never;
+/** What the function's promise resolves to */
+type ResolveType<E extends (...args: any) => any> = ReturnType<E> extends Promise<infer R> ? R : never;
+/** Data of an endpoint: what it resolves to with no schema, else its denormalized schema
+ * @see https://dataclient.io/rest/api/Endpoint#endpointdata
+ */
+type EndpointData<E extends ((...args: any) => any) & {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? ResolveType<E> : Denormalize<E['schema']>;
+/** EndpointData when it may be missing (null args, or not fetched yet)
+ *
+ * Endpoint objects that are not functions and have no schema are `any`
+ * @see https://dataclient.io/rest/api/Endpoint#endpointdata
+ */
+type EndpointDataNullable<E extends {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : any : DenormalizeNullable<E['schema']>;
+/** The normalized form of an endpoint's data, as stored in the cache */
+type ResultEntry<E extends ((...args: any) => any) & {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? ResolveType<E> : Normalize<E['schema']>;
+
+type PartialParameters<T extends (...args: any[]) => any> = T extends (...args: infer P) => any ? Partial<P> : never;
+type EndpointToFunction<E extends (...args: any) => Promise<any>> = (this: E, ...args: Parameters<E>) => ReturnType<E>;
+
 interface SnapshotInterface {
     readonly fetchedAt: number;
     readonly abort: Error;
@@ -152,17 +183,17 @@ interface SnapshotInterface {
      * @see https://dataclient.io/docs/api/Snapshot#getResponse
      */
     getResponse<E extends EndpointInterface>(endpoint: E, ...args: readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
     getResponse<E extends EndpointInterface>(endpoint: E, ...args: readonly [...Parameters<E>]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
     getResponse<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly [...Parameters<E['key']>] | readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
@@ -171,17 +202,17 @@ interface SnapshotInterface {
      * @see https://dataclient.io/docs/api/Snapshot#getResponseMeta
      */
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...args: readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...args: readonly [...Parameters<E>]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
     getResponseMeta<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly [...Parameters<E['key']>] | readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
@@ -195,19 +226,6 @@ interface SnapshotInterface {
     get<S extends Queryable>(schema: S, ...args: SchemaArgs<S> | readonly [null]): DenormalizeNullable<S> | undefined;
 }
 type ExpiryStatusInterface = 1 | 2 | 3;
-
-/** Removes Rem's length worth of leading elements from Orig */
-type RemoveArray<Orig extends any[], Rem extends any[]> = Rem extends [any, ...infer RestRem] ? Orig extends [any, ...infer RestOrig] ? RemoveArray<RestOrig, RestRem> : never : Orig;
-
-/** Get the Params type for a given Shape */
-type EndpointParam<E> = E extends (first: infer A, ...rest: any) => any ? A : E extends {
-    key: (first: infer A, ...rest: any) => any;
-} ? A : never;
-/** What the function's promise resolves to */
-type ResolveType<E extends (...args: any) => any> = ReturnType<E> extends Promise<infer R> ? R : never;
-
-type PartialParameters<T extends (...args: any[]) => any> = T extends (...args: infer P) => any ? Partial<P> : never;
-type EndpointToFunction<E extends (...args: any) => Promise<any>> = (this: E, ...args: Parameters<E>) => ReturnType<E>;
 
 type FetchFunction<A extends readonly any[] = any, R = any> = (...args: A) => Promise<R>;
 interface EndpointExtraOptions<F extends FetchFunction = FetchFunction, S extends Schema | undefined = undefined> {
@@ -1606,9 +1624,6 @@ type EndpointUpdateFunction<Source extends FetchFunction, Schema, Updaters exten
 }>, ...args: Parameters<Source>) => {
     [K in keyof Updaters]: (result: Updaters[K]) => Updaters[K];
 };
-type ResultEntry<E extends FetchFunction & {
-    schema: any;
-}> = E['schema'] extends undefined | null ? ResolveType<E> : Normalize<E['schema']>;
 
 type ContentType = 'json' | 'blob' | 'text' | 'arrayBuffer' | 'stream';
 interface ContentTypeMap {
@@ -2333,4 +2348,4 @@ declare class NetworkError extends Error {
     };
 }
 
-export { type AbstractInstanceType, type AddEndpoint, All, Array$1 as Array, type CheckLoop, Collection, type CollectionArrayAdder, type CollectionOptions, type ContentType, type CustomResource, type DefaultArgs, type Defaults, type Denormalize, type DenormalizeNullable, type DenormalizeNullableObject, type DenormalizeObject, Endpoint, type EndpointExtendOptions, type EndpointExtraOptions, type EndpointInstance, type EndpointInstanceInterface, type EndpointInterface, type EndpointOptions, type EndpointParam, type EndpointToFunction, type EntitiesInterface, type EntitiesPath, Entity, type EntityFields, type EntityInterface, type EntityMap, EntityMixin, type EntityPath, type EntityTable, type ErrorTypes, type ExpiryStatusInterface, ExtendableEndpoint, type ExtendableRestGenerics, type ExtendedResource, type FetchFunction, type FetchGet, type FetchMutate, type FromFallBack, type GetEndpoint, type GetEntity, type GetIndex, type HookResource, type HookableEndpointInterface, type IDenormalizeDelegate, type IEntityClass, type IEntityInstance, type INormalizeDelegate, type IQueryDelegate, type RestEndpoint$1 as IRestEndpoint, type IndexPath, Invalidate, type KeyofEndpointInstance, type KeyofRestEndpoint, type KeysToArgs, Lazy, type Mergeable, type MethodToSide, type MoveEndpoint, type MutateEndpoint, type NI, NetworkError, type Normalize, type NormalizeNullable, type NormalizeObject, type NormalizedEntity, type NormalizedIndex, type NormalizedNullableObject, Object$1 as Object, type ObjectArgs, type OptionsToFunction, type PaginationEndpoint, type PaginationFieldEndpoint, type ParamFetchNoBody, type ParamFetchWithBody, type ParamToArgs, type PartialRestGenerics, type PathArgs, type PathArgsAndSearch, type PathKeys, type PolymorphicInterface, Query, type Queryable, type ReadEndpoint, type RecordClass, type RemoveEndpoint, type ResolveType, type Resource, type ResourceEndpointExtensions, type ResourceExtension, type ResourceGenerics, type ResourceInterface, type ResourceOptions, RestEndpoint, type RestEndpointConstructor, type RestEndpointConstructorOptions, type RestEndpointExtendOptions, type RestEndpointOptions, type RestExtendedEndpoint, type RestFetch, type RestGenerics, type RestInstance, type RestInstanceBase, type RestType, type RestTypeNoBody, type RestTypeWithBody, Scalar, type Schema, type SchemaArgs, type SchemaClass, type SchemaSimple, type Serializable, type ShortenPath, type SnapshotInterface, Union, type UnknownError, Values, type Visit, resource as createResource, getUrlBase, getUrlTokens, hookifyResource, resource, schema_d as schema, unshift, validateRequired };
+export { type AbstractInstanceType, type AddEndpoint, All, Array$1 as Array, type CheckLoop, Collection, type CollectionArrayAdder, type CollectionOptions, type ContentType, type CustomResource, type DefaultArgs, type Defaults, type Denormalize, type DenormalizeNullable, type DenormalizeNullableObject, type DenormalizeObject, Endpoint, type EndpointData, type EndpointDataNullable, type EndpointExtendOptions, type EndpointExtraOptions, type EndpointInstance, type EndpointInstanceInterface, type EndpointInterface, type EndpointOptions, type EndpointParam, type EndpointToFunction, type EntitiesInterface, type EntitiesPath, Entity, type EntityFields, type EntityInterface, type EntityMap, EntityMixin, type EntityPath, type EntityTable, type ErrorTypes, type ExpiryStatusInterface, ExtendableEndpoint, type ExtendableRestGenerics, type ExtendedResource, type FetchFunction, type FetchGet, type FetchMutate, type FromFallBack, type GetEndpoint, type GetEntity, type GetIndex, type HookResource, type HookableEndpointInterface, type IDenormalizeDelegate, type IEntityClass, type IEntityInstance, type INormalizeDelegate, type IQueryDelegate, type RestEndpoint$1 as IRestEndpoint, type IndexPath, Invalidate, type KeyofEndpointInstance, type KeyofRestEndpoint, type KeysToArgs, Lazy, type Mergeable, type MethodToSide, type MoveEndpoint, type MutateEndpoint, type NI, NetworkError, type Normalize, type NormalizeNullable, type NormalizeObject, type NormalizedEntity, type NormalizedIndex, type NormalizedNullableObject, Object$1 as Object, type ObjectArgs, type OptionsToFunction, type PaginationEndpoint, type PaginationFieldEndpoint, type ParamFetchNoBody, type ParamFetchWithBody, type ParamToArgs, type PartialRestGenerics, type PathArgs, type PathArgsAndSearch, type PathKeys, type PolymorphicInterface, Query, type Queryable, type ReadEndpoint, type RecordClass, type RemoveEndpoint, type ResolveType, type Resource, type ResourceEndpointExtensions, type ResourceExtension, type ResourceGenerics, type ResourceInterface, type ResourceOptions, RestEndpoint, type RestEndpointConstructor, type RestEndpointConstructorOptions, type RestEndpointExtendOptions, type RestEndpointOptions, type RestExtendedEndpoint, type RestFetch, type RestGenerics, type RestInstance, type RestInstanceBase, type RestType, type RestTypeNoBody, type RestTypeWithBody, type ResultEntry, Scalar, type Schema, type SchemaArgs, type SchemaClass, type SchemaSimple, type Serializable, type ShortenPath, type SnapshotInterface, Union, type UnknownError, Values, type Visit, resource as createResource, getUrlBase, getUrlTokens, hookifyResource, resource, schema_d as schema, unshift, validateRequired };

@@ -1,4 +1,5 @@
 import { Endpoint, Entity, Scalar, schema } from '@data-client/endpoint';
+import type { SnapshotInterface } from '@data-client/endpoint';
 import { INVALID } from '@data-client/normalizr';
 
 import { ExpiryStatus } from '../..';
@@ -422,6 +423,48 @@ describe('Controller.getResponse() with schema-less endpoints', () => {
     );
     expect(data).toBeUndefined();
     expect(expiryStatus).toBe(ExpiryStatus.Invalid);
+  });
+
+  it('types data as the resolved value, with or without null args', () => {
+    const controller = new Contoller();
+    const getTitle = new Endpoint(async ({ id }: { id: number }) => ({
+      id,
+      title: 'hi',
+    }));
+    const state = {
+      ...initialState,
+      endpoints: { [getTitle.key({ id: 5 })]: { id: 5, title: 'hi' } },
+    };
+    // a union type, so the overloads that accept null args are type-checked
+    const args = { id: 5 } as { id: number } | null;
+
+    const title: string | undefined = controller.getResponse(
+      getTitle,
+      { id: 5 },
+      state,
+    ).data?.title;
+    expect(title).toBe('hi');
+    expect(controller.getResponse(getTitle, args, state).data?.title).toBe(
+      'hi',
+    );
+    expect(controller.getResponseMeta(getTitle, args, state).data?.title).toBe(
+      'hi',
+    );
+    const snap = controller.snapshot(state);
+    expect(snap.getResponse(getTitle, args).data?.title).toBe('hi');
+    expect(snap.getResponseMeta(getTitle, { id: 5 }).data?.title).toBe('hi');
+    // update functions receive endpoint's SnapshotInterface; type-check it too
+    // (cast: Snapshot.get() overloads are not assignable to it, unrelated to this test)
+    const titlesOf = (
+      snapInterface: SnapshotInterface,
+    ): (string | undefined)[] => [
+      snapInterface.getResponse(getTitle, args).data?.title,
+      snapInterface.getResponseMeta(getTitle, { id: 5 }).data?.title,
+    ];
+    expect(titlesOf(snap as any)).toEqual(['hi', 'hi']);
+    expect(controller.getResponse(getTitle, null, state).data).toBeUndefined();
+    // @ts-expect-error ensure this isn't "any"
+    controller.getResponse(getTitle, args, state).data?.doesnotexist;
   });
 });
 

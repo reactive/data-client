@@ -6,6 +6,7 @@ import type {
   FetchFunction,
   Schema,
   ResolveType,
+  EndpointDataNullable,
 } from '@data-client/core';
 import { ExpiryStatus } from '@data-client/core';
 import { useEffect, useMemo } from 'react';
@@ -57,8 +58,7 @@ export default function useDLE<
   endpoint: E,
   ...args: readonly [...Parameters<E>] | readonly [null]
 ): {
-  data: E['schema'] extends undefined | null ? ResolveType<E> | undefined
-  : DenormalizeNullable<E['schema']>;
+  data: EndpointDataNullable<E>;
   loading: boolean;
   error: ErrorTypes | undefined;
 };
