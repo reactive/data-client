@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795690670935,
+  "lastUpdate": 1795995449002,
   "repoUrl": "https://github.com/reactive/data-client",
   "entries": {
     "Benchmark Spread": [
@@ -1207,6 +1207,37 @@ window.BENCHMARK_DATA = {
             "name": "setOneEntity in 10k entity store",
             "value": 194,
             "range": "±0.89%",
+            "unit": "ops/sec",
+            "extra": "91 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "41898282+github-actions[bot]@users.noreply.github.com",
+            "name": "github-actions[bot]",
+            "username": "github-actions[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": false,
+          "id": "da79b187f470b527d260c6eca855ec955d993620",
+          "message": "internal: Publish new version (#4719)\n\nCo-authored-by: github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>",
+          "timestamp": "2026-11-29T23:35:38Z",
+          "tree_id": "2eff9bc9ce3a88e74b571c39c2fbb88dc625c99b",
+          "url": "https://github.com/reactive/data-client/commit/da79b187f470b527d260c6eca855ec955d993620"
+        },
+        "date": 1795995445659,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "setOneEntity in 10k entity store",
+            "value": 195,
+            "range": "±0.51%",
             "unit": "ops/sec",
             "extra": "91 samples"
           }
