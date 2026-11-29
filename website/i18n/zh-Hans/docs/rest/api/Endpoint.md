@@ -313,6 +313,19 @@ const getUser = new Endpoint(
 );
 ```
 
+#### 为 endpoint 数据添加类型 {#endpointdata}
+
+`EndpointData<E>` 是 endpoint 提供给你的数据的类型：即其 [schema](./schema) 的反规范化形式；没有 schema 时，则是其函数 resolve 的值。`EndpointDataNullable<E>` 额外加上 `undefined`，用于数据可能缺失的情况，例如 args 为 `null` 时或首次 fetch 之前。`useSuspense()`、`useCache()`、`useDLE()`、`useLive()` 以及 [Controller](/docs/api/Controller) 的读取方法都用它们为数据添加类型，因此你也可以用它们来标注自己的辅助函数。
+
+```ts
+import type { EndpointData, EndpointDataNullable } from '@data-client/endpoint';
+
+type UserData = EndpointData<typeof getUser>;
+// User
+type MaybeUserData = EndpointDataNullable<typeof getUser>;
+// User | undefined
+```
+
 import EndpointLifecycle from './_EndpointLifecycle.mdx';
 
 <EndpointLifecycle />

@@ -1028,7 +1028,7 @@ const toggle = () => {
 
 ```ts title="returns"
 {
-  data: DenormalizeNullable<E['schema']>;
+  data: EndpointDataNullable<E>;
   expiryStatus: ExpiryStatus;
   expiresAt: number;
 }
@@ -1038,7 +1038,7 @@ Obtém a resposta de um endpoint e args a partir do `state` fornecido.
 
 #### data {#data}
 
-A resposta desnormalizada. Cada membro mantém a mesma referência enquanto seus dados não mudam.
+A resposta desnormalizada. Cada membro mantém a mesma referência enquanto seus dados não mudam. Seu tipo é [EndpointDataNullable](/rest/api/Endpoint#endpointdata).
 
 #### [expiryStatus](../concepts/expiry-policy.md#expiry-status) {#expirystatus}
 

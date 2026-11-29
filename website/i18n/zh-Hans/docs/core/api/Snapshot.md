@@ -45,7 +45,7 @@ interface Snapshot {
 
 ```ts title="returns"
 {
-  data: DenormalizeNullable<E['schema']>;
+  data: EndpointDataNullable<E>;
   expiryStatus: ExpiryStatus;
   expiresAt: number;
 }
@@ -55,7 +55,7 @@ interface Snapshot {
 
 #### data {#data}
 
-反规范化后的响应数据。保证所有成员都具有全局引用稳定性。
+反规范化后的响应数据。保证所有成员都具有全局引用稳定性。其类型为 [EndpointDataNullable](/rest/api/Endpoint#endpointdata)。
 
 #### [expiryStatus](../concepts/expiry-policy.md#expiry-status) {#expirystatus}
 

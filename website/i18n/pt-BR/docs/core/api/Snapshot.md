@@ -45,7 +45,7 @@ Busca qualquer [Schema](/rest/api/schema#schema-overview) [Queryable](./useQuery
 
 ```ts title="returns"
 {
-  data: DenormalizeNullable<E['schema']>;
+  data: EndpointDataNullable<E>;
   expiryStatus: ExpiryStatus;
   expiresAt: number;
 }
@@ -55,7 +55,7 @@ Obtém a resposta (globalmente estável por referência) de um par endpoint/args
 
 #### data {#data}
 
-Os dados de resposta desnormalizados. Garante estabilidade referencial global para todos os membros.
+Os dados de resposta desnormalizados. Garante estabilidade referencial global para todos os membros. Seu tipo é [EndpointDataNullable](/rest/api/Endpoint#endpointdata).
 
 #### [expiryStatus](../concepts/expiry-policy.md#expiry-status) {#expirystatus}
 
