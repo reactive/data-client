@@ -4,6 +4,8 @@ import globals from 'globals';
 
 // Syntax every published package source must avoid (see the packages/*/src block below).
 const PACKAGE_SYNTAX_RULES = [
+  // An overload implementation signature is not visible to callers, so `any`
+  // there only disables checking the overloads against the body.
   {
     selector:
       ':matches(TSDeclareFunction + FunctionDeclaration, ExportNamedDeclaration:has(> TSDeclareFunction) + ExportNamedDeclaration > FunctionDeclaration, ExportDefaultDeclaration:has(> TSDeclareFunction) + ExportDefaultDeclaration > FunctionDeclaration, MethodDefinition:has(> TSEmptyBodyFunctionExpression) + MethodDefinition > FunctionExpression) > TSTypeAnnotation TSAnyKeyword',
@@ -94,9 +96,6 @@ export default [
   },
   {
     // Published declarations are emitted from these sources (tests follow the same style).
-    // An overload implementation signature is not visible to callers, so `any`
-    // there only disables checking the overloads against the body.
-    // Use the real container type with `unknown` inner values instead.
     files: ['packages/*/src/**/*.?(m|c)ts?(x)'],
     rules: {
       'no-restricted-syntax': ['error', ...PACKAGE_SYNTAX_RULES],

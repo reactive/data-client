@@ -62,15 +62,15 @@ assert<
 // endpoint's mirror matches normalizr's
 assert<Eq<Ep.EndpointData<typeof getPlain>, N.EndpointData<typeof getPlain>>>();
 assert<
+  Eq<Ep.EndpointData<typeof getArticle>, N.EndpointData<typeof getArticle>>
+>();
+// schema-less only: endpoint's DenormalizeNullable keeps nested members, so
+// EndpointDataNullable of an entity schema differs between the mirrors by design
+assert<
   Eq<
     Ep.EndpointDataNullable<typeof getPlain>,
     N.EndpointDataNullable<typeof getPlain>
   >
->();
-// (endpoint's DenormalizeNullable keeps nested members, so entity results
-// differ between the mirrors by design; compare schema-less only)
-assert<
-  Eq<Ep.EndpointData<typeof getArticle>, N.EndpointData<typeof getArticle>>
 >();
 assert<
   Eq<Ep.ResultEntry<typeof getArticle>, N.ResultEntry<typeof getArticle>>

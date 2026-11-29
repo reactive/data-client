@@ -3,7 +3,6 @@ import type {
   EndpointInterface,
   Schema,
   FetchFunction,
-  NI,
   EndpointData,
   EndpointDataNullable,
 } from '@data-client/core';

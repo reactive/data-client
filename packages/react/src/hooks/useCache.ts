@@ -2,7 +2,6 @@ import type {
   EndpointInterface,
   Schema,
   FetchFunction,
-  NI,
   EndpointDataNullable,
 } from '@data-client/core';
 import { ExpiryStatus } from '@data-client/core';
