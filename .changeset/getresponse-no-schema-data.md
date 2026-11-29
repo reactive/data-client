@@ -18,7 +18,11 @@ const getTitle = new Endpoint(async ({ id }: { id: number }) => ({
 }));
 
 function cachedTitle(controller: Controller, id: number) {
-  const { data } = controller.getResponse(getTitle, { id }, controller.getState());
+  const { data } = controller.getResponse(
+    getTitle,
+    { id },
+    controller.getState(),
+  );
   // Before: data is typed as undefined
   // After: data is typed as { id: number; title: string } | undefined
   return data?.title;
