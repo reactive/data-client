@@ -591,7 +591,9 @@ const toggle = () => {
 
 ```ts title="returns"
 {
-  data: DenormalizeNullable<E['schema']>;
+  data: E['schema'] extends undefined | null ?
+    ResolveType<E> | undefined
+  : DenormalizeNullable<E['schema']>;
   expiryStatus: ExpiryStatus;
   expiresAt: number;
 }

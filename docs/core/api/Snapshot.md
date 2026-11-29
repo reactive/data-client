@@ -45,7 +45,9 @@ Looks up any [Queryable](./useQuery.md#queryable) [Schema](/rest/api/schema#sche
 
 ```ts title="returns"
 {
-  data: DenormalizeNullable<E['schema']>;
+  data: E['schema'] extends undefined | null ?
+    ResolveType<E> | undefined
+  : DenormalizeNullable<E['schema']>;
   expiryStatus: ExpiryStatus;
   expiresAt: number;
 }

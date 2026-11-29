@@ -731,6 +731,8 @@ interface GCInterface {
     cleanup(): void;
 }
 
+/** `data` from getResponse(): what the endpoint resolves to when it has no schema */
+type ResponseData<E extends Pick<EndpointInterface, 'schema'>> = E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : undefined : DenormalizeNullable<E['schema']>;
 type GenericDispatch = (value: any) => Promise<void>;
 type DataClientDispatch = (value: ActionTypes) => Promise<void>;
 interface ControllerConstructorProps<D extends GenericDispatch = DataClientDispatch> {
@@ -892,7 +894,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
      * @see https://dataclient.io/docs/api/Controller#getResponse
      */
     getResponse<E extends EndpointInterface>(endpoint: E, ...rest: readonly [null, State<unknown>] | readonly [...Parameters<E>, State<unknown>]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: ResponseData<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -901,7 +903,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
         ...(readonly [...Parameters<E['key']>] | readonly [null]),
         State<unknown>
     ]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: ResponseData<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -911,7 +913,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
      * @see https://dataclient.io/docs/api/Controller#getResponseMeta
      */
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...rest: readonly [null, State<unknown>] | readonly [...Parameters<E>, State<unknown>]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: ResponseData<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -920,7 +922,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
         ...(readonly [...Parameters<E['key']>] | readonly [null]),
         State<unknown>
     ]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: ResponseData<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -957,33 +959,33 @@ declare class Snapshot<T = unknown> implements SnapshotInterface {
     /*************** Data Access ***************/
     /** @see https://dataclient.io/docs/api/Snapshot#getResponse */
     getResponse<E extends EndpointInterface>(endpoint: E, ...args: readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: ResponseData<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponse<E extends EndpointInterface>(endpoint: E, ...args: readonly [...Parameters<E>]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: ResponseData<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponse<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly [...Parameters<E['key']>] | readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: ResponseData<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     /** @see https://dataclient.io/docs/api/Snapshot#getResponseMeta */
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...args: readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: ResponseData<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...args: readonly [...Parameters<E>]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: ResponseData<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponseMeta<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly [...Parameters<E['key']>] | readonly [null]): {
-        data: DenormalizeNullable<E['schema']>;
+        data: ResponseData<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };

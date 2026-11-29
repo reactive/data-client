@@ -423,6 +423,39 @@ describe('Controller.getResponse() with schema-less endpoints', () => {
     expect(data).toBeUndefined();
     expect(expiryStatus).toBe(ExpiryStatus.Invalid);
   });
+
+  it('types data as the resolved value, with or without null args', () => {
+    const controller = new Contoller();
+    const getTitle = new Endpoint(async ({ id }: { id: number }) => ({
+      id,
+      title: 'hi',
+    }));
+    const state = {
+      ...initialState,
+      endpoints: { [getTitle.key({ id: 5 })]: { id: 5, title: 'hi' } },
+    };
+    const id = 5 as number | null;
+    const args = id === null ? null : { id };
+
+    const title: string | undefined = controller.getResponse(
+      getTitle,
+      { id: 5 },
+      state,
+    ).data?.title;
+    expect(title).toBe('hi');
+    expect(controller.getResponse(getTitle, args, state).data?.title).toBe(
+      'hi',
+    );
+    expect(controller.getResponseMeta(getTitle, args, state).data?.title).toBe(
+      'hi',
+    );
+    const snap = controller.snapshot(state);
+    expect(snap.getResponse(getTitle, args).data?.title).toBe('hi');
+    expect(snap.getResponseMeta(getTitle, { id: 5 }).data?.title).toBe('hi');
+    expect(controller.getResponse(getTitle, null, state).data).toBeUndefined();
+    // @ts-expect-error ensure this isn't "any"
+    controller.getResponse(getTitle, args, state).data?.doesnotexist;
+  });
 });
 
 describe('Snapshot.getResponseMeta()', () => {
