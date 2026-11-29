@@ -1,10 +1,9 @@
 import type {
   EndpointInterface,
-  Denormalize,
   Schema,
   FetchFunction,
-  ResolveType,
-  DenormalizeNullable,
+  EndpointData,
+  EndpointDataNullable,
 } from '@data-client/core';
 import type { DeepReadonly, ComputedRef } from 'vue';
 
@@ -32,14 +31,7 @@ export default function useLive<
 >(
   endpoint: E,
   ...args: MaybeRefsOrGetters<Parameters<E>>
-): Promise<
-  DeepReadonly<
-    ComputedRef<
-      E['schema'] extends undefined | null ? ResolveType<E>
-      : Denormalize<E['schema']>
-    >
-  >
->;
+): Promise<DeepReadonly<ComputedRef<EndpointData<E>>>>;
 
 export default function useLive<
   E extends EndpointInterface<
@@ -50,14 +42,7 @@ export default function useLive<
 >(
   endpoint: E,
   ...args: MaybeRefsOrGettersNullable<Parameters<E>> | readonly [null]
-): Promise<
-  DeepReadonly<
-    ComputedRef<
-      E['schema'] extends undefined | null ? ResolveType<E> | undefined
-      : DenormalizeNullable<E['schema']>
-    >
-  >
->;
+): Promise<DeepReadonly<ComputedRef<EndpointDataNullable<E>>>>;
 
 export default async function useLive(
   endpoint: any,

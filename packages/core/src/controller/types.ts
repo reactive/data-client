@@ -1,12 +1,6 @@
-import type {
-  Normalize,
-  EndpointInterface,
-  ResolveType,
-} from '@data-client/normalizr';
+import type { EndpointInterface, ResultEntry } from '@data-client/normalizr';
 
-export type ResultEntry<E extends EndpointInterface> =
-  E['schema'] extends undefined | null ? ResolveType<E>
-  : Normalize<E['schema']>;
+export type { ResultEntry } from '@data-client/normalizr';
 
 export type EndpointUpdateFunction<
   Source extends EndpointInterface,

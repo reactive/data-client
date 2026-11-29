@@ -2,6 +2,37 @@ import anansiPlugin from '@anansi/eslint-plugin';
 import docusaurusPlugin from '@docusaurus/eslint-plugin';
 import globals from 'globals';
 
+// Syntax every published package source must avoid (see the packages/*/src block below).
+const PACKAGE_SYNTAX_RULES = [
+  {
+    selector:
+      ':matches(TSDeclareFunction + FunctionDeclaration, ExportNamedDeclaration:has(> TSDeclareFunction) + ExportNamedDeclaration > FunctionDeclaration, ExportDefaultDeclaration:has(> TSDeclareFunction) + ExportDefaultDeclaration > FunctionDeclaration, MethodDefinition:has(> TSEmptyBodyFunctionExpression) + MethodDefinition > FunctionExpression) > TSTypeAnnotation TSAnyKeyword',
+    message:
+      'Overload implementation signatures must not return `any`; it hides mismatches between the overloads and the body. Use the real return type (with `unknown` inner values).',
+  },
+  {
+    selector: 'ExportSpecifier[exportKind="type"]',
+    message:
+      'Inline `type` export specifiers are emitted into .d.ts files, which TypeScript < 4.5 cannot parse. Use a separate `export type { ... }`.',
+  },
+];
+
+// One owner for how an endpoint's data is typed: a hand-written E['schema']
+// conditional drifts (#4709, #4718). The owners live in normalizr and its endpoint mirror.
+const ENDPOINT_DATA_SYNTAX_RULES = [
+  {
+    selector: 'TSConditionalType[checkType.indexType.literal.value="schema"]',
+    message:
+      "Use EndpointData, EndpointDataNullable or ResultEntry from @data-client/normalizr instead of a hand-written E['schema'] conditional, so every API types endpoint data the same way.",
+  },
+  {
+    selector:
+      'TSTypeReference[typeName.name=/^(Denormalize|DenormalizeNullable|Normalize)$/] > TSTypeParameterInstantiation > TSIndexedAccessType[indexType.literal.value="schema"]',
+    message:
+      "Denormalize<E['schema']> is wrong for endpoints without a schema. Use EndpointData, EndpointDataNullable or ResultEntry from @data-client/normalizr.",
+  },
+];
+
 // Playground/preview/ is the lazy PreviewWithScope chunk (live execution,
 // Store inspector). A static import from outside copies it into every docs page
 // with a Playground, so only these eager files (SSR and loading-state chrome,
@@ -68,21 +99,19 @@ export default [
     // Use the real container type with `unknown` inner values instead.
     files: ['packages/*/src/**/*.?(m|c)ts?(x)'],
     rules: {
+      'no-restricted-syntax': ['error', ...PACKAGE_SYNTAX_RULES],
+      'import/consistent-type-specifier-style': ['error', 'prefer-top-level'],
+    },
+  },
+  {
+    files: ['packages/{core,react,vue}/src/**/*.?(m|c)ts?(x)'],
+    ignores: ['**/__tests__/**'],
+    rules: {
       'no-restricted-syntax': [
         'error',
-        {
-          selector:
-            ':matches(TSDeclareFunction + FunctionDeclaration, ExportNamedDeclaration:has(> TSDeclareFunction) + ExportNamedDeclaration > FunctionDeclaration, ExportDefaultDeclaration:has(> TSDeclareFunction) + ExportDefaultDeclaration > FunctionDeclaration, MethodDefinition:has(> TSEmptyBodyFunctionExpression) + MethodDefinition > FunctionExpression) > TSTypeAnnotation TSAnyKeyword',
-          message:
-            'Overload implementation signatures must not return `any`; it hides mismatches between the overloads and the body. Use the real return type (with `unknown` inner values).',
-        },
-        {
-          selector: 'ExportSpecifier[exportKind="type"]',
-          message:
-            'Inline `type` export specifiers are emitted into .d.ts files, which TypeScript < 4.5 cannot parse. Use a separate `export type { ... }`.',
-        },
+        ...PACKAGE_SYNTAX_RULES,
+        ...ENDPOINT_DATA_SYNTAX_RULES,
       ],
-      'import/consistent-type-specifier-style': ['error', 'prefer-top-level'],
     },
   },
   {

@@ -2,11 +2,10 @@
 
 import {
   EndpointInterface,
-  Denormalize,
   Schema,
   FetchFunction,
-  ResolveType,
-  DenormalizeNullable,
+  EndpointData,
+  EndpointDataNullable,
 } from '@data-client/core';
 
 import useSubscription from './useSubscription.js';
@@ -26,11 +25,7 @@ export default function useLive<
     Schema | undefined,
     undefined | false
   >,
->(
-  endpoint: E,
-  ...args: readonly [...Parameters<E>]
-): E['schema'] extends undefined | null ? ResolveType<E>
-: Denormalize<E['schema']>;
+>(endpoint: E, ...args: readonly [...Parameters<E>]): EndpointData<E>;
 
 export default function useLive<
   E extends EndpointInterface<
@@ -41,8 +36,7 @@ export default function useLive<
 >(
   endpoint: E,
   ...args: readonly [...Parameters<E>] | readonly [null]
-): E['schema'] extends undefined | null ? ResolveType<E> | undefined
-: DenormalizeNullable<E['schema']>;
+): EndpointDataNullable<E>;
 
 export default function useLive<
   E extends EndpointInterface<

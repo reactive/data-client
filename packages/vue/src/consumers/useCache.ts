@@ -1,9 +1,8 @@
 import type {
   EndpointInterface,
-  DenormalizeNullable,
   Schema,
   FetchFunction,
-  ResolveType,
+  EndpointDataNullable,
 } from '@data-client/core';
 import type { ComputedRef } from 'vue';
 
@@ -27,13 +26,7 @@ export default function useCache<
 >(
   endpoint: E,
   ...args: MaybeRefsOrGetters<Parameters<E['key']>>
-): ComputedRef<
-  E['schema'] extends undefined | null ?
-    E extends (...args: any) => any ?
-      ResolveType<E> | undefined
-    : any
-  : DenormalizeNullable<E['schema']>
->;
+): ComputedRef<EndpointDataNullable<E>>;
 
 export default function useCache<
   E extends Pick<
@@ -43,13 +36,7 @@ export default function useCache<
 >(
   endpoint: E,
   ...args: MaybeRefsOrGettersNullable<Parameters<E['key']>> | readonly [null]
-): ComputedRef<
-  E['schema'] extends undefined | null ?
-    E extends (...args: any) => any ?
-      ResolveType<E> | undefined
-    : any
-  : DenormalizeNullable<E['schema']>
->;
+): ComputedRef<EndpointDataNullable<E>>;
 
 export default function useCache(
   endpoint: any,

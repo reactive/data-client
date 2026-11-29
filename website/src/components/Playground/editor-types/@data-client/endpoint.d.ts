@@ -151,6 +151,24 @@ type EndpointParam<E> = E extends (first: infer A, ...rest: any) => any ? A : E 
 } ? A : never;
 /** What the function's promise resolves to */
 type ResolveType<E extends (...args: any) => any> = ReturnType<E> extends Promise<infer R> ? R : never;
+/** Data of an endpoint: what it resolves to with no schema, else its denormalized schema
+ * @see https://dataclient.io/rest/api/Endpoint#endpointdata
+ */
+type EndpointData<E extends ((...args: any) => any) & {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? ResolveType<E> : Denormalize<E['schema']>;
+/** EndpointData when it may be missing (null args, or not fetched yet)
+ *
+ * Endpoint objects that are not functions and have no schema are `any`
+ * @see https://dataclient.io/rest/api/Endpoint#endpointdata
+ */
+type EndpointDataNullable<E extends {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : any : DenormalizeNullable<E['schema']>;
+/** The normalized form of an endpoint's data, as stored in the cache */
+type ResultEntry<E extends ((...args: any) => any) & {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? ResolveType<E> : Normalize<E['schema']>;
 
 type PartialParameters<T extends (...args: any[]) => any> = T extends (...args: infer P) => any ? Partial<P> : never;
 type EndpointToFunction<E extends (...args: any) => Promise<any>> = (this: E, ...args: Parameters<E>) => ReturnType<E>;
@@ -163,17 +181,17 @@ interface SnapshotInterface {
      * @see https://dataclient.io/docs/api/Snapshot#getResponse
      */
     getResponse<E extends EndpointInterface>(endpoint: E, ...args: readonly [null]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
     getResponse<E extends EndpointInterface>(endpoint: E, ...args: readonly [...Parameters<E>]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
     getResponse<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly [...Parameters<E['key']>] | readonly [null]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
@@ -182,17 +200,17 @@ interface SnapshotInterface {
      * @see https://dataclient.io/docs/api/Snapshot#getResponseMeta
      */
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...args: readonly [null]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...args: readonly [...Parameters<E>]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
     getResponseMeta<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly [...Parameters<E['key']>] | readonly [null]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
@@ -206,10 +224,6 @@ interface SnapshotInterface {
     get<S extends Queryable>(schema: S, ...args: SchemaArgs<S> | readonly [null]): DenormalizeNullable<S> | undefined;
 }
 type ExpiryStatusInterface = 1 | 2 | 3;
-/** `data` from getResponse(): what the endpoint resolves to when it has no schema.
- * Endpoint objects that are not callable have no resolve type, so their data is `undefined`.
- */
-type ResponseData<E extends Pick<EndpointInterface, 'schema'>> = E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : undefined : DenormalizeNullable<E['schema']>;
 
 type FetchFunction<A extends readonly any[] = any, R = any> = (...args: A) => Promise<R>;
 interface EndpointExtraOptions<F extends FetchFunction = FetchFunction, S extends Schema | undefined = undefined> {
@@ -1525,4 +1539,4 @@ declare function validateRequired(processedEntity: any, requiredDefaults: Record
 /** https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-4.html#the-noinfer-utility-type */
 type NI<T> = NoInfer<T>;
 
-export { type AbstractInstanceType, All, Array$1 as Array, type CheckLoop, Collection, type CollectionArrayAdder, type CollectionOptions, type DefaultArgs, type Denormalize, type DenormalizeNullable, type DenormalizeNullableObject, type DenormalizeObject, Endpoint, type EndpointExtendOptions, type EndpointExtraOptions, type EndpointInstance, type EndpointInstanceInterface, type EndpointInterface, type EndpointOptions, type EndpointParam, type EndpointToFunction, type EntitiesInterface, type EntitiesPath, Entity, type EntityFields, type EntityInterface, type EntityMap, EntityMixin, type EntityPath, type EntityTable, type ErrorTypes, type ExpiryStatusInterface, ExtendableEndpoint, type FetchFunction, type GetEntity, type GetIndex, type IDenormalizeDelegate, type IEntityClass, type IEntityInstance, type INormalizeDelegate, type IQueryDelegate, type IndexPath, Invalidate, type KeyofEndpointInstance, Lazy, type Mergeable, type MutateEndpoint, type NI, type NetworkError, type Normalize, type NormalizeNullable, type NormalizeObject, type NormalizedEntity, type NormalizedIndex, type NormalizedNullableObject, Object$1 as Object, type ObjectArgs, type PolymorphicInterface, Query, type Queryable, type ReadEndpoint, type RecordClass, type ResolveType, Scalar, type Schema, type SchemaArgs, type SchemaClass, type SchemaSimple, type Serializable, type SnapshotInterface, Union, type UnknownError, Values, type Visit, schema_d as schema, unshift, validateRequired };
+export { type AbstractInstanceType, All, Array$1 as Array, type CheckLoop, Collection, type CollectionArrayAdder, type CollectionOptions, type DefaultArgs, type Denormalize, type DenormalizeNullable, type DenormalizeNullableObject, type DenormalizeObject, Endpoint, type EndpointData, type EndpointDataNullable, type EndpointExtendOptions, type EndpointExtraOptions, type EndpointInstance, type EndpointInstanceInterface, type EndpointInterface, type EndpointOptions, type EndpointParam, type EndpointToFunction, type EntitiesInterface, type EntitiesPath, Entity, type EntityFields, type EntityInterface, type EntityMap, EntityMixin, type EntityPath, type EntityTable, type ErrorTypes, type ExpiryStatusInterface, ExtendableEndpoint, type FetchFunction, type GetEntity, type GetIndex, type IDenormalizeDelegate, type IEntityClass, type IEntityInstance, type INormalizeDelegate, type IQueryDelegate, type IndexPath, Invalidate, type KeyofEndpointInstance, Lazy, type Mergeable, type MutateEndpoint, type NI, type NetworkError, type Normalize, type NormalizeNullable, type NormalizeObject, type NormalizedEntity, type NormalizedIndex, type NormalizedNullableObject, Object$1 as Object, type ObjectArgs, type PolymorphicInterface, Query, type Queryable, type ReadEndpoint, type RecordClass, type ResolveType, type ResultEntry, Scalar, type Schema, type SchemaArgs, type SchemaClass, type SchemaSimple, type Serializable, type SnapshotInterface, Union, type UnknownError, Values, type Visit, schema_d as schema, unshift, validateRequired };

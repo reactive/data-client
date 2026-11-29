@@ -1,11 +1,10 @@
 import type {
-  Denormalize,
-  DenormalizeNullable,
   ErrorTypes,
   EndpointInterface,
   FetchFunction,
   Schema,
-  ResolveType,
+  EndpointData,
+  EndpointDataNullable,
 } from '@data-client/core';
 import { computed, watch, markRaw } from 'vue';
 import type { ComputedRef } from 'vue';
@@ -32,10 +31,7 @@ export default function useDLE<
   endpoint: E,
   ...args: MaybeRefsOrGetters<Parameters<E>>
 ): {
-  data: ComputedRef<
-    E['schema'] extends undefined | null ? ResolveType<E> | undefined
-    : Denormalize<E['schema']> | DenormalizeNullable<E['schema']>
-  >;
+  data: ComputedRef<EndpointData<E> | EndpointDataNullable<E>>;
   loading: ComputedRef<boolean>;
   error: ComputedRef<ErrorTypes | undefined>;
 };
@@ -50,10 +46,7 @@ export default function useDLE<
   endpoint: E,
   ...args: MaybeRefsOrGettersNullable<Parameters<E>> | readonly [null]
 ): {
-  data: ComputedRef<
-    E['schema'] extends undefined | null ? ResolveType<E> | undefined
-    : DenormalizeNullable<E['schema']>
-  >;
+  data: ComputedRef<EndpointDataNullable<E>>;
   loading: ComputedRef<boolean>;
   error: ComputedRef<ErrorTypes | undefined>;
 };

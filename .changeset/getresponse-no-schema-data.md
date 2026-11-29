@@ -12,6 +12,8 @@ Fix `Controller.getResponse()` and `getResponseMeta()` typing `data` as `undefin
 
 `data` is now typed as the endpoint's resolved value or `undefined`, like `useCache()`. This also fixes `Snapshot.getResponse()` and `Snapshot.getResponseMeta()`, including the snapshot that update functions such as `getOptimisticResponse()` receive.
 
+New exported types `EndpointData<E>` and `EndpointDataNullable<E>` type endpoint data for `useSuspense()`, `useLive()`, `useCache()`, `useDLE()` and Controller and Snapshot reads, so these can't disagree again. Use them to annotate your own helpers. [Docs](https://dataclient.io/rest/api/Endpoint#endpointdata)
+
 ```ts
 import { Endpoint } from '@data-client/endpoint';
 import type { Controller } from '@data-client/react';

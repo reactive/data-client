@@ -1,11 +1,10 @@
 import { ExpiryStatus } from '@data-client/core';
 import type {
   EndpointInterface,
-  Denormalize,
   Schema,
   FetchFunction,
-  DenormalizeNullable,
-  ResolveType,
+  EndpointData,
+  EndpointDataNullable,
 } from '@data-client/core';
 import { computed, customRef, watch, readonly, shallowRef } from 'vue';
 import type { DeepReadonly, ComputedRef } from 'vue';
@@ -34,14 +33,7 @@ export default function useSuspense<
 >(
   endpoint: E,
   ...args: MaybeRefsOrGetters<Parameters<E>>
-): Promise<
-  DeepReadonly<
-    ComputedRef<
-      E['schema'] extends undefined | null ? ResolveType<E>
-      : Denormalize<E['schema']>
-    >
-  >
->;
+): Promise<DeepReadonly<ComputedRef<EndpointData<E>>>>;
 
 export default function useSuspense<
   E extends EndpointInterface<
@@ -52,14 +44,7 @@ export default function useSuspense<
 >(
   endpoint: E,
   ...args: MaybeRefsOrGettersNullable<Parameters<E>> | readonly [null]
-): Promise<
-  DeepReadonly<
-    ComputedRef<
-      E['schema'] extends undefined | null ? ResolveType<E> | undefined
-      : DenormalizeNullable<E['schema']>
-    >
-  >
->;
+): Promise<DeepReadonly<ComputedRef<EndpointDataNullable<E>>>>;
 
 export default async function useSuspense(
   endpoint: any,

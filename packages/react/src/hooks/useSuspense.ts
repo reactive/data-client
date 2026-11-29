@@ -1,11 +1,10 @@
 import { ExpiryStatus } from '@data-client/core';
 import type {
   EndpointInterface,
-  Denormalize,
   Schema,
   FetchFunction,
-  DenormalizeNullable,
-  ResolveType,
+  EndpointData,
+  EndpointDataNullable,
 } from '@data-client/core';
 import { useEffect, useMemo } from 'react';
 
@@ -27,11 +26,7 @@ export default function useSuspense<
     Schema | undefined,
     undefined | false
   >,
->(
-  endpoint: E,
-  ...args: readonly [...Parameters<E>]
-): E['schema'] extends undefined | null ? ResolveType<E>
-: Denormalize<E['schema']>;
+>(endpoint: E, ...args: readonly [...Parameters<E>]): EndpointData<E>;
 
 export default function useSuspense<
   E extends EndpointInterface<
@@ -42,8 +37,7 @@ export default function useSuspense<
 >(
   endpoint: E,
   ...args: readonly [...Parameters<E>] | readonly [null]
-): E['schema'] extends undefined | null ? ResolveType<E> | undefined
-: DenormalizeNullable<E['schema']>;
+): EndpointDataNullable<E>;
 
 export default function useSuspense<
   E extends EndpointInterface<

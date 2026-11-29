@@ -894,9 +894,7 @@ function useQuery<S extends Queryable>(
 
 ```ts title="returns"
 {
-  data: E['schema'] extends undefined | null ?
-    ResolveType<E> | undefined
-  : DenormalizeNullable<E['schema']>;
+  data: EndpointDataNullable<E>;
   expiryStatus: ExpiryStatus;
   expiresAt: number;
 }
@@ -906,7 +904,7 @@ Gets the response for an endpoint and args from the given `state`.
 
 #### data
 
-The denormalized response. Every member keeps the same reference while its data is unchanged.
+The denormalized response. Every member keeps the same reference while its data is unchanged. Its type is [EndpointDataNullable](https://dataclient.io/rest/api/Endpoint#endpointdata).
 
 #### [expiryStatus](https://dataclient.io/docs/concepts/expiry-policy#expiry-status)
 

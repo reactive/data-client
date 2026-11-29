@@ -1,7 +1,7 @@
 import type { ErrorTypes } from './ErrorTypes.js';
 import type { EndpointInterface, Queryable } from './interface.js';
 import type { DenormalizeNullable, SchemaArgs } from './normal.js';
-import type { ResolveType } from './utility.js';
+import type { EndpointDataNullable } from './utility.js';
 
 export interface SnapshotInterface {
   readonly fetchedAt: number;
@@ -15,7 +15,7 @@ export interface SnapshotInterface {
     endpoint: E,
     ...args: readonly [null]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatusInterface;
     expiresAt: number;
   };
@@ -24,7 +24,7 @@ export interface SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E>]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatusInterface;
     expiresAt: number;
   };
@@ -35,7 +35,7 @@ export interface SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E['key']>] | readonly [null]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatusInterface;
     expiresAt: number;
   };
@@ -48,7 +48,7 @@ export interface SnapshotInterface {
     endpoint: E,
     ...args: readonly [null]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatusInterface;
     expiresAt: number;
   };
@@ -57,7 +57,7 @@ export interface SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E>]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatusInterface;
     expiresAt: number;
   };
@@ -68,7 +68,7 @@ export interface SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E['key']>] | readonly [null]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatusInterface;
     expiresAt: number;
   };
@@ -96,13 +96,3 @@ export interface SnapshotInterface {
 
 // looser version to allow for cross-package version compatibility
 export type ExpiryStatusInterface = 1 | 2 | 3;
-
-/** `data` from getResponse(): what the endpoint resolves to when it has no schema.
- * Endpoint objects that are not callable have no resolve type, so their data is `undefined`.
- */
-type ResponseData<E extends Pick<EndpointInterface, 'schema'>> =
-  E['schema'] extends undefined | null ?
-    E extends (...args: any) => any ?
-      ResolveType<E> | undefined
-    : undefined
-  : DenormalizeNullable<E['schema']>;

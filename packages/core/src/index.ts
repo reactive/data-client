@@ -8,6 +8,8 @@ export type {
   EntityInterface,
   SchemaClass,
   ResolveType,
+  EndpointData,
+  EndpointDataNullable,
   DenormalizeNullable,
   Denormalize,
   Normalize,

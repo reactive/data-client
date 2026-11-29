@@ -17,6 +17,8 @@ import {
   FetchFunction,
   ResolveType,
   DenormalizeNullable,
+  EndpointData,
+  EndpointDataNullable,
   EntityPath,
   MemoCache,
   denormalize,
@@ -46,16 +48,6 @@ import { ImmortalGCPolicy } from '../state/GCPolicy.js';
 import { initialState } from '../state/reducer/createReducer.js';
 import selectMeta from '../state/selectMeta.js';
 import type { ActionTypes, State } from '../types.js';
-
-/** `data` from getResponse(): what the endpoint resolves to when it has no schema.
- * Endpoint objects that are not callable have no resolve type, so their data is `undefined`.
- */
-type ResponseData<E extends Pick<EndpointInterface, 'schema'>> =
-  E['schema'] extends undefined | null ?
-    E extends (...args: any) => any ?
-      ResolveType<E> | undefined
-    : undefined
-  : DenormalizeNullable<E['schema']>;
 
 export type GenericDispatch = (value: any) => Promise<void>;
 export type DataClientDispatch = (value: ActionTypes) => Promise<void>;
@@ -194,10 +186,7 @@ export default class Controller<
   >(
     endpoint: E,
     ...args: readonly [...Parameters<E>]
-  ): Promise<
-    E['schema'] extends undefined | null ? ResolveType<E>
-    : Denormalize<E['schema']>
-  > => {
+  ): Promise<EndpointData<E>> => {
     const state = this.getState();
     const { data, expiresAt, expiryStatus } = this.getResponseMeta(
       endpoint,
@@ -471,7 +460,7 @@ export default class Controller<
       | readonly [null, State<unknown>]
       | readonly [...Parameters<E>, State<unknown>]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
     countRef: () => () => void;
@@ -486,7 +475,7 @@ export default class Controller<
       State<unknown>,
     ]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
     countRef: () => () => void;
@@ -515,7 +504,7 @@ export default class Controller<
       | readonly [null, State<unknown>]
       | readonly [...Parameters<E>, State<unknown>]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
     countRef: () => () => void;
@@ -530,7 +519,7 @@ export default class Controller<
       State<unknown>,
     ]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
     countRef: () => () => void;
@@ -739,7 +728,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [null]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -748,7 +737,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E>]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -759,7 +748,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E['key']>] | readonly [null]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -770,7 +759,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E['key']>] | readonly [null]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   } {
@@ -782,7 +771,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [null]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -791,7 +780,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E>]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -802,7 +791,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E['key']>] | readonly [null]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   };
@@ -813,7 +802,7 @@ class Snapshot<T = unknown> implements SnapshotInterface {
     endpoint: E,
     ...args: readonly [...Parameters<E['key']>] | readonly [null]
   ): {
-    data: ResponseData<E>;
+    data: EndpointDataNullable<E>;
     expiryStatus: ExpiryStatus;
     expiresAt: number;
   } {

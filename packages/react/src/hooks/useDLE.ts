@@ -6,6 +6,7 @@ import type {
   FetchFunction,
   Schema,
   ResolveType,
+  EndpointDataNullable,
 } from '@data-client/core';
 import { ExpiryStatus } from '@data-client/core';
 import { useEffect, useMemo } from 'react';
@@ -44,8 +45,10 @@ export default function useDLE<
 >(
   endpoint: E,
   ...args: readonly [...Parameters<E>]
+  /* eslint-disable no-restricted-syntax -- selects the return shape; its data uses EndpointData */
 ): E['schema'] extends undefined | null ? AsyncReturn<E>
 : SchemaReturn<E['schema']>;
+/* eslint-enable no-restricted-syntax */
 
 export default function useDLE<
   E extends EndpointInterface<
@@ -57,8 +60,7 @@ export default function useDLE<
   endpoint: E,
   ...args: readonly [...Parameters<E>] | readonly [null]
 ): {
-  data: E['schema'] extends undefined | null ? ResolveType<E> | undefined
-  : DenormalizeNullable<E['schema']>;
+  data: EndpointDataNullable<E>;
   loading: boolean;
   error: ErrorTypes | undefined;
 };

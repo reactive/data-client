@@ -1,10 +1,9 @@
 import type {
   EndpointInterface,
-  DenormalizeNullable,
   Schema,
   FetchFunction,
-  ResolveType,
   NI,
+  EndpointDataNullable,
 } from '@data-client/core';
 import { ExpiryStatus } from '@data-client/core';
 import { useEffect, useMemo } from 'react';
@@ -26,11 +25,7 @@ export default function useCache<
 >(
   endpoint: E,
   ...args: readonly [...Parameters<E['key']>] | readonly [null]
-): E['schema'] extends undefined | null ?
-  E extends (...args: any) => any ?
-    ResolveType<E> | undefined
-  : any
-: DenormalizeNullable<E['schema']> {
+): EndpointDataNullable<E> {
   const state = useCacheState();
   const controller = useController();
 

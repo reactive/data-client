@@ -8,6 +8,8 @@ export type {
   EndpointExtraOptions,
   FetchFunction,
   ResolveType,
+  EndpointData,
+  EndpointDataNullable,
   EndpointInterface,
   EntityInterface,
   Queryable,

@@ -406,6 +406,24 @@ type ErrorTypes = NetworkError | UnknownError;
 
 /** What the function's promise resolves to */
 type ResolveType<E extends (...args: any) => any> = ReturnType<E> extends Promise<infer R> ? R : never;
+/** Data of an endpoint: what it resolves to with no schema, else its denormalized schema
+ * @see https://dataclient.io/rest/api/Endpoint#endpointdata
+ */
+type EndpointData<E extends ((...args: any) => any) & {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? ResolveType<E> : Denormalize<E['schema']>;
+/** EndpointData when it may be missing (null args, or not fetched yet)
+ *
+ * Endpoint objects that are not functions and have no schema are `any`
+ * @see https://dataclient.io/rest/api/Endpoint#endpointdata
+ */
+type EndpointDataNullable<E extends {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : any : DenormalizeNullable<E['schema']>;
+/** The normalized form of an endpoint's data, as stored in the cache */
+type ResultEntry<E extends ((...args: any) => any) & {
+    readonly schema?: any;
+}> = E['schema'] extends undefined | null ? ResolveType<E> : Normalize<E['schema']>;
 
 declare enum ExpiryStatus {
     Invalid = 1,
@@ -420,7 +438,7 @@ interface SnapshotInterface {
      * @see https://dataclient.io/docs/api/Snapshot#getResponse
      */
     getResponse<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly any[]): {
-        data: ResponseData$1<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
@@ -429,7 +447,7 @@ interface SnapshotInterface {
      * @see https://dataclient.io/docs/api/Snapshot#getResponseMeta
      */
     getResponseMeta<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly any[]): {
-        data: ResponseData$1<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatusInterface;
         expiresAt: number;
     };
@@ -451,10 +469,6 @@ interface SnapshotInterface {
     readonly fetchedAt: number;
     readonly abort: Error;
 }
-/** `data` from getResponse(): what the endpoint resolves to when it has no schema.
- * Endpoint objects that are not callable have no resolve type, so their data is `undefined`.
- */
-type ResponseData$1<E extends Pick<EndpointInterface, 'schema'>> = E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : undefined : DenormalizeNullable<E['schema']>;
 
 /** Defines a networking endpoint */
 interface EndpointInterface<F extends FetchFunction = FetchFunction, S extends Schema | undefined = Schema | undefined, M extends boolean | undefined = boolean | undefined> extends EndpointExtraOptions<F> {
@@ -485,7 +499,6 @@ type FetchFunction<A extends readonly any[] = any, R = any> = (...args: A) => Pr
 declare class AbortOptimistic extends Error {
 }
 
-type ResultEntry<E extends EndpointInterface> = E['schema'] extends undefined | null ? ResolveType<E> : Normalize<E['schema']>;
 type EndpointUpdateFunction<Source extends EndpointInterface, Updaters extends Record<string, any> = Record<string, any>> = (source: ResultEntry<Source>, ...args: any) => {
     [K in keyof Updaters]: (result: Updaters[K]) => Updaters[K];
 };
@@ -735,10 +748,6 @@ interface GCInterface {
     cleanup(): void;
 }
 
-/** `data` from getResponse(): what the endpoint resolves to when it has no schema.
- * Endpoint objects that are not callable have no resolve type, so their data is `undefined`.
- */
-type ResponseData<E extends Pick<EndpointInterface, 'schema'>> = E['schema'] extends undefined | null ? E extends (...args: any) => any ? ResolveType<E> | undefined : undefined : DenormalizeNullable<E['schema']>;
 type GenericDispatch = (value: any) => Promise<void>;
 type DataClientDispatch = (value: ActionTypes) => Promise<void>;
 interface ControllerConstructorProps<D extends GenericDispatch = DataClientDispatch> {
@@ -797,7 +806,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
      */
     fetchIfStale: <E extends EndpointInterface & {
         update?: EndpointUpdateFunction<E>;
-    }>(endpoint: E, ...args: readonly [...Parameters<E>]) => Promise<E['schema'] extends undefined | null ? ResolveType<E> : Denormalize<E['schema']>>;
+    }>(endpoint: E, ...args: readonly [...Parameters<E>]) => Promise<EndpointData<E>>;
     /**
      * Forces refetching on useSuspense with the same Endpoint and parameters, suspending until it resolves
      * (mounted Vue components keep their current data instead).
@@ -900,7 +909,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
      * @see https://dataclient.io/docs/api/Controller#getResponse
      */
     getResponse<E extends EndpointInterface>(endpoint: E, ...rest: readonly [null, State<unknown>] | readonly [...Parameters<E>, State<unknown>]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -909,7 +918,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
         ...(readonly [...Parameters<E['key']>] | readonly [null]),
         State<unknown>
     ]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -919,7 +928,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
      * @see https://dataclient.io/docs/api/Controller#getResponseMeta
      */
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...rest: readonly [null, State<unknown>] | readonly [...Parameters<E>, State<unknown>]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -928,7 +937,7 @@ declare class Controller<D extends GenericDispatch = DataClientDispatch> {
         ...(readonly [...Parameters<E['key']>] | readonly [null]),
         State<unknown>
     ]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
         countRef: () => () => void;
@@ -965,33 +974,33 @@ declare class Snapshot<T = unknown> implements SnapshotInterface {
     /*************** Data Access ***************/
     /** @see https://dataclient.io/docs/api/Snapshot#getResponse */
     getResponse<E extends EndpointInterface>(endpoint: E, ...args: readonly [null]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponse<E extends EndpointInterface>(endpoint: E, ...args: readonly [...Parameters<E>]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponse<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly [...Parameters<E['key']>] | readonly [null]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     /** @see https://dataclient.io/docs/api/Snapshot#getResponseMeta */
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...args: readonly [null]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponseMeta<E extends EndpointInterface>(endpoint: E, ...args: readonly [...Parameters<E>]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
     getResponseMeta<E extends Pick<EndpointInterface, 'key' | 'schema' | 'invalidIfStale'>>(endpoint: E, ...args: readonly [...Parameters<E['key']>] | readonly [null]): {
-        data: ResponseData<E>;
+        data: EndpointDataNullable<E>;
         expiryStatus: ExpiryStatus;
         expiresAt: number;
     };
