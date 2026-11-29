@@ -47,10 +47,8 @@ export default function useDLE<
 >(
   endpoint: E,
   ...args: readonly [...Parameters<E>]
-  /* eslint-disable no-restricted-syntax -- selects the return shape; its data uses EndpointData */
 ): E['schema'] extends undefined | null ? AsyncReturn<E>
 : SchemaReturn<E['schema']>;
-/* eslint-enable no-restricted-syntax */
 
 export default function useDLE<
   E extends EndpointInterface<

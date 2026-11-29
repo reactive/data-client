@@ -59,10 +59,8 @@ export default function useFetch<
 ): Readonly<
   Ref<
     | FetchPromise<
-        /* eslint-disable no-restricted-syntax -- its own pairing (resolved data, nullable schema); changing it changes users' types */
         E['schema'] extends undefined | null ? ResolveType<E>
         : DenormalizeNullable<E['schema']>
-        /* eslint-enable no-restricted-syntax */
       >
     | undefined
   >

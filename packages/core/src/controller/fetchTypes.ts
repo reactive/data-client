@@ -108,8 +108,6 @@ export interface ControllerFetch {
   <E extends EndpointInterface & { update?: EndpointUpdateFunction<E> }>(
     endpoint: E,
     ...args: readonly [...Parameters<E>]
-    /* eslint-disable no-restricted-syntax -- schema-less fetch() returns the endpoint's own ReturnType, not EndpointData */
   ): E['schema'] extends undefined | null ? ReturnType<E>
   : Promise<Denormalize<E['schema']>>;
-  /* eslint-enable no-restricted-syntax */
 }

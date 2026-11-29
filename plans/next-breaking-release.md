@@ -49,7 +49,7 @@ Type and API cleanups deferred because they would break users or mixed package v
 
 ## Endpoint data types in `useFetch()` and `getResponse()`
 
-[#4718](https://github.com/reactive/data-client/pull/4718) added `EndpointData` and `EndpointDataNullable` as the one owner of how endpoint data is typed, and an ESLint rule that forbids hand-written `E['schema']` conditionals in core, react and vue. A few sites keep the old inline conditional, behind `eslint-disable no-restricted-syntax`, because changing them breaks users' explicit annotations.
+[#4718](https://github.com/reactive/data-client/pull/4718) added `EndpointData` and `EndpointDataNullable` as the one owner of how endpoint data is typed. A few sites keep the old inline conditional, because changing them breaks users' explicit annotations.
 
 - **React `useFetch()`** (`packages/react/src/hooks/useFetch.ts` and `.native.ts`): return `UsablePromise<EndpointData<E>>` and `UsablePromise<EndpointDataNullable<E>> | undefined`. TypeScript does not treat a wrapper around the alias as assignable to the old deferred conditional.
   - Breaks: generic wrappers whose return type spells out the old conditional. Migration: annotate with `UsablePromise<EndpointData<E>>`.

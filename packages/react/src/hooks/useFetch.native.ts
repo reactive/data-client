@@ -35,7 +35,6 @@ export default function useFetch<
 >(
   endpoint: E,
   ...args: readonly [...Parameters<E>]
-  /* eslint-disable no-restricted-syntax -- hoisting the wrapper into the conditional breaks user wrappers annotated with this exact type; see plans/next-breaking-release.md */
 ): E['schema'] extends undefined | null ? UsablePromise<ResolveType<E>>
 : UsablePromise<Denormalize<E['schema']>>;
 
@@ -51,7 +50,6 @@ export default function useFetch<
 ): E['schema'] extends undefined | null ?
   UsablePromise<ResolveType<E> | undefined> | undefined
 : UsablePromise<DenormalizeNullable<E['schema']>> | undefined;
-/* eslint-enable no-restricted-syntax */
 
 export default function useFetch<
   E extends EndpointInterface<
