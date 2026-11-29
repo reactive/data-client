@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795699058239,
+  "lastUpdate": 1795989038944,
   "repoUrl": "https://github.com/reactive/data-client",
   "entries": {
     "Benchmark React": [
@@ -15269,6 +15269,114 @@ window.BENCHMARK_DATA = {
             "name": "data-client: move-item",
             "value": 483.09,
             "range": "± 1.8%",
+            "unit": "ops/s"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "me@ntucker.me",
+            "name": "Nathaniel Tucker",
+            "username": "ntucker"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "20d93f038a7ed0b750157e9a164d4e7754f3fcec",
+          "message": "fix: One owner for endpoint data types; getResponse() types schema-less data (#4718)\n\n* fix: getResponse() types data for schema-less endpoints\n\nController and Snapshot getResponse()/getResponseMeta() typed data as\nundefined when the endpoint has no schema. Use ResolveType<E> | undefined,\nlike useCache() and useDLE().\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n* internal: Format getResponse changeset example\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n* fix: Snapshot types in endpoint and normalizr match getResponse() data\n\nSnapshotInterface (what update functions receive) still typed schema-less\ndata as undefined. Explain the non-callable fallback and the union args in\nthe test.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n* internal: Check both SnapshotInterface reads in getResponse test\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n* fix: One owner for endpoint data types (EndpointData, EndpointDataNullable)\n\nThe \"no schema -> ResolveType<E>\" rule was hand-written in ~32 places and\ndrifted twice (#4709, #4718). Export EndpointData, EndpointDataNullable and\nResultEntry from normalizr (mirrored in endpoint) and use them in core,\nreact and vue. An ESLint rule forbids new hand-written E['schema']\nconditionals in core/react/vue; the few kept for annotation compatibility\nare listed in plans/next-breaking-release.md. Type-test matrices pin every\nread API to the shared types.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n* internal: Pin fetch and useFetch endpoint data types, clearer lint message\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n* internal: Simplify endpoint data type tests and useFetch lint exemption\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n* internal: Clean up endpoint data lint comments and test notes\n\nMove the overload rule's reason next to its selector, correct the\nmirror-parity test note (only EndpointDataNullable differs for entity\nschemas), and drop unused NI imports in edited hooks.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n* internal: Simplify endpoint data type tests; note why fetch keeps SchemaResult\n\nPass maybe-null args directly in the react type test, drop the vue test's\nalias-against-itself asserts (react's owner block covers them), and note\nthat SchemaResult also covers plain functions with no schema member,\nwhich EndpointData does not.\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n* internal: Drop endpoint data lint rule; the shared types are enough\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n* docs: Show the getResponse() fix with an optimistic update example\n\nCo-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01Y5C5ZB1tnwGuQL4pYksPv1\n\n---------\n\nCo-authored-by: Claude <noreply@anthropic.com>",
+          "timestamp": "2026-11-29T16:47:52-05:00",
+          "tree_id": "56e6db9dd6744a3ac7270f05d9702bb8d270dbc3",
+          "url": "https://github.com/reactive/data-client/commit/20d93f038a7ed0b750157e9a164d4e7754f3fcec"
+        },
+        "date": 1795989036170,
+        "tool": "customBiggerIsBetter",
+        "benches": [
+          {
+            "name": "data-client: getlist-100",
+            "value": 314.47,
+            "range": "± 2.2%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: getlist-500",
+            "value": 98.43,
+            "range": "± 2.7%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: update-entity",
+            "value": 751.88,
+            "range": "± 0.9%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: update-user",
+            "value": 763.36,
+            "range": "± 3.2%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: getlist-500-sorted",
+            "value": 91.33,
+            "range": "± 1.9%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: update-entity-sorted",
+            "value": 502.52,
+            "range": "± 2.8%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: update-entity-multi-view",
+            "value": 550.97,
+            "range": "± 2.8%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: list-detail-switch-10",
+            "value": 23.44,
+            "range": "± 12.9%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: update-user-10000",
+            "value": 125.51,
+            "range": "± 7.7%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: invalidate-and-resolve",
+            "value": 112.55,
+            "range": "± 2.9%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: update-ticker-stream",
+            "value": 15.47,
+            "range": "± 1.5%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: unshift-item",
+            "value": 422.83,
+            "range": "± 2.1%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: delete-item",
+            "value": 660.07,
+            "range": "± 3.7%",
+            "unit": "ops/s"
+          },
+          {
+            "name": "data-client: move-item",
+            "value": 382.41,
+            "range": "± 2.2%",
             "unit": "ops/s"
           }
         ]
