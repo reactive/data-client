@@ -28,12 +28,12 @@ const exactly =
 const getPlain = new Endpoint(async (id: number) => ({ id, name: 'plain' }));
 type Plain = { id: number; name: string };
 declare const cond: { value: boolean };
+declare const plain: EndpointData<typeof getPlain>;
+declare const maybePlain: EndpointDataNullable<typeof getPlain>;
 
 async () => {
-  exactly<Plain>()(null as any as EndpointData<typeof getPlain>);
-  exactly<Plain | undefined>()(
-    null as any as EndpointDataNullable<typeof getPlain>,
-  );
+  exactly<Plain>()(plain);
+  exactly<Plain | undefined>()(maybePlain);
   exactly<DeepReadonly<ComputedRef<Plain>>>()(await useSuspense(getPlain, 5));
   exactly<DeepReadonly<ComputedRef<Plain | undefined>>>()(
     await useSuspense(getPlain, () => (cond.value ? 5 : null)),

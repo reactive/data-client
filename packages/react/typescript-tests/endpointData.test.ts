@@ -4,7 +4,7 @@ import type {
   ResultEntry,
   State,
 } from '@data-client/core';
-import { Controller } from '@data-client/core';
+import type { Controller } from '@data-client/core';
 import { Endpoint } from '@data-client/endpoint';
 import type * as Ep from '@data-client/endpoint';
 import type { SnapshotInterface } from '@data-client/endpoint';
