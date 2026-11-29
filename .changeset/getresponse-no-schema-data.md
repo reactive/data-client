@@ -8,29 +8,34 @@
 '@data-client/vue': patch
 ---
 
-Fix `Controller.getResponse()` and `getResponseMeta()` typing `data` as `undefined` for endpoints without a schema
+Fix `getResponse()` and `getResponseMeta()` typing `data` as `undefined` for endpoints without a schema
 
-`data` is now typed as the endpoint's resolved value or `undefined`, like `useCache()`. This also fixes `Snapshot.getResponse()` and `Snapshot.getResponseMeta()`, including the snapshot that update functions such as `getOptimisticResponse()` receive.
-
-New exported types `EndpointData<E>` and `EndpointDataNullable<E>` type endpoint data for `useSuspense()`, `useLive()`, `useCache()`, `useDLE()` and Controller and Snapshot reads, so these can't disagree again. Use them to annotate your own helpers. [Docs](https://dataclient.io/rest/api/Endpoint#endpointdata)
+Affects Controller, Snapshot, and the `snap` that `getOptimisticResponse()` receives.
 
 ```ts
-import { Endpoint } from '@data-client/endpoint';
-import type { Controller } from '@data-client/react';
+// store settings are plain JSON, so this endpoint has no schema
+const getSettings = new RestEndpoint({
+  path: '/settings',
+  process(value): { taxRate: number } {
+    return value;
+  },
+});
 
-const getTitle = new Endpoint(async ({ id }: { id: number }) => ({
-  id,
-  title: 'hi',
-}));
-
-function cachedTitle(controller: Controller, id: number) {
-  const { data } = controller.getResponse(
-    getTitle,
-    { id },
-    controller.getState(),
-  );
-  // Before: data is typed as undefined
-  // After: data is typed as { id: number; title: string } | undefined
-  return data?.title;
-}
+const addToCart = new RestEndpoint({
+  path: '/cart/items',
+  method: 'POST',
+  body: {} as { productId: string; price: number },
+  schema: CartItem,
+  getOptimisticResponse(snap, body) {
+    const { data: settings } = snap.getResponse(getSettings);
+    return {
+      ...body,
+      id: `optimistic-${snap.fetchedAt}`,
+      // Before: Property 'taxRate' does not exist on type 'never'.
+      tax: body.price * (settings?.taxRate ?? 0),
+    };
+  },
+});
 ```
+
+New exported types `EndpointData<E>` and `EndpointDataNullable<E>` are what `useSuspense()`, `useCache()`, `useDLE()`, `useLive()` and these reads return. Use them to annotate your own helpers. [Docs](https://dataclient.io/rest/api/Endpoint#endpointdata)
