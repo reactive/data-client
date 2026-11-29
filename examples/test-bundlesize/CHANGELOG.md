@@ -1,5 +1,14 @@
 # test-bundlesize
 
+## 0.1.21
+
+### Patch Changes
+
+- Updated dependencies [[`20d93f0`](https://github.com/reactive/data-client/commit/20d93f038a7ed0b750157e9a164d4e7754f3fcec)]:
+  - @data-client/rest@0.19.2
+  - @data-client/react@0.19.2
+  - @data-client/img@0.19.0
+
 ## 0.1.20
 
 ### Patch Changes
