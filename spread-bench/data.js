@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1795995449002,
+  "lastUpdate": 1796236107194,
   "repoUrl": "https://github.com/reactive/data-client",
   "entries": {
     "Benchmark Spread": [
@@ -1240,6 +1240,37 @@ window.BENCHMARK_DATA = {
             "range": "±0.51%",
             "unit": "ops/sec",
             "extra": "91 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "34028ee58fb3ab5bc57352fcb332e075d1cae419",
+          "message": "pkg: Update `tar` to v8 [SECURITY] (#4724)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-02T17:19:08Z",
+          "tree_id": "b3d0e5d76e1b424aa64fe920925069378602c8e5",
+          "url": "https://github.com/reactive/data-client/commit/34028ee58fb3ab5bc57352fcb332e075d1cae419"
+        },
+        "date": 1796236103677,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "setOneEntity in 10k entity store",
+            "value": 150,
+            "range": "±0.92%",
+            "unit": "ops/sec",
+            "extra": "85 samples"
           }
         ]
       }
