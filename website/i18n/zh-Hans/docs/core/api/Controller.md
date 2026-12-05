@@ -1028,7 +1028,7 @@ const toggle = () => {
 
 ```ts title="returns"
 {
-  data: DenormalizeNullable<E['schema']>;
+  data: EndpointDataNullable<E>;
   expiryStatus: ExpiryStatus;
   expiresAt: number;
 }
@@ -1038,7 +1038,7 @@ const toggle = () => {
 
 #### data {#data}
 
-反规范化后的响应。只要数据未变化，每个成员都保持同一个引用。
+反规范化后的响应。只要数据未变化，每个成员都保持同一个引用。其类型为 [EndpointDataNullable](/rest/api/Endpoint#endpointdata)。
 
 #### [expiryStatus](../concepts/expiry-policy.md#expiry-status) {#expirystatus}
 

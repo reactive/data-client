@@ -313,6 +313,19 @@ const getUser = new Endpoint(
 );
 ```
 
+#### Tipado de los datos del endpoint {#endpointdata}
+
+`EndpointData<E>` es el tipo de los datos que te entrega un endpoint: la forma desnormalizada de su [schema](./schema) o, si no tiene schema, aquello a lo que se resuelve su función. `EndpointDataNullable<E>` añade `undefined` para cuando los datos pueden no estar disponibles, por ejemplo con args `null` o antes del primer fetch. `useSuspense()`, `useCache()`, `useDLE()`, `useLive()` y las lecturas de [Controller](/docs/api/Controller) tipan sus datos con estos tipos, así que úsalos para anotar tus propios helpers.
+
+```ts
+import type { EndpointData, EndpointDataNullable } from '@data-client/endpoint';
+
+type UserData = EndpointData<typeof getUser>;
+// User
+type MaybeUserData = EndpointDataNullable<typeof getUser>;
+// User | undefined
+```
+
 import EndpointLifecycle from './_EndpointLifecycle.mdx';
 
 <EndpointLifecycle />
