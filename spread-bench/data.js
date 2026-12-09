@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1796236107194,
+  "lastUpdate": 1796840345242,
   "repoUrl": "https://github.com/reactive/data-client",
   "entries": {
     "Benchmark Spread": [
@@ -1271,6 +1271,37 @@ window.BENCHMARK_DATA = {
             "range": "±0.92%",
             "unit": "ops/sec",
             "extra": "85 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "me@ntucker.me",
+            "name": "Nathaniel Tucker",
+            "username": "ntucker"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "b6234d79778ebf6964449bdcb29e625f393c26f6",
+          "message": "pkg: Fix security audit dependencies (#4732)\n\nClear the open security-audit findings with lockfile bumps where parent\nranges already allow the patched release. Raise three resolutions where\na parent pins a vulnerable version: DOMPurify, editorconfig's minimatch,\nand sockjs's websocket-driver.\n\nCo-authored-by: Cursor Agent <cursoragent@cursor.com>",
+          "timestamp": "2026-12-09T18:16:55Z",
+          "tree_id": "76eb9e6f02a3721073f1d320117f8a31996c52f3",
+          "url": "https://github.com/reactive/data-client/commit/b6234d79778ebf6964449bdcb29e625f393c26f6"
+        },
+        "date": 1796840342498,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "setOneEntity in 10k entity store",
+            "value": 257,
+            "range": "±1.10%",
+            "unit": "ops/sec",
+            "extra": "89 samples"
           }
         ]
       }
