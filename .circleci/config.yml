@@ -12,7 +12,7 @@ parameters:
 executors:
   node:
     docker: &docker
-      - image: cimg/node:26.13
+      - image: cimg/node:26.14
     environment:
       # the whole CI is reset each time anyway, so only track local cache
       YARN_ENABLE_GLOBAL_CACHE: false
