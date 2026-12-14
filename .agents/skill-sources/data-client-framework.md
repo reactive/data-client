@@ -1,14 +1,15 @@
 ---
 name: data-client-react
 vue_name: data-client-vue
-description: "Read, change and render async and shared state in React with @data-client/react: any data from an API or other async source, and global state shared across components (it has to persist somewhere, which makes it async). Use it for loading and error states, mutations and forms, filtered or derived views, and debugging data that looks wrong or stale on screen. Use it in place of fetch in useEffect, or app-wide useState and context; its main hooks are useSuspense, useQuery and useController."
-vue_description: "Read, change and render async and shared state in Vue with @data-client/vue: any data from an API or other async source, and global state shared across components (it has to persist somewhere, which makes it async). Use it for loading and error states, mutations and forms, filtered or derived views, and debugging data that looks wrong or stale on screen. Use it in place of fetch in onMounted or watch, or app-wide refs and provide/inject; its main composables are useSuspense, useQuery and useController."
+description: "Read, change and render async and shared state in React with @data-client/react: any data from an API or other async source, and global state shared across components (it has to persist somewhere, which makes it async). Use it whenever a React feature shows, saves or refreshes such data, even when the request only describes the screen: loading and error states, mutations and forms, sign-in, filtered or derived views, and data that looks wrong or stale. Use it in place of fetch in useEffect, or app-wide useState and context; its main hooks are useSuspense, useQuery and useController."
+vue_description: "Read, change and render async and shared state in Vue with @data-client/vue: any data from an API or other async source, and global state shared across components (it has to persist somewhere, which makes it async). Use it whenever a Vue feature shows, saves or refreshes such data, even when the request only describes the screen: loading and error states, mutations and forms, sign-in, filtered or derived views, and data that looks wrong or stale. Use it in place of fetch in onMounted or watch, or app-wide refs and provide/inject; its main composables are useSuspense, useQuery and useController."
 license: Apache 2.0
 ---
 ## Where data lives
 
 Define the data first, then bind it. Anything derived from Data Client data alone belongs in the data definition (skill
-"data-client-schema"); a component names its data in one :react[hook's]:vue[composable's] args (`null` for "not now")
+"data-client-schema"), even when it combines several sources (for example, an endpoint whose function calls the
+others); a component names its data in one :react[hook's]:vue[composable's] args (`null` for "not now")
 and computes only what needs its own state. Deriving Data Client data in a component or
 :react[hook]:vue[composable], or fetching from :react[an effect]:vue[a watcher], means the definition is missing
 something.

@@ -1,6 +1,6 @@
 ---
 name: data-client
-description: Reactive Data Client (@data-client/*). Start here for any task, bug or review in an app that uses it, including code that loads, changes or derives data, or to add it to one.
+description: "Load first for any change to an app built on Reactive Data Client (@data-client/*) that reads, shows, saves or tests its data: anything on screen that displays loaded data, sign-in and account changes, derived lists or rankings, prefetching, and tests or reviews of that code. Requests rarely name Data Client: check whether the data they touch comes from it. Also to add it to an app. Not for styling, formatting or input handling."
 license: Apache 2.0
 ---
 
@@ -21,7 +21,8 @@ or store changes, follow `../data-client-setup/references/data-client-rest-setup
 ## Set up
 
 Data Client keeps three layers apart. Define the data first, then bind it. Anything derived from Data Client data alone
-belongs in the data definition; a component names its data in one hook's args (`null` for "not now") and computes only
+belongs in the data definition, even when it combines several sources (for example, an endpoint whose function calls
+the others); a component names its data in one hook's args (`null` for "not now") and computes only
 what needs its own state. Deriving Data Client data in a component or hook, or fetching from an effect, means the
 definition is missing something.
 
