@@ -323,7 +323,7 @@ describe('object literal schema as endpoint schema', () => {
     ],
   ])('normalizes and denormalizes with %s', (_, response, normalized, text) => {
     const { result, entities } = normalize(getProfile.schema, response, []);
-    expect(result).toEqual(normalized);
+    expect(result).toStrictEqual(normalized);
     expect(
       new SimpleMemoCache().denormalize(getProfile.schema, result, entities),
     ).toBe(text);
