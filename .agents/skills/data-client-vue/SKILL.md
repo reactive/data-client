@@ -7,14 +7,15 @@ license: Apache 2.0
 
 ## Where data lives
 
-Define the data first, then bind it. Data, and anything computed from it (a join, a fallback between sources, a flag, a
-total), is defined once with the data model (e.g. `src/resources/`; skill "data-client-schema"). A component names what
-it shows (endpoint or `Query`, plus args; `null` args for "not now": signed out, hidden) and renders what one
-composable returns. When no single call returns that, extend the definition, not the component: an
+Define the data first, then bind it. Anything computed from Data Client data alone (a join, a fallback between sources,
+a flag, a total) is defined once with the data model (e.g. `src/resources/`; skill "data-client-schema"). A component
+names what it shows (endpoint or `Query`, plus args that say which data; `null` args for "not now": signed out, hidden)
+and renders what one composable returns; only what also needs state the component owns (a form's
+draft, a selection) is computed there. When no single call returns that, extend the definition, not the component: an
 Entity getter, a `Query`, a `Query` as an endpoint's `schema`, or an endpoint whose function calls the others. Either
 shape means a definition is missing:
 
-- a component or custom composable that derives data from Data Client results: inline, in `computed()`, or held in `ref()` or `reactive()`
+- a component or custom composable that derives data from Data Client results alone: inline, in `computed()`, or held in `ref()` or `reactive()`
 - `watch()`, `onMounted()` or a timer that calls `ctrl.fetch()`/`ctrl.fetchIfStale()` to load data it renders: use a fetching composable with the condition in its args
 
 ## Setup
