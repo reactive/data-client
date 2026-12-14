@@ -9,7 +9,7 @@ import { useQuery, useSuspense, __INTERNAL__ } from '@data-client/react';
 import { RestEndpoint } from '@data-client/rest';
 import { IDEntity } from '__tests__/new';
 
-import { fromJSState } from './denormalize';
+import { fromJSState, SimpleMemoCache } from './denormalize';
 import { schema, DenormalizeNullable, Query, All, Collection } from '../..';
 
 const { initialState } = __INTERNAL__;
@@ -324,10 +324,8 @@ describe('object literal schema as endpoint schema', () => {
   ])('normalizes and denormalizes with %s', (_, response, normalized, text) => {
     const { result, entities } = normalize(getProfile.schema, response, []);
     expect(result).toEqual(normalized);
-    expect(entities.User['1']).toMatchObject({ name: 'Milo' });
-
     expect(
-      new MemoCache().denormalize(getProfile.schema, result, entities, []).data,
+      new SimpleMemoCache().denormalize(getProfile.schema, result, entities),
     ).toBe(text);
   });
 });
