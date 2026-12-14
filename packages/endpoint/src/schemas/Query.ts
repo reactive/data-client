@@ -29,6 +29,7 @@ export default class Query<
   }
 
   normalize(input: any, parent: any, key: any, delegate: INormalizeDelegate) {
+    // visit, since schema can be an object literal with no normalize()
     return delegate.visit(this.schema, input, parent, key);
   }
 
