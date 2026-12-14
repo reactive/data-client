@@ -149,5 +149,5 @@ function useCancelling<
   E extends EndpointInterface & {
     extend: (o: { signal?: AbortSignal }) => any;
   },
->(endpoint: E, ...args: readonly [...Parameters<E>] | readonly [null]): E {
+>(endpoint: E, ...args: readonly [...Parameters<E>] | readonly [null]): E;
 ```

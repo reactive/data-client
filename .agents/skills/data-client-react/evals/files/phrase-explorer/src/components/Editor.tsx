@@ -1,18 +1,14 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { NextWordList } from './NextWordList';
 
 /** The phrase being built. */
 export function Editor() {
-  const [phrase, setPhrase] = useState<string[]>([]);
+  const [text, setText] = useState('');
+  const phrase = useMemo(() => text.split(' ').filter(Boolean), [text]);
   return (
     <main>
-      <input
-        value={phrase.join(' ')}
-        onChange={e =>
-          setPhrase(e.currentTarget.value.split(' ').filter(Boolean))
-        }
-      />
+      <input value={text} onChange={e => setText(e.currentTarget.value)} />
       <NextWordList phrase={phrase} />
     </main>
   );
