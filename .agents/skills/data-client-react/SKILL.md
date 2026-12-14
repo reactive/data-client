@@ -9,13 +9,13 @@ license: Apache 2.0
 
 Define the data first, then bind it. Data, and anything computed from it (a join, a fallback between sources, a flag, a
 total), is defined once with the data model (e.g. `src/resources/`; skill "data-client-schema"). A component names what
-it shows (endpoint or `Query`, plus args; `null` args for "not now": signed out, still typing, hidden) and renders what
-one hook returns. When no single call returns that, extend the definition, not the component:
-an Entity getter, a `Query`, a `Query` as an endpoint's `schema`, or an endpoint whose function calls the others. Either
+it shows (endpoint or `Query`, plus args; `null` args for "not now": signed out, hidden) and renders what one
+hook returns. When no single call returns that, extend the definition, not the component: an
+Entity getter, a `Query`, a `Query` as an endpoint's `schema`, or an endpoint whose function calls the others. Either
 shape means a definition is missing:
 
 - a component or custom hook that derives data from Data Client results: inline, in `useMemo`, or held in state or a ref
-- a `useEffect` or a timer that calls `ctrl.fetch()`/`ctrl.fetchIfStale()` to load data: use a fetching hook with the condition in its args
+- a `useEffect` or a timer that calls `ctrl.fetch()`/`ctrl.fetchIfStale()` to load data it renders: use a fetching hook with the condition in its args
 
 ## Rendering
 
@@ -147,9 +147,6 @@ const groupTodoByUser = new Query(
 );
 const todosByUser = useQuery(groupTodoByUser);
 ```
-
-A `Query` can also be an endpoint's `schema`: then `useSuspense`, `useDLE` and `useFetch` fetch and return the derived
-value in one call.
 
 ---
 
