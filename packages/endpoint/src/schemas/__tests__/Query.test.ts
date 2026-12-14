@@ -1,11 +1,15 @@
 // eslint-env jest
-import { MemoCache, MemoPolicy as PojoPolicy } from '@data-client/normalizr';
+import {
+  MemoCache,
+  MemoPolicy as PojoPolicy,
+  normalize,
+} from '@data-client/normalizr';
 import { MemoPolicy as ImmPolicy } from '@data-client/normalizr/imm';
 import { useQuery, useSuspense, __INTERNAL__ } from '@data-client/react';
 import { RestEndpoint } from '@data-client/rest';
 import { IDEntity } from '__tests__/new';
 
-import { fromJSState } from './denormalize';
+import { fromJSState, SimpleMemoCache } from './denormalize';
 import { schema, DenormalizeNullable, Query, All, Collection } from '../..';
 
 const { initialState } = __INTERNAL__;
@@ -288,5 +292,40 @@ describe('top level schema', () => {
       others.map(user => user.name);
       others?.map(user => user.name);
     };
+  });
+});
+
+describe('object literal schema as endpoint schema', () => {
+  class Post extends IDEntity {
+    title = '';
+  }
+  const getProfile = new RestEndpoint({
+    path: '/profile',
+    schema: new Query({ author: User, pinned: Post }, ({ author, pinned }) =>
+      author ?
+        `${author.name}: ${pinned?.title ?? 'nothing pinned'}`
+      : undefined,
+    ),
+  });
+
+  test.each([
+    [
+      'both members',
+      { author: { id: '1', name: 'Milo' }, pinned: { id: '5', title: 'hi' } },
+      { author: '1', pinned: '5' },
+      'Milo: hi',
+    ],
+    [
+      'a missing member',
+      { author: { id: '1', name: 'Milo' } },
+      { author: '1' },
+      'Milo: nothing pinned',
+    ],
+  ])('normalizes and denormalizes with %s', (_, response, normalized, text) => {
+    const { result, entities } = normalize(getProfile.schema, response, []);
+    expect(result).toStrictEqual(normalized);
+    expect(
+      new SimpleMemoCache().denormalize(getProfile.schema, result, entities),
+    ).toBe(text);
   });
 });
