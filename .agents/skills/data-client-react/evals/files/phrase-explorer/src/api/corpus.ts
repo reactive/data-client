@@ -1,5 +1,5 @@
 /** The corpus API answers one request every this many ms per token, and refuses the rest. */
-export const MIN_GAP_MS = 2500;
+const MIN_GAP_MS = 2500;
 
 /** How many phrases continue with each next word, and how many phrases start with the prefix. */
 export interface CorpusCounts {

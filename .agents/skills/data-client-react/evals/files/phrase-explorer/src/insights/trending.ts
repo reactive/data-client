@@ -1,5 +1,6 @@
 import type { Controller } from '@data-client/react';
 
+import type { CorpusCounts } from '@/api/corpus';
 import { sharesFrom } from '@/phrase/shares';
 import { getCounts } from '@/resources/corpus';
 
@@ -13,7 +14,7 @@ export function trendingWords(
   const tally: Record<string, number> = {};
   for (const prefix of prefixes) {
     const counted = ctrl.getResponse(getCounts, { region, prefix }, state)
-      .data as { counts: Record<string, number>; total: number } | undefined;
+      .data as CorpusCounts | undefined;
     const shares = counted && sharesFrom(counted.counts, counted.total);
     if (!shares) continue;
     for (const [word, share] of Object.entries(shares))
