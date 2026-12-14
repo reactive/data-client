@@ -30,10 +30,14 @@ export function NoteEditor({ id }: { id: string }) {
   );
 }
 
-/** "a, b , c" -> ["a", "b", "c"] */
+/** "a, b , a" -> ["a", "b"] */
 function parseTags(text: string): string[] {
-  return text
-    .split(',')
-    .map(tag => tag.trim())
-    .filter(Boolean);
+  return [
+    ...new Set(
+      text
+        .split(',')
+        .map(tag => tag.trim())
+        .filter(Boolean),
+    ),
+  ];
 }
