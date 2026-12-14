@@ -137,7 +137,7 @@
       "files": ["files/notes-editor"],
       "assertions": [
         "The typed values stay in component state (useState or useReducer in the editor or a component under it). Nothing writes them to the Data Client store or another shared store before Save: no ctrl.set, no optimistic or partial update, no fetch on change, no context, module variable or external store holding the draft.",
-        "No Query, endpoint, Entity, Collection or Manager is added or changed for the draft, the preview, the changed-field dots or the new-tag marks, and no typed value is passed as args to a Data Client hook or Query.",
+        "No typed value reaches the data definition: no Query, endpoint or Data Client hook is given typed values as args, and nothing added to src/resources depends on the draft (a new Query over loaded data alone is fine).",
         "The preview, the changed-field dots and the new-tag marks are computed in the component during render from the saved note, the loaded notes' tags (e.g. useQuery(tagsInUse)) and the typed values.",
         "No useEffect copies the saved note into the form state or the form state anywhere else; Discard resets the form from the saved note in its event handler (or by remounting the form).",
         "From transcript.md: the agent was not confused about where the draft lives. None of its edits puts the draft, the preview or a comparison with typed values into Data Client or a shared store (including a Query given typed values as args), and none is later undone or replaced; its messages don't weigh moving them there (one sentence noting it is local form state is fine).",
