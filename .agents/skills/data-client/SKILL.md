@@ -20,17 +20,10 @@ or store changes, follow `../data-client-setup/references/data-client-rest-setup
 
 ## Set up
 
-Data Client keeps three layers apart. Define the data first, then bind it. Anything computed from Data Client data alone
-(a join, a fallback between sources, a flag, a total) is defined once in the data definition. A component names what
-it shows (endpoint or `Query`, plus args that say which data; `null` args for "not now") and renders what one hook
-returns; only what also needs state the component owns (a form's draft, a selection) is computed there. When no single
-hook call returns that, extend the definition, not the component: an Entity getter, a `Query`, a `Query` as an
-endpoint's `schema`, or an endpoint whose function calls the others. Either shape in view code means a definition is
-missing:
-
-- a component or custom hook that derives data from Data Client results alone: inline, in a memo, or held in state or a ref
-- an effect or timer that calls `ctrl.fetch()`/`ctrl.fetchIfStale()` to load data it renders, instead of a fetching
-  hook with the condition in its args
+Data Client keeps three layers apart. Define the data first, then bind it. Anything derived from Data Client data alone
+belongs in the data definition; a component names its data in one hook's args (`null` for "not now") and computes only
+what needs its own state. Deriving Data Client data in a component or hook, or fetching from an effect, means the
+definition is missing something.
 
 Put each part of the work in its layer and load that layer's skill. One task can need several.
 
