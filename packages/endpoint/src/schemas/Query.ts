@@ -1,5 +1,6 @@
 import type {
   IDenormalizeDelegate,
+  INormalizeDelegate,
   Queryable,
   SchemaSimple,
 } from '../interface.js';
@@ -27,8 +28,8 @@ export default class Query<
     this.process = process;
   }
 
-  normalize(...args: any) {
-    return (this.schema as any).normalize(...args);
+  normalize(input: any, parent: any, key: any, delegate: INormalizeDelegate) {
+    return delegate.visit(this.schema, input, parent, key);
   }
 
   denormalize(input: {}, delegate: IDenormalizeDelegate): ReturnType<P> {
