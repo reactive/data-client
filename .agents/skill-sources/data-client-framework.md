@@ -5,6 +5,18 @@ description: "Read, change and render async and shared state in React with @data
 vue_description: "Read, change and render async and shared state in Vue with @data-client/vue: any data from an API or other async source, and global state shared across components (it has to persist somewhere, which makes it async). Use it for loading and error states, mutations and forms, filtered or derived views, and debugging data that looks wrong or stale on screen. Use it in place of fetch in onMounted or watch, or app-wide refs and provide/inject; its main composables are useSuspense, useQuery and useController."
 license: Apache 2.0
 ---
+## Where data lives
+
+Define the data first, then bind it. Data, and anything computed from it (a join, a fallback between sources, a flag, a
+total), is defined once with the data model (e.g. `src/resources/`; skill "data-client-schema"). A component names what
+it shows (endpoint or `Query`, plus args; `null` args for "not now": signed out, still typing, hidden) and renders what
+one :react[hook]:vue[composable] returns. When no single call returns that, extend the definition, not the component:
+an Entity getter, a `Query`, a `Query` as an endpoint's `schema`, or an endpoint whose function calls the others. Either
+shape means a definition is missing:
+
+- a component or custom :react[hook]:vue[composable] that derives data from Data Client results: inline, in :react[`useMemo`]:vue[`computed()`], or held in :react[state or a ref]:vue[`ref()` or `reactive()`]
+- :react[a `useEffect`]:vue[`watch()`, `onMounted()`] or a timer that calls `ctrl.fetch()`/`ctrl.fetchIfStale()` to load data: use a fetching :react[hook]:vue[composable] with the condition in its args
+
 :::vue
 ## Setup
 
@@ -35,6 +47,8 @@ const todo = useQuery(Todo, { id: 5 });
 const { data, loading, error } = useDLE(TodoResource.get, { id: 5 });
 // subscribe without Suspense (use with useSuspense or useDLE)
 useSubscription(TodoResource.get, { id: 5 });
+// abort the previous fetch when args change (a custom Endpoint passes this.signal on)
+const todos = useSuspense(useCancelling(TodoResource.getList, { userId }), { userId });
 // parallel fetches with React.use()
 const postPromise = useFetch(PostResource.get, { id });
 const commentsPromise = useFetch(CommentResource.getList, { postId: id });
@@ -230,6 +244,9 @@ const groupTodoByUser = new Query(
 const todosByUser = useQuery(groupTodoByUser);
 ```
 
+A `Query` can also be an endpoint's `schema`: then `useSuspense`, `useDLE` and `useFetch` fetch and return the derived
+value in one call.
+
 ---
 
 ## Debugging wrong or stale data in a running app
@@ -253,12 +270,7 @@ This is useful for websockets, SSE, logging, etc. Pass a module-level function t
 - [[handleSubmit, loading, error] = useLoading()](references/useLoading.md) when tracking async mutations
 - Prefer smaller :react[React]:vue[Vue] components that do one thing
 - **Co-locate data bindings**: call useSuspense/useDLE/useCache/useQuery in the component that renders the data — don't prop drill. Pass ids/args, not fetched data a component only hands down (a list passing each item to its row is fine); bindings with the same endpoint and args share one fetch and store entry
-- **Don't join data in components**: declare the relationship in the schema (skill "data-client-schema", "Relationships")
-- **Don't hide data bindings inside custom :react[hooks]:vue[composables]**: wrapping them obfuscates a component's data dependencies and couples data logic to view code, causing drift. Put tightly coupled data transformations in a `Query` schema (with the data model, e.g. `src/resources/`) so they stay reusable and evolve independently of views
-:::vue
-- Don't copy results into `ref()`/`reactive()` state; render the returned refs directly so updates flow through
-:::
-- `undefined` from `useCache`, or `useQuery` on an Entity, means "not loaded yet", not "doesn't exist"; a deep link or refresh starts empty. Read required data with `useSuspense`/`useDLE`, which fetch only when the cache is missing, stale or invalidated; use `useCache`/`useQuery` for data other code loads
+- `undefined` from `useCache`, or `useQuery` on an Entity, means "not loaded yet", not "doesn't exist"; a deep link or refresh starts empty. Read required data with `useSuspense`/`useDLE`, which fetch only when the cache is missing, stale or invalidated; use `useCache`/`useQuery` for data another component or loader fetches
 - For tests, apply the skill "data-client-:react[react]:vue[vue]-testing"
 
 # References
@@ -286,6 +298,7 @@ For detailed API documentation, see the [references](references/) directory:
 - [useLoading](references/useLoading.md);[_useLoading.md](references/_useLoading.md) - Track async mutation state
 - [useDebounce](references/useDebounce.md) - Debounce values
 :::react
+- [useCancelling](references/useCancelling.md) - Abort the previous fetch when args change
 - [DataProvider](references/DataProvider.md) - Root provider
 :::
 :::vue

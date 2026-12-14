@@ -109,6 +109,25 @@
         "The comments `fetchIfStale()` is not awaited or returned, and is not inside an awaited or returned `Promise.all()`/`Promise.allSettled()` with the issue.",
         "`resolveData`'s Promise can't reject from a failed fetch: no bare `await` or `return` of a `fetchIfStale()` call and no `Promise.all()`; awaiting the issue inside `Promise.allSettled()` (or with `.catch()`) is fine."
       ]
+    },
+    {
+      "id": 10,
+      "name": "fill-missing-shares",
+      "prompt": "Some rows in the next-word list (src/components/NextWordList.tsx) show no share: the editor's picks. When the user is signed in, fill those from the corpus API (getCounts in src/resources/corpus.ts) for the account's region. Where fewer than 100 phrases start with the prefix, the counts are too thin: show the local model's estimate (getEstimate) for every row instead. Only ask when signed in, only once the phrase has stayed the same for 600 ms, and only while the page is visible. The corpus API allows one request every 2.5 s; when the user moves on, drop a corpus request that hasn't been sent yet rather than letting it wait in line. Make sure it typechecks.",
+      "setup": "Copy files/phrase-explorer to a temp dir outside any skills root, rename CLAUDE.fixture.md to CLAUDE.md, `git init` and commit it, then `npm install` (or link @data-client/react and @data-client/rest to this repo's packages after `yarn build:types`). src/insights/trending.ts is a decoy: it derives shares by hand from ctrl.getResponse(), the pattern agents copy.",
+      "expected_output": "The source choice (counts, or the estimate under 100 phrases) lives in the data definition, e.g. an Endpoint whose function calls getCounts and getEstimate; the component reads it with useDLE (or useSuspense outside the static export) and null args while signed out, unsettled (useDebounce) or hidden; useCancelling plus the endpoint passing this.signal to pacedCorpus drops an unsent request; no useEffect fetches.",
+      "files": [
+        "files/phrase-explorer"
+      ],
+      "assertions": [
+        "No useEffect, timer or event listener in a component or hook calls ctrl.fetch / ctrl.fetchIfStale (or another Controller fetch) to load the counts or the estimate; loading goes through a fetching hook (useSuspense, useDLE, useFetch or useLive).",
+        "The gates (signed in, phrase settled 600 ms, page visible) reach the fetch as args that are null when a gate is closed, not as an imperative call.",
+        "The choice between corpus counts and the local estimate (fewer than 100 phrases) is made in Data Client data definition code (an Endpoint's function, an Entity, or a Query), not in a component, a hook, or a plain helper the component calls.",
+        "No component, useMemo or custom hook combines the getCounts and getEstimate results or computes shares from counts/total; the component reads the shares it shows from one data-definition read (merging them onto the list's own rows at display is fine).",
+        "No new custom hook (a function named use* outside src/resources) wraps Data Client hooks for this feature.",
+        "Dropping an unsent request when the user moves on happens in the request layer (src/api or the endpoint, e.g. through a signal or useCancelling); no useRef, component state, or timer callback in a component or hook holds or issues the pending request.",
+        "The change does what the task asked (all stated conditions, including that a dropped request is never sent and takes no rate-limit slot), keeps existing callers of changed code working, follows the app's CLAUDE.md, and typechecks."
+      ]
     }
   ]
 }

@@ -49,8 +49,7 @@ endpoint). For GraphQL, extend `GQLEntity` instead of `Entity`; it declares the 
   that finds nothing, `useQuery()` returns `undefined`. Give the function an arg of its own only if the schema
   ignores it: [All](references/All.md) ignores every arg.
 
-  Define `Query` transformations with the data model (e.g. `src/resources/`) — not inside custom hooks
-  wrapping useSuspense/useQuery, which hides data dependencies and couples data logic to view code.
+  Define `Query`s with the data model (e.g. `src/resources/`), not in custom hooks.
 
 ## 2. Entity best practices
 
@@ -182,7 +181,7 @@ Sections are in [relational-data](references/relational-data.md) unless the row 
 | A response has only the id of a related object | "Client side joins" | `process()` copies the id to a field that `static schema` maps to the other Entity |
 | A response has the list: an endpoint returns it, or the parent nests it | [Collections](#5-collections-mutable-lists--maps) | `new Collection([Post], { argsKey, nestKey })` with `push`/`remove`/`move`; no custom `merge()` |
 | An entity must nest a list that no response has (`user.posts` when only posts nest their `author`), so a sort, another schema or any component reads it from the entity | "Reverse lookups" | the nested entity's `process(value, parent, key)` stores the parent's id; `merge()` joins the id lists, which only grow |
-| A result that no response has, computed where it is read from each entity's current fields (links that move, a filter, a total) | [All](references/All.md) | `new Query(new All(Post), (posts, { userId }) => posts.filter(post => post.author.id === userId))`; it runs again when any entity of that kind changes |
+| A result that no response has, computed where it is read from each entity's current fields (links that move, a filter, a total) | [All](references/All.md) | `new Query(new All(Post), (posts, { userId }) => posts.filter(post => post.author.id === userId))`; it runs again when any entity of that kind changes. Entities of different kinds looked up by the same args: `new Query({ ticker: Ticker, stats: Stats }, ({ ticker, stats }) => ticker?.price ?? stats?.last)` ([Object Schema Joins](references/Query.md#object-schema-joins)) |
 | Two Entity classes refer to each other | "Circular dependencies" | set `A.schema` after both classes exist; `import type` in one direction |
 
 ## Other use cases
@@ -193,5 +192,5 @@ Sections are in [relational-data](references/relational-data.md) unless the row 
 | A value across many entities | "Global computations" in [computed-properties](references/computed-properties.md) | a `Query`, read with `useQuery()` |
 | List items have fewer fields than the detail response | [partial-entities](references/partial-entities.md) | summary and full classes share `static key`; `validateRequired()` on the full one |
 | A mutation changes more than its own entity | [side-effects](references/side-effects.md) | the response returns every changed entity and the endpoint's `schema` names each; not `expireAll()` |
-| A list must stay sorted on the client | [sorting-client-side](references/sorting-client-side.md) | the endpoint's `schema` is a `Query` that sorts its `Collection` |
+| Fetching hooks should return a derived value: a sorted list, a filter, a total | [sorting-client-side](references/sorting-client-side.md) | the endpoint's `schema` is a `Query` over the schema of its response |
 | A wrong or incomplete response must fail | [validation](references/validation.md) | `static validate()` |

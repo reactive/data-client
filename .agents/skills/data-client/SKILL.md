@@ -1,6 +1,6 @@
 ---
 name: data-client
-description: Reactive Data Client (@data-client/*). Start here for any task or bug in an app that uses it, or to add it to one.
+description: Reactive Data Client (@data-client/*). Start here for any task, bug or review in an app that uses it, including code that loads, changes or derives data, or to add it to one.
 license: Apache 2.0
 ---
 
@@ -20,8 +20,17 @@ or store changes, follow `../data-client-setup/references/data-client-rest-setup
 
 ## Set up
 
-Data Client keeps three layers apart. Put each part of the work in its layer and load that layer's skill. One task can
-need several.
+Data Client keeps three layers apart. Define the data first, then bind it. Data, and anything computed from it (a join,
+a fallback between sources, a flag, a total), is defined once in the data definition. A component names what it shows
+(endpoint or `Query`, plus args; `null` args for "not now") and renders what one hook returns. When no single hook call
+returns that, extend the definition, not the component: an Entity getter, a `Query`, a `Query` as an endpoint's `schema`,
+or an endpoint whose function calls the others. Either shape in view code means a definition is missing:
+
+- a component or custom hook that derives data from Data Client results: inline, in a memo, or held in state or a ref
+- an effect or timer that calls `ctrl.fetch()`/`ctrl.fetchIfStale()` to load data, instead of a fetching hook with the
+  condition in its args
+
+Put each part of the work in its layer and load that layer's skill. One task can need several.
 
 - **Data definition**, which does not depend on a view framework: one definition, many uses. Schemas declare the data
   model (nouns). Endpoints are the API definition: the operations on that data model (verbs).
