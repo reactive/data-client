@@ -488,16 +488,13 @@ Managers keep running when a React Native app goes to the background. Close the 
 the app is active again:
 
 ```typescript
-import {
-  AppState,
-  type AppStateStatus,
-  type NativeEventSubscription,
-} from 'react-native';
+import { AppState, type EventSubscription } from 'react-native';
 
 export default class StreamManager implements Manager {
   // ...
-  declare protected evtSource?: WebSocket | EventSource;
-  declare protected appStateListener?: NativeEventSubscription;
+  // React Native has WebSocket; EventSource needs a polyfill
+  declare protected evtSource: WebSocket | undefined;
+  declare protected appStateListener: EventSubscription | undefined;
 
   init() {
     this.appStateListener = AppState.addEventListener(
@@ -508,7 +505,7 @@ export default class StreamManager implements Manager {
     this.onAppState(AppState.currentState);
   }
 
-  protected onAppState = (state: AppStateStatus) => {
+  protected onAppState = (state: typeof AppState.currentState) => {
     if (state === 'active' && !this.evtSource) this.connect();
     else if (state === 'background') this.disconnect();
   };
@@ -530,9 +527,9 @@ export default class StreamManager implements Manager {
 - Keep reconnects cheap. Android sets `background` when another Activity opens on top, like a permission dialog or a
   credential picker.
 - Messages sent while the app is away are lost. Send a snapshot on connect, or call
-  [expireAll()](./Controller.md#expireAll) for the stream's endpoints after reconnecting.
+  [expireAll()](./Controller.md#expireAll) for the stream's endpoints when the new connection opens.
 
-Polling follows React Native's timers: see [PollingSubscription](https://dataclient.io/docs/api/PollingSubscription).
+Polling pauses in the background and catches up once on return: see [PollingSubscription](https://dataclient.io/docs/api/PollingSubscription).
 
 #### Batching high-frequency updates {#batching}
 

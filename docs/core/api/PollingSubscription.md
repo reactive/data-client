@@ -16,9 +16,9 @@ resource.
 
 :::info[React Native]
 
-Polling uses JavaScript timers. React Native pauses them in the background in most apps, so a poll that came due runs
-when the app returns. Timers keep running in iOS apps with a background mode (such as audio or location) and in Android
-headless JS tasks.
+Polling uses JavaScript timers. On Android, React Native stops them while the app is in the background, except during
+headless JS tasks. On iOS, they run until iOS suspends the app, which happens soon after it leaves the screen unless a
+background mode (such as audio or location) keeps it running. A poll that came due runs once when the app returns.
 
 :::
 
