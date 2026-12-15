@@ -34,7 +34,7 @@ Schema driven. Zero updater functions.
 
 ```bash
 npm install --save @data-client/react @data-client/rest @data-client/test
-npx --no data-client-skills
+npx --no data-client-skills  # for coding agents
 ```
 
 The second command links the skills these packages ship, so your coding agent knows their APIs.
