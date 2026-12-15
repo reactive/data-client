@@ -39,7 +39,7 @@ npm install --save @data-client/react @data-client/rest @data-client/test
 npx --no data-client-skills
 ```
 
-The second command links the skills these packages ship, so your coding agent knows their APIs. Run it again after adding, removing or upgrading `@data-client` packages, and commit the links.
+The second command links the skills these packages ship, so your coding agent knows their APIs.
 
 Then [add the provider](https://dataclient.io/docs/getting-started/installation#add-provider-at-top-level-component) at your app's root.
 

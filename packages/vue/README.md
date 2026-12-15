@@ -35,7 +35,7 @@ npm install --save @data-client/vue @data-client/rest
 npx --no data-client-skills
 ```
 
-The second command links the skills these packages ship, so your coding agent knows their APIs. Run it again after adding, removing or upgrading `@data-client` packages, and commit the links.
+The second command links the skills these packages ship, so your coding agent knows their APIs.
 
 Install [DataClientPlugin](https://dataclient.io/vue/api/DataClientPlugin) when creating your app:
 
