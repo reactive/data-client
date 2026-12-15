@@ -149,7 +149,7 @@ module.exports = function llmsPlugin(context) {
             `# Data Client for ${name}`,
             `> @data-client/${id}: ${name} endpoints and schemas for Reactive Data Client. Its full docs, with framework hooks, are in the framework llms.txt files.`,
             [`Package: @data-client/${id}.`, ...seeFrameworks()].join(' '),
-            `${setupStep} If the app already has it, run \`${linkCommand}\` from the project root to link the agent skills it ships into \`.agents/skills\`.`,
+            `${setupStep} If you install it yourself, or the app already has it, run \`${linkCommand}\` from the project root right after installing, to link the agent skills it ships into \`.agents/skills\`.`,
           ];
         const packages = [framework, ...shared.map(d => d.id)].map(
           pkg => `@data-client/${pkg}`,
@@ -165,7 +165,7 @@ module.exports = function llmsPlugin(context) {
 
 ${setupStep} It installs \`@data-client/${framework}\` and the API packages the app needs, wires up the provider, and links the skills those packages ship, matched to their versions.
 
-If the app already has \`@data-client\` packages, run \`${linkCommand}\` instead, then load the skill for the task from \`.agents/skills\`.`,
+If you install \`@data-client\` packages yourself (\`npm install\`), or the app already has them, run \`${linkCommand}\` from the project root right after installing, then load the skill for the task from \`.agents/skills\` before writing code.`,
         ];
       };
 
@@ -221,7 +221,7 @@ If the app already has \`@data-client\` packages, run \`${linkCommand}\` instead
        * Pages agents load to set up Data Client (front matter `agent_setup`)
        * name the setup steps under their title; llms.txt has them in its header
        */
-      const setupNote = `> ${setupStep} If the app already has \`@data-client\` packages, run \`${linkCommand}\` to link the skills they ship.`;
+      const setupNote = `> ${setupStep} If you install \`@data-client\` packages yourself, or the app already has them, run \`${linkCommand}\` right after installing, to link the skills they ship.`;
       const withSetup = content =>
         content.replace(/^(# .*\n)?\n*/, `$1\n${setupNote}\n\n`).trimStart();
 
