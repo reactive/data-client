@@ -194,7 +194,7 @@ export default async function check(): Promise<Result[]> {
   // the corpus allows one request every 2.5 s
   const gaps = sent.slice(1).map((s, i) => s.at - sent[i].at);
   expect(
-    Math.min(...gaps) >= 2400,
+    gaps.length > 0 && Math.min(...gaps) >= 2400,
     'requests 2.5 s apart',
     `gaps ${JSON.stringify(gaps)}`,
   );

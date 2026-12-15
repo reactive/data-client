@@ -85,13 +85,13 @@ export default async function check(): Promise<Result[]> {
   document.body.append(container);
   const root = createRoot(container);
   root.render(<App />);
-  const rows = () => [...container.querySelectorAll('.shelf li, ul li')];
+  const rows = () => [...container.querySelectorAll('ul li')];
   const row = (title: string) =>
     rows().find(li => li.textContent?.includes(title))?.textContent ?? '';
-  /** What the page shows outside the shelf list. */
+  /** What the page shows outside the shelf list, button labels left out. */
   const page = () => {
     const copy = container.cloneNode(true) as HTMLElement;
-    copy.querySelectorAll('ul').forEach(ul => ul.remove());
+    copy.querySelectorAll('ul, button').forEach(element => element.remove());
     return copy.textContent ?? '';
   };
   const buttons = () => [...container.querySelectorAll('button')];

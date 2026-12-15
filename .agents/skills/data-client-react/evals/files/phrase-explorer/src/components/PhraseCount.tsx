@@ -1,11 +1,11 @@
 import { useCache } from '@data-client/react';
 
-import { getAccount } from '@/resources/account';
+import { readAccount } from '@/context/storage';
 import { getCounts } from '@/resources/corpus';
 
 /** How many phrases in the account's region start with `phrase`, once the corpus has answered. */
 export function PhraseCount({ phrase }: { phrase: readonly string[] }) {
-  const account = useCache(getAccount);
+  const account = readAccount();
   const counted = useCache(
     getCounts,
     account ? { region: account.region, prefix: phrase.join(' ') } : null,

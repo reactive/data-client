@@ -19,44 +19,54 @@ fs.rmSync(work, { recursive: true, force: true });
 fs.mkdirSync(work);
 
 let failed = false;
-for (const part of ['server', 'client']) {
-  const source = path.join(here, `${name}.${part}.tsx`);
-  if (!fs.existsSync(source)) continue;
-  // inside the app, so react and @data-client resolve to the app's own copies
-  const entry = path.join(work, `${part}.tsx`);
-  fs.copyFileSync(source, entry);
-  const out = path.join(work, `${part}.mjs`);
-  await esbuild.build({
-    entryPoints: [entry],
-    outfile: out,
-    bundle: true,
-    platform: 'node',
-    format: 'esm',
-    jsx: 'automatic',
-    // react-dom/server is CommonJS and requires node builtins
-    banner: {
-      js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
-    },
-    alias: { '@': path.join(app, 'src') },
-    logLevel: 'error',
-  });
-  try {
-    process.stdout.write(
-      execFileSync(process.execPath, [path.join(here, 'host.mjs'), part, out], {
-        encoding: 'utf8',
-        timeout: 120_000,
-      }),
-    );
-  } catch (error) {
-    process.stdout.write(error.stdout ?? '');
-    // exit 1 after printing results is the host reporting failed checks; anything else is a crash
-    if (error.status !== 1 || !error.stdout) {
+let parts = 0;
+try {
+  for (const part of ['server', 'client']) {
+    const source = path.join(here, `${name}.${part}.tsx`);
+    if (!fs.existsSync(source)) continue;
+    parts++;
+    // inside the app, so react and @data-client resolve to the app's own copies
+    const entry = path.join(work, `${part}.tsx`);
+    fs.copyFileSync(source, entry);
+    const out = path.join(work, `${part}.mjs`);
+    try {
+      await esbuild.build({
+        entryPoints: [entry],
+        outfile: out,
+        bundle: true,
+        platform: 'node',
+        format: 'esm',
+        jsx: 'automatic',
+        // react-dom/server is CommonJS and requires node builtins
+        banner: {
+          js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);",
+        },
+        alias: { '@': path.join(app, 'src') },
+        logLevel: 'silent',
+      });
       process.stdout.write(
-        `FAIL ${part} check crashed: ${error.stderr || error.message}\n`,
+        execFileSync(
+          process.execPath,
+          [path.join(here, 'host.mjs'), part, out],
+          {
+            encoding: 'utf8',
+            timeout: 120_000,
+          },
+        ),
       );
+    } catch (error) {
+      process.stdout.write(error.stdout ?? '');
+      // the host prints a FAIL line for every failure it sees; anything else broke the check
+      if (!/^FAIL /m.test(error.stdout ?? '')) {
+        process.stdout.write(
+          `FAIL ${part} check crashed: ${error.stderr || error.message}\n`,
+        );
+      }
+      failed = true;
     }
-    failed = true;
   }
+} finally {
+  fs.rmSync(work, { recursive: true, force: true });
 }
-fs.rmSync(work, { recursive: true, force: true });
+if (!parts) throw new Error(`no check named ${name} in ${here}`);
 process.exit(failed ? 1 : 0);
