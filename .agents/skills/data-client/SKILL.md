@@ -1,6 +1,6 @@
 ---
 name: data-client
-description: "Load first for any change to an app built on Reactive Data Client (@data-client/*) that reads, shows, saves or tests its data: anything on screen that displays loaded data, sign-in and account changes, derived lists or rankings, prefetching, and tests or reviews of that code. Requests rarely name Data Client: check whether the data they touch comes from it. Also to add it to an app. Not for styling, formatting or input handling."
+description: "Reactive Data Client (@data-client/*). Load first for any change, review or test in an app that uses it whose work touches data the app loads, stores or saves, including features described only by what users see, or to add it to an app. Requests rarely name Data Client: check whether the data they touch comes from it."
 license: Apache 2.0
 ---
 
@@ -20,11 +20,11 @@ or store changes, follow `../data-client-setup/references/data-client-rest-setup
 
 ## Set up
 
-Data Client keeps three layers apart. Define the data first, then bind it. Anything derived from Data Client data alone
-belongs in the data definition, even when it combines several sources (for example, an endpoint whose function calls
-the others); a component names its data in one hook's args (`null` for "not now") and computes only
-what needs its own state. Deriving Data Client data in a component or hook, or fetching from an effect, means the
-definition is missing something.
+Data Client keeps three layers apart. Define the data first, then bind it. Store data by what it is, not by which call
+fetched it, so every call that returns it fills one shared copy. Anything derived from Data Client data alone belongs in
+the data definition; a component names its data in one hook's args (`null` for "not now") and computes only what needs
+its own state. Deriving Data Client data in a component or hook, or fetching from an effect, means the definition is
+missing something.
 
 Put each part of the work in its layer and load that layer's skill. One task can need several.
 
