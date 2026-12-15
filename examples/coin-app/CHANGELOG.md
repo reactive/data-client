@@ -1,5 +1,12 @@
 # coinbase-lite
 
+## 0.0.30
+
+### Patch Changes
+
+- Updated dependencies [[`caf7b9f`](https://github.com/reactive/data-client/commit/caf7b9f6068216ca74ddb0f9d3fbdbf635967cf3)]:
+  - @data-client/rest@0.19.3
+
 ## 0.0.29
 
 ### Patch Changes
