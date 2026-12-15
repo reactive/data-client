@@ -122,7 +122,7 @@ The subscription is removed automatically when the component unmounts.
 :::info[React Native]
 
 `useLive()` refetches stale data on React Navigation screen refocus.
-[Foreground-only polling](./useSubscription.md#behavior) is separate.
+[Polling in the background](./useSubscription.md#behavior) is separate.
 
 :::
 
