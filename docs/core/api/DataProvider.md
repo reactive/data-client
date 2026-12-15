@@ -27,12 +27,9 @@ also works, like when a tab or route that `<Activity>` hides has its own `DataPr
 
 <SiteOnly>
 
-:::tip Coding agents
+:::tip
 
-Right after installing `@data-client` packages, run `npx --no data-client-skills` (`pnpm exec data-client-skills`,
-`yarn data-client-skills`) in the app's folder to link the [skills](../getting-started/agent-skills.md) they ship, then
-read the skill that matches the task before writing app code, like `data-client-manager` for real-time data with
-[Managers](./Manager.md). New app? [Coding agent setup](../getting-started/installation.md#agent-setup) does all of this.
+Using a coding agent? Start with [coding agent setup](../getting-started/installation.md#agent-setup).
 
 :::
 
