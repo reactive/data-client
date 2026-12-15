@@ -36,7 +36,10 @@ Schema driven. Zero updater functions.
 
 ```bash
 npm install --save @data-client/react @data-client/rest @data-client/test
+npx --no data-client-skills  # for coding agents
 ```
+
+The second command links the skills these packages ship, so your coding agent knows their APIs.
 
 Then [add the provider](https://dataclient.io/docs/getting-started/installation#add-provider-at-top-level-component) at your app's root.
 
