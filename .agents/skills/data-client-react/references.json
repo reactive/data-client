@@ -21,6 +21,7 @@
     "devtools-debugging.md": "docs/core/_agents/devtools-debugging.md",
     "mutations.md": "docs/core/getting-started/mutations.md",
     "useCache.md": "docs/core/api/useCache.md",
+    "useCancelling.md": "docs/core/api/useCancelling.md",
     "useController.md": "docs/core/api/useController.md",
     "useDLE.md": "docs/core/api/useDLE.md",
     "useDebounce.md": "docs/core/api/useDebounce.md",

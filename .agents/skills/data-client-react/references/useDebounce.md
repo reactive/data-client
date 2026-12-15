@@ -6,12 +6,13 @@ Delays updating the parameters by [debouncing](https://css-tricks.com/debouncing
 
 Useful to avoid spamming network requests when parameters might change quickly (like a typeahead field).
 
-To fetch at once and abort the previous fetch, use [useCancelling()](https://dataclient.io/docs/api/useCancelling#cancel-vs-debounce).
+To fetch at once and abort the previous fetch, use [useCancelling()](./useCancelling.md#cancel-vs-debounce).
 
 > **Tip: React 18+**
 >
 > When loading new data, the [AsyncBoundary](./AsyncBoundary.md) will continue rendering the previous data until it is ready.
-> `isPending` will be true while loading.
+> `isPending` will be true while loading. It stays `false` during the delay itself: to tell whether the input has settled,
+> compare the debounced value with the input.
 
 ## Usage
 
