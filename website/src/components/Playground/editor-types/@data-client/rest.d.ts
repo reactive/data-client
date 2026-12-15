@@ -823,7 +823,7 @@ declare class Query<S extends Queryable | {
      * @see https://dataclient.io/rest/api/Query
      */
     constructor(schema: S, process: P);
-    normalize(...args: any): any;
+    normalize(input: any, parent: any, key: any, delegate: INormalizeDelegate): any;
     denormalize(input: {}, delegate: IDenormalizeDelegate): ReturnType<P>;
     queryKey(args: ProcessParameters<P, S>, unvisit: (schema: any, args: any) => any): any;
     _denormalizeNullable: (input: {}, delegate: IDenormalizeDelegate) => ReturnType<P> | undefined;
