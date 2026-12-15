@@ -128,9 +128,11 @@ render(<AssetPrice productId="BTC-USD" />);
 
 :::info[React Native]
 
-A screen can stay mounted when it loses focus in React Navigation. To pause its subscription on blur,
-pass `null` when [useIsFocused()](https://reactnavigation.org/docs/use-is-focused/) returns `false`.
-[App foreground state](#poll-only-while-the-app-is-active) is separate from screen focus.
+React Navigation screen focus is separate from app foreground state. A screen can stay mounted on blur,
+and `useSubscription()` does not unsubscribe on blur. The default polling subscription responds to
+connectivity changes, not app foreground changes. If you need foreground-only polling, use
+[React Native's `AppState` change events](https://reactnative.dev/blog/2026/12/09/react-native-0.89#the-useappstate-hook)
+to manage the subscription without re-rendering the screen.
 
 :::
 
@@ -351,28 +353,6 @@ the same.
 :::
 
 :::react
-
-### Poll only while the app is active
-
-On React Native 0.89+, [useAppState()](https://reactnative.dev/blog/2026/12/09/react-native-0.89#the-useappstate-hook)
-lets a screen pause polling even if it stays focused while the app is in the background.
-
-```tsx title="AssetPrice.native"
-import { useCache, useSubscription } from '@data-client/react';
-import { Text, useAppState } from 'react-native';
-import { getTicker } from './Ticker';
-
-function AssetPrice({ productId }: { productId: string }) {
-  const active = useAppState() === 'active';
-  useSubscription(getTicker, active ? { productId } : null);
-  const ticker = useCache(getTicker, { productId });
-  return <Text>{ticker?.price ?? '—'}</Text>;
-}
-```
-
-Passing `null` unsubscribes this component. Polling stops when the last subscriber to that price unsubscribes.
-[useCache()](./useCache.md) reads the last cached price without fetching. Until the first poll or another
-fetch supplies a price, the component shows a dash.
 
 ### Pause while hidden
 

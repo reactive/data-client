@@ -88,9 +88,9 @@ render(<AssetPrice productId="BTC-USD" />);
 
 > **Info: React Native**
 >
-> With React Navigation, `useLive()` refetches stale data when the screen regains focus. To keep showing the
-> cached value while the app is in the background, [pause polling with `useSubscription()` and read with
-> `useCache()`](./useSubscription.md#poll-only-while-the-app-is-active).
+> With React Navigation, `useLive()` refetches stale data when the screen regains focus. This is
+> separate from app foreground state. See [subscription behavior](./useSubscription.md#behavior) for
+> foreground-only polling.
 
 In a hidden [`<Activity>`](https://react.dev/reference/react/Activity), `useLive()` unsubscribes. It subscribes
 again when shown. [Example](#pause-hidden-tabs)
