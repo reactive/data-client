@@ -121,8 +121,9 @@ The subscription is removed automatically when the component unmounts.
 
 :::info[React Native]
 
-When using React Navigation, useLive() will trigger fetches on focus if the data is considered
-stale. useLive() will also sub/unsub with focus/unfocus respectively.
+With React Navigation, `useLive()` refetches stale data when the screen regains focus. To keep showing the
+cached value while the app is in the background, [pause polling with `useSubscription()` and read with
+`useCache()`](./useSubscription.md#poll-only-while-the-app-is-active).
 
 :::
 
