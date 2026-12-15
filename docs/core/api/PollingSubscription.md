@@ -12,6 +12,17 @@ resource.
 - Immediately fetches when online status returns.
 - On the first subscription, fetches when the data is one interval old. If the data is older, fetches at once.
 
+::::react
+
+:::info[React Native]
+
+Polling stops while the app is in the background, because React Native pauses JavaScript timers there. When the app
+returns, a poll that is due fetches at once.
+
+:::
+
+::::
+
 :::info implements
 
 `PollingSubscription` implements [Subscription](./SubscriptionManager.md#subscription)

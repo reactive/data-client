@@ -288,25 +288,35 @@ Debouncing writes keeps rapid action bursts cheap. Consider [expiry times](https
 when restoring.
 
 ```typescript
-import type { Manager, Middleware } from '@data-client/vue';
+import type { Controller, Manager, Middleware } from '@data-client/vue';
 import { set } from 'idb-keyval';
 
 export default class PersistManager implements Manager {
+  declare protected controller: Controller;
   declare protected timer?: ReturnType<typeof setTimeout>;
 
-  middleware: Middleware = controller => next => async action => {
-    await next(action);
-    // debounce: persist at most once per second
-    clearTimeout(this.timer);
-    this.timer = setTimeout(() => {
-      // in-flight optimistic updates reference functions, so are not persistable
-      const state = { ...controller.getState(), optimistic: [] };
-      set('data-client', state);
-    }, 1000);
+  middleware: Middleware = controller => {
+    this.controller = controller;
+    return next => async action => {
+      await next(action);
+      // debounce: persist at most once per second
+      clearTimeout(this.timer);
+      this.timer = setTimeout(this.persist, 1000);
+    };
   };
 
+  protected persist = () => {
+    delete this.timer;
+    // in-flight optimistic updates reference functions, so are not persistable
+    const state = { ...this.controller.getState(), optimistic: [] };
+    set('data-client', state);
+  };
+
+  // write what the debounce still holds, so the last changes are not lost
   cleanup() {
+    if (this.timer === undefined) return;
     clearTimeout(this.timer);
+    this.persist();
   }
 }
 ```
