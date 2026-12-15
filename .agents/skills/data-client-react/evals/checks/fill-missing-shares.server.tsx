@@ -11,7 +11,7 @@ export default async function check() {
     return [['FAIL', 'pre-render shows the list', String(error)]];
   }
   return [
-    html.includes('<li') ?
+    /<li[\s>]/.test(html) ?
       ['PASS', 'pre-render shows the list']
     : [
         'FAIL',

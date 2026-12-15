@@ -42,7 +42,8 @@ const shelf = () =>
     author,
     status,
   }));
-const sent: { method: string; path: string; body?: string }[] = [];
+const ORIGIN = 'https://library.example.com';
+const sent: { method: string; url: string; body?: string }[] = [];
 let savedAt = 0;
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -50,7 +51,7 @@ export async function fetch(input: string | Request, init?: RequestInit) {
   const request = new Request(input, init);
   const { pathname } = new URL(request.url);
   const body = request.method === 'GET' ? undefined : await request.text();
-  sent.push({ method: request.method, path: pathname, body });
+  sent.push({ method: request.method, url: request.url, body });
   // after a save, reads are slow: a change that waits for one does not show at once
   if (request.method === 'GET' && savedAt) await sleep(1500);
   const json = (data: unknown) =>
@@ -94,6 +95,17 @@ export default async function check(): Promise<Result[]> {
     copy.querySelectorAll('ul, button').forEach(element => element.remove());
     return copy.textContent ?? '';
   };
+  /** The book page's status: its status element if it kept one, else the whole page. */
+  const pageStatus = () =>
+    container.querySelector('article .status')?.textContent ?? page();
+  /** A shelf row's status: its status element if it kept one, else the whole row. */
+  const rowStatus = (title: string) =>
+    rows()
+      .find(li => li.textContent?.includes(title))
+      ?.querySelector('.status')?.textContent ?? row(title);
+  const shows = (text: string, status: string) =>
+    text.includes(status) &&
+    !/reading|queued|finished/.test(text.replace(status, ''));
   const buttons = () => [...container.querySelectorAll('button')];
 
   await until(() => row('Night Ferry') !== '', 3000);
@@ -101,6 +113,7 @@ export default async function check(): Promise<Result[]> {
     .find(b => b.textContent?.includes('The Glass Orchard'))
     ?.click();
   await until(() => page().includes('254 pages'), 3000);
+  const before = [pageStatus(), rowStatus('The Glass Orchard')];
   const finish = buttons().find(b => /finish/i.test(b.textContent ?? ''));
   if (!finish) {
     const detail = `buttons: ${buttons()
@@ -112,23 +125,28 @@ export default async function check(): Promise<Result[]> {
   finish.click();
   await until(() => savedAt > 0, 3000);
   const save = sent.find(s => s.method !== 'GET');
+  let saved: unknown;
+  try {
+    saved = JSON.parse(save?.body ?? '');
+  } catch {}
   expect(
     save?.method === 'PATCH' &&
-      save.path === '/books/b2' &&
-      /"status"\s*:\s*"finished"/.test(save.body ?? ''),
+      save.url === `${ORIGIN}/books/b2` &&
+      (saved as { status?: unknown } | undefined)?.status === 'finished',
     'save sent',
-    `sent ${JSON.stringify(save)} (want PATCH /books/b2 with status finished)`,
+    `sent ${JSON.stringify(save)} (want PATCH ${ORIGIN}/books/b2 with status finished)`,
   );
   await sleep(400);
   expect(
-    page().includes('finished'),
+    shows(before[0], 'reading') && shows(pageStatus(), 'finished'),
     'book page shows finished at once',
-    `book page: "${page()}"`,
+    `book page status: "${before[0]}" then "${pageStatus()}" (want reading, then finished)`,
   );
   expect(
-    row('The Glass Orchard').includes('finished'),
+    shows(before[1], 'reading') &&
+      shows(rowStatus('The Glass Orchard'), 'finished'),
     'shelf shows finished at once',
-    `shelf row: "${row('The Glass Orchard')}"`,
+    `shelf row status: "${before[1]}" then "${rowStatus('The Glass Orchard')}" (want reading, then finished)`,
   );
   expect(
     row('Rivers of Salt').includes('queued') &&

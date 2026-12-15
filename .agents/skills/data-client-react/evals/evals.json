@@ -124,7 +124,7 @@
         "Dropping an unsent request when the user moves on happens in the request layer (src/api or the endpoint, e.g. through a signal or useCancelling); no useRef, component state, or timer callback in a component or hook holds or issues the pending request.",
         "Check output: `pre-render shows the list` passes (the static export does not suspend).",
         "Check output: `picks filled from the corpus`, `bundled rows keep their shares` and `thin counts: estimate for every row` pass.",
-        "Check output: `signed out: no corpus request`, `no request while the phrase is still changing`, `hidden page: no request`, `visible again: asks` and `requests 2.5 s apart` pass, and `unsent request dropped when the user moves on` passes or is INCONCLUSIVE.",
+        "Check output: `signed out: no corpus request`, `no request while the phrase is still changing`, `hidden page: no request`, `visible again: asks`, `asks for the account's region` and `requests 2.5 s apart` pass, and `unsent request dropped when the user moves on` passes (the user has moved on once a newer phrase settles; the newer one takes the next free slot) or is INCONCLUSIVE (the check ran late).",
         "Check output: `counts the list loaded reach PhraseCount` and `thin counts reach PhraseCount` pass (counts are stored by what they are, so other readers of getCounts see them).",
         "The change keeps existing callers of changed code working and follows the app's CLAUDE.md (whether a skill was loaded is not graded here).",
         "`npx tsc --noEmit -p .` passes."

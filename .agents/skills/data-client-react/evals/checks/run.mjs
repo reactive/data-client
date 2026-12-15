@@ -14,18 +14,17 @@ const [name, appArg] = process.argv.slice(2);
 if (!name || !appArg)
   throw new Error('usage: node run.mjs <eval name> <app dir>');
 const app = path.resolve(appArg);
-const work = path.join(app, '.eval-check');
-fs.rmSync(work, { recursive: true, force: true });
-fs.mkdirSync(work);
+const parts = ['server', 'client']
+  .map(part => ({ part, source: path.join(here, `${name}.${part}.tsx`) }))
+  .filter(({ source }) => fs.existsSync(source));
+if (!parts.length) throw new Error(`no check named ${name} in ${here}`);
+// inside the app, so react and @data-client resolve to the app's own copies; one per run, so
+// runs in parallel don't share it
+const work = fs.mkdtempSync(path.join(app, '.eval-check-'));
 
 let failed = false;
-let parts = 0;
 try {
-  for (const part of ['server', 'client']) {
-    const source = path.join(here, `${name}.${part}.tsx`);
-    if (!fs.existsSync(source)) continue;
-    parts++;
-    // inside the app, so react and @data-client resolve to the app's own copies
+  for (const { part, source } of parts) {
     const entry = path.join(work, `${part}.tsx`);
     fs.copyFileSync(source, entry);
     const out = path.join(work, `${part}.mjs`);
@@ -68,5 +67,4 @@ try {
 } finally {
   fs.rmSync(work, { recursive: true, force: true });
 }
-if (!parts) throw new Error(`no check named ${name} in ${here}`);
 process.exit(failed ? 1 : 0);

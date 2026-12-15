@@ -14,15 +14,18 @@ const CORPUS: Record<
   { counts: Record<string, number>; total: number }
 > = {
   '': {
-    counts: { the: 60, i: 45, a: 30, and: 30, is: 60, of: 15 },
+    // bundled words get other shares here, so overwriting them shows
+    counts: { the: 90, i: 15, a: 45, and: 30, is: 60, of: 15 },
     total: 300,
   },
   the: { counts: { quick: 2, best: 2, and: 1 }, total: 50 },
 };
-const sent: { prefix: string; at: number }[] = [];
+const REGION = 'eu';
+const sent: { prefix: string; region: string | null; at: number }[] = [];
 export async function fetch(input: string) {
-  const prefix = new URL(input).searchParams.get('prefix') ?? '';
-  sent.push({ prefix, at: Date.now() });
+  const { searchParams } = new URL(input);
+  const prefix = searchParams.get('prefix') ?? '';
+  sent.push({ prefix, region: searchParams.get('region'), at: Date.now() });
   const body = CORPUS[prefix] ?? { counts: { word: 10 }, total: 200 };
   return new Response(JSON.stringify(body), { status: 200 });
 }
@@ -98,7 +101,7 @@ export default async function check(): Promise<Result[]> {
   // signed in: the opening phrase is asked and fills the editor's picks
   localStorage.setItem(
     'phrase-explorer:account',
-    JSON.stringify({ token: 't', region: 'us' }),
+    JSON.stringify({ token: 't', region: REGION }),
   );
   mount();
   await until(() => share('of') === '5%', 4000);
@@ -108,9 +111,9 @@ export default async function check(): Promise<Result[]> {
     `and ${share('and')}, is ${share('is')}, of ${share('of')} (want 10%, 20%, 5%)`,
   );
   expect(
-    share('the') === '20%',
+    share('the') === '20%' && share('i') === '15%',
     'bundled rows keep their shares',
-    `the ${share('the')} (want 20%)`,
+    `the ${share('the')}, i ${share('i')} (want 20%, 15%)`,
   );
   expect(
     phraseCount().includes('300'),
@@ -148,28 +151,34 @@ export default async function check(): Promise<Result[]> {
     `sent ${JSON.stringify(prefixes().slice(before))}`,
   );
   // "the bes" settles and takes the slot; "the best" then settles while the slot is taken, and
-  // the user moves on before it frees: that queued request is dropped
+  // the user moves on to a newer phrase that settles before the slot frees: the waiting
+  // request is dropped and the newer phrase takes the next free slot
+  const dropped = 'unsent request dropped when the user moves on';
   await until(() => prefixes().includes('the bes'), 2000);
-  const lastSent = sent.at(-1)?.at ?? 0;
+  const settled = sent.find(s => s.prefix === 'the bes');
   type('the best');
   await sleep(800);
-  const queuedFor = Date.now() - lastSent;
   type('the best x');
+  const queuedFor = settled ? Date.now() - settled.at : 0;
   await sleep(4500);
-  const typed = prefixes().slice(before);
-  if (!lastSent || queuedFor > 2300) {
+  const typed = sent.slice(before);
+  const next = typed.find(s => s.prefix === 'the best x');
+  if (!settled) {
+    results.push(['FAIL', dropped, '"the bes" settled but was never sent']);
+  } else if (queuedFor > 2300) {
+    // the check itself ran late, so the slot may have freed before the user moved on
     results.push([
       'INCONCLUSIVE',
-      'unsent request dropped',
-      lastSent ?
-        `moved on ${queuedFor} ms after the last send`
-      : 'nothing sent before it',
+      dropped,
+      `moved on ${queuedFor} ms after the last send`,
     ]);
   } else {
     expect(
-      !typed.includes('the best') && typed.includes('the best x'),
-      'unsent request dropped when the user moves on',
-      `sent ${JSON.stringify(typed)} (want "the best x" and not "the best")`,
+      !typed.some(s => s.prefix === 'the best') &&
+        !!next &&
+        next.at - settled.at <= 3100,
+      dropped,
+      `sent ${JSON.stringify(typed.map(s => [s.prefix, s.at - settled.at]))} (want "the best x" at the next free slot, 2500 ms after "the bes", and not "the best")`,
     );
   }
 
@@ -189,6 +198,13 @@ export default async function check(): Promise<Result[]> {
     prefixes().includes('the best x y'),
     'visible again: asks',
     `sent ${JSON.stringify(prefixes().slice(hiddenFrom))}`,
+  );
+
+  const regions = [...new Set(sent.map(s => s.region))];
+  expect(
+    regions.length === 1 && regions[0] === REGION,
+    "asks for the account's region",
+    `regions ${JSON.stringify(regions)} (want ["${REGION}"])`,
   );
 
   // the corpus allows one request every 2.5 s

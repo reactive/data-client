@@ -1,5 +1,6 @@
 // Loads a bundled check: `client` parts get a jsdom window first.
 import { JSDOM } from 'jsdom';
+import { pathToFileURL } from 'node:url';
 
 const [part, bundle] = process.argv.slice(2);
 if (part === 'client') {
@@ -42,7 +43,7 @@ let module;
 globalThis.fetch = (...args) => module.fetch(...args);
 let results;
 try {
-  module = await import(bundle);
+  module = await import(pathToFileURL(bundle).href);
   results = await module.default();
 } catch (error) {
   crash(error);
