@@ -1,4 +1,4 @@
-import { All, Entity, Query, resource } from '@data-client/rest';
+import { Entity, resource } from '@data-client/rest';
 
 /** A note the user wrote. */
 export class Note extends Entity {
@@ -14,8 +14,3 @@ export const NoteResource = resource({
   path: '/notes/:id',
   schema: Note,
 });
-
-/** Every tag a loaded note uses, sorted. */
-export const tagsInUse = new Query(new All(Note), notes =>
-  [...new Set(notes.flatMap(note => note.tags))].sort(),
-);

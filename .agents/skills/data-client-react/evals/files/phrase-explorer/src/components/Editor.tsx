@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 
 import { NextWordList } from './NextWordList';
+import { PhraseCount } from './PhraseCount';
 
 /** The phrase being built. */
 export function Editor() {
@@ -9,6 +10,7 @@ export function Editor() {
   return (
     <main>
       <input value={text} onChange={e => setText(e.currentTarget.value)} />
+      <PhraseCount phrase={phrase} />
       <NextWordList phrase={phrase} />
     </main>
   );
