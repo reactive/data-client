@@ -11,6 +11,8 @@ import StateType from '../shared/_state_type.mdx';
 import GCPolicyOptions from '../shared/_gc_policy.mdx';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import SiteOnly from '@site/src/components/SiteOnly';
+import AgentOnly from '@site/src/components/AgentOnly';
 
 # &lt;DataProvider />
 
@@ -22,6 +24,27 @@ backup `<Suspense>`, which shows "Uncaught Suspense" in development, catches bef
 Prefer placing it above [`<Activity>`](https://react.dev/reference/react/Activity). `<Activity>` above `DataProvider`
 also works, like when a tab or route that `<Activity>` hides has its own `DataProvider`. Hiding it
 [pauses its Managers](./Manager.md#cleanup), so polling stops. Its store keeps applying responses.
+
+<SiteOnly>
+
+:::tip Coding agents
+
+Right after installing `@data-client` packages, run `npx --no data-client-skills` to link the [skills](../getting-started/agent-skills.md)
+they ship, then read the skill that matches the task before writing app code. The skills cover APIs like
+[Managers](./Manager.md) for real-time data. New app? [Coding agent setup](../getting-started/installation.md#agent-setup)
+does all of this.
+
+:::
+
+</SiteOnly>
+
+<AgentOnly>
+
+Right after installing `@data-client` packages, run `npx --no data-client-skills` to link the skills they ship, then read
+the skill that matches the task before writing app code. The skills cover APIs like [Managers](./Manager.md) for
+real-time data.
+
+</AgentOnly>
 
 <Installation />
 
