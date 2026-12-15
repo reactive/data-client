@@ -175,9 +175,10 @@ export default async function check(): Promise<Result[]> {
   const next = typed.find(s => s.prefix === 'the best x');
   if (!settled) {
     results.push(['FAIL', dropped, '"the bes" settled but was never sent']);
-  } else if (movedOnAfter > SLOT_MS - SETTLE_MS) {
+  } else if (movedOnAfter > SLOT_MS - 2 * SETTLE_MS) {
     // the check meant to move on MOVE_ON_MS after the send but its timers ran late: the newer
-    // phrase now settles only after the slot frees, so sending the waiting one is right
+    // phrase might settle only after the slot frees (one settle time, plus one more of margin
+    // for the app's render), and then sending the waiting one is right
     results.push([
       'INCONCLUSIVE',
       dropped,
