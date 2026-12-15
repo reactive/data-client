@@ -288,35 +288,25 @@ Debouncing writes keeps rapid action bursts cheap. Consider [expiry times](https
 when restoring.
 
 ```typescript
-import type { Controller, Manager, Middleware } from '@data-client/react';
+import type { Manager, Middleware } from '@data-client/react';
 import { set } from 'idb-keyval';
 
 export default class PersistManager implements Manager {
-  declare protected controller: Controller;
   declare protected timer?: ReturnType<typeof setTimeout>;
 
-  middleware: Middleware = controller => {
-    this.controller = controller;
-    return next => async action => {
-      await next(action);
-      // debounce: persist at most once per second
-      clearTimeout(this.timer);
-      this.timer = setTimeout(this.persist, 1000);
-    };
-  };
-
-  protected persist = () => {
-    delete this.timer;
-    // in-flight optimistic updates reference functions, so are not persistable
-    const state = { ...this.controller.getState(), optimistic: [] };
-    set('data-client', state);
-  };
-
-  // write what the debounce still holds, so the last changes are not lost
-  cleanup() {
-    if (this.timer === undefined) return;
+  middleware: Middleware = controller => next => async action => {
+    await next(action);
+    // debounce: persist at most once per second
     clearTimeout(this.timer);
-    this.persist();
+    this.timer = setTimeout(() => {
+      // in-flight optimistic updates reference functions, so are not persistable
+      const state = { ...controller.getState(), optimistic: [] };
+      set('data-client', state);
+    }, 1000);
+  };
+
+  cleanup() {
+    clearTimeout(this.timer);
   }
 }
 ```
@@ -498,7 +488,11 @@ Managers keep running when a React Native app goes to the background. Close the 
 the app is active again:
 
 ```typescript
-import { AppState, type NativeEventSubscription } from 'react-native';
+import {
+  AppState,
+  type AppStateStatus,
+  type NativeEventSubscription,
+} from 'react-native';
 
 export default class StreamManager implements Manager {
   // ...
@@ -506,12 +500,18 @@ export default class StreamManager implements Manager {
   declare protected appStateListener?: NativeEventSubscription;
 
   init() {
-    this.connect();
-    this.appStateListener = AppState.addEventListener('change', state => {
-      if (state === 'background') this.disconnect();
-      else if (state === 'active' && !this.evtSource) this.connect();
-    });
+    this.appStateListener = AppState.addEventListener(
+      'change',
+      this.onAppState,
+    );
+    // the app can start in the background
+    this.onAppState(AppState.currentState);
   }
+
+  protected onAppState = (state: AppStateStatus) => {
+    if (state === 'active' && !this.evtSource) this.connect();
+    else if (state === 'background') this.disconnect();
+  };
 
   disconnect() {
     this.evtSource?.close();
@@ -527,12 +527,12 @@ export default class StreamManager implements Manager {
 
 - Close only on `background`. iOS sets `inactive` while Control Center or Face ID covers the app, which is still on
   screen.
-- Keep reconnects cheap. Android sets `background` for any screen opened on top, like a permission dialog or a file
-  picker.
+- Keep reconnects cheap. Android sets `background` when another Activity opens on top, like a permission dialog or a
+  credential picker.
 - Messages sent while the app is away are lost. Send a snapshot on connect, or call
   [expireAll()](./Controller.md#expireAll) for the stream's endpoints after reconnecting.
 
-Polling needs no code: [PollingSubscription](https://dataclient.io/docs/api/PollingSubscription) catches up when the app returns.
+Polling follows React Native's timers: see [PollingSubscription](https://dataclient.io/docs/api/PollingSubscription).
 
 #### Batching high-frequency updates {#batching}
 

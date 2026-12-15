@@ -128,7 +128,7 @@ render(<AssetPrice productId="BTC-USD" />);
 
 :::info[React Native]
 
-React Navigation blur does not unsubscribe. Polling stops in the background with no code
+React Navigation blur does not unsubscribe. In the background, polling follows React Native's timers
 ([PollingSubscription](./PollingSubscription.md)). To close a stream there, use
 [`AppState` events](../concepts/managers.md#data-stream-react-native).
 
