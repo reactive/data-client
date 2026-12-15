@@ -407,6 +407,61 @@ directly with `event.data`.
 
 :::
 
+:::react
+
+#### React Native: close streams in the background {#data-stream-react-native}
+
+Managers keep running when a React Native app goes to the background. Close the stream there, and open a new one when
+the app is active again:
+
+```typescript
+import { AppState, type EventSubscription } from 'react-native';
+
+export default class StreamManager implements Manager {
+  // ...
+  // React Native has WebSocket; EventSource needs a polyfill
+  declare protected evtSource: WebSocket | undefined;
+  declare protected appStateListener: EventSubscription | undefined;
+
+  init() {
+    this.appStateListener = AppState.addEventListener(
+      'change',
+      this.onAppState,
+    );
+    // the app can start in the background
+    this.onAppState(AppState.currentState);
+  }
+
+  // highlight-start
+  protected onAppState = (state: typeof AppState.currentState) => {
+    if (state === 'active' && !this.evtSource) this.connect();
+    else if (state === 'background') this.disconnect();
+  };
+  // highlight-end
+
+  disconnect() {
+    this.evtSource?.close();
+    this.evtSource = undefined;
+  }
+
+  cleanup() {
+    this.appStateListener?.remove();
+    this.disconnect();
+  }
+}
+```
+
+- Close only on `background`. iOS sets `inactive` while Control Center or Face ID covers the app, which is still on
+  screen.
+- Keep reconnects cheap. Android sets `background` when another Activity opens on top, like a permission dialog or a
+  credential picker.
+- Messages sent while the app is away are lost. Send a snapshot on connect, or call
+  [expireAll()](../api/Controller.md#expireAll) for the stream's endpoints when the new connection opens.
+
+Polling pauses in the background and catches up once on return: see [PollingSubscription](../api/PollingSubscription.md).
+
+:::
+
 #### Batching high-frequency updates {#batching}
 
 Streams like exchange tickers can send hundreds of messages per second, and connections often start with a large snapshot.
