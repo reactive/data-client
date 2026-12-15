@@ -40,8 +40,11 @@ const setVisible = (visible: boolean) => {
   document.dispatchEvent(new window.Event('visibilitychange'));
 };
 
+/** The task's rules: one corpus request per slot, and a phrase counts once it holds this long. */
 const SLOT_MS = 2500;
-const DEBOUNCE_MS = 600;
+const SETTLE_MS = 600;
+/** How late timers may run before a timing line fails. */
+const SLACK_MS = 100;
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 async function until(test: () => boolean, ms: number) {
   const end = Date.now() + ms;
@@ -140,7 +143,7 @@ export default async function check(): Promise<Result[]> {
   );
 
   // typing, with the rate-limit slot free: no request for a phrase that never settled
-  await sleep(2600);
+  await sleep(SLOT_MS + SLACK_MS);
   const before = sent.length;
   for (const text of ['the b', 'the be', 'the bes']) {
     type(text);
@@ -161,26 +164,27 @@ export default async function check(): Promise<Result[]> {
   type('the best');
   await sleep(800);
   type('the best x');
-  const queuedFor = settled ? Date.now() - settled.at : 0;
+  const movedOnAfter = settled ? Date.now() - settled.at : 0;
   await sleep(4500);
   const typed = sent.slice(before);
   const next = typed.find(s => s.prefix === 'the best x');
   if (!settled) {
     results.push(['FAIL', dropped, '"the bes" settled but was never sent']);
-  } else if (queuedFor > SLOT_MS - DEBOUNCE_MS) {
-    // the check ran late: the newer phrase settles only after the slot frees, so sending the
-    // waiting one is right
+  } else if (movedOnAfter > SLOT_MS - SETTLE_MS) {
+    // the check meant to move on 800 ms after the send but its timers ran late: the newer
+    // phrase now settles only after the slot frees, so sending the waiting one is right
     results.push([
       'INCONCLUSIVE',
       dropped,
-      `moved on ${queuedFor} ms after the last send`,
+      `moved on ${movedOnAfter} ms after the last send`,
     ]);
   } else {
     expect(
       !typed.some(s => s.prefix === 'the best') &&
         !!next &&
-        // the next free slot, with one debounce of slack for timers running late
-        next.at - settled.at <= SLOT_MS + DEBOUNCE_MS,
+        // the next free slot; a settle time of slack, since the newer phrase's own timer may
+        // run late too
+        next.at - settled.at <= SLOT_MS + SETTLE_MS,
       dropped,
       `sent ${JSON.stringify(typed.map(s => [s.prefix, s.at - settled.at]))} (want "the best x" at the next free slot, ${SLOT_MS} ms after "the bes", and not "the best")`,
     );
@@ -211,10 +215,10 @@ export default async function check(): Promise<Result[]> {
     `regions ${JSON.stringify(regions)} (want ["${REGION}"])`,
   );
 
-  // the corpus allows one request every 2.5 s
+  // the corpus allows one request per slot
   const gaps = sent.slice(1).map((s, i) => s.at - sent[i].at);
   expect(
-    gaps.length > 0 && Math.min(...gaps) >= 2400,
+    gaps.length > 0 && Math.min(...gaps) >= SLOT_MS - SLACK_MS,
     'requests 2.5 s apart',
     `gaps ${JSON.stringify(gaps)}`,
   );
