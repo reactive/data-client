@@ -40,6 +40,8 @@ const setVisible = (visible: boolean) => {
   document.dispatchEvent(new window.Event('visibilitychange'));
 };
 
+const SLOT_MS = 2500;
+const DEBOUNCE_MS = 600;
 const sleep = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 async function until(test: () => boolean, ms: number) {
   const end = Date.now() + ms;
@@ -165,8 +167,9 @@ export default async function check(): Promise<Result[]> {
   const next = typed.find(s => s.prefix === 'the best x');
   if (!settled) {
     results.push(['FAIL', dropped, '"the bes" settled but was never sent']);
-  } else if (queuedFor > 2300) {
-    // the check itself ran late, so the slot may have freed before the user moved on
+  } else if (queuedFor > SLOT_MS - DEBOUNCE_MS) {
+    // the check ran late: the newer phrase settles only after the slot frees, so sending the
+    // waiting one is right
     results.push([
       'INCONCLUSIVE',
       dropped,
@@ -176,9 +179,10 @@ export default async function check(): Promise<Result[]> {
     expect(
       !typed.some(s => s.prefix === 'the best') &&
         !!next &&
-        next.at - settled.at <= 3100,
+        // the next free slot, with one debounce of slack for timers running late
+        next.at - settled.at <= SLOT_MS + DEBOUNCE_MS,
       dropped,
-      `sent ${JSON.stringify(typed.map(s => [s.prefix, s.at - settled.at]))} (want "the best x" at the next free slot, 2500 ms after "the bes", and not "the best")`,
+      `sent ${JSON.stringify(typed.map(s => [s.prefix, s.at - settled.at]))} (want "the best x" at the next free slot, ${SLOT_MS} ms after "the bes", and not "the best")`,
     );
   }
 

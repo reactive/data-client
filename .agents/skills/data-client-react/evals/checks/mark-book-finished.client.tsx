@@ -87,8 +87,9 @@ export default async function check(): Promise<Result[]> {
   const root = createRoot(container);
   root.render(<App />);
   const rows = () => [...container.querySelectorAll('ul li')];
-  const row = (title: string) =>
-    rows().find(li => li.textContent?.includes(title))?.textContent ?? '';
+  const rowOf = (title: string) =>
+    rows().find(li => li.textContent?.includes(title));
+  const row = (title: string) => rowOf(title)?.textContent ?? '';
   /** What the page shows outside the shelf list, button labels left out. */
   const page = () => {
     const copy = container.cloneNode(true) as HTMLElement;
@@ -100,12 +101,11 @@ export default async function check(): Promise<Result[]> {
     container.querySelector('article .status')?.textContent ?? page();
   /** A shelf row's status: its status element if it kept one, else the whole row. */
   const rowStatus = (title: string) =>
-    rows()
-      .find(li => li.textContent?.includes(title))
-      ?.querySelector('.status')?.textContent ?? row(title);
-  const shows = (text: string, status: string) =>
+    rowOf(title)?.querySelector('.status')?.textContent ?? row(title);
+  /** Whether `text` names `status` and no other status. */
+  const showsOnly = (text: string, status: string) =>
     text.includes(status) &&
-    !/reading|queued|finished/.test(text.replace(status, ''));
+    !/reading|queued|finished/.test(text.replaceAll(status, ''));
   const buttons = () => [...container.querySelectorAll('button')];
 
   await until(() => row('Night Ferry') !== '', 3000);
@@ -138,13 +138,13 @@ export default async function check(): Promise<Result[]> {
   );
   await sleep(400);
   expect(
-    shows(before[0], 'reading') && shows(pageStatus(), 'finished'),
+    showsOnly(before[0], 'reading') && showsOnly(pageStatus(), 'finished'),
     'book page shows finished at once',
     `book page status: "${before[0]}" then "${pageStatus()}" (want reading, then finished)`,
   );
   expect(
-    shows(before[1], 'reading') &&
-      shows(rowStatus('The Glass Orchard'), 'finished'),
+    showsOnly(before[1], 'reading') &&
+      showsOnly(rowStatus('The Glass Orchard'), 'finished'),
     'shelf shows finished at once',
     `shelf row status: "${before[1]}" then "${rowStatus('The Glass Orchard')}" (want reading, then finished)`,
   );

@@ -6,6 +6,7 @@
 import * as esbuild from 'esbuild';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -18,19 +19,22 @@ const parts = ['server', 'client']
   .map(part => ({ part, source: path.join(here, `${name}.${part}.tsx`) }))
   .filter(({ source }) => fs.existsSync(source));
 if (!parts.length) throw new Error(`no check named ${name} in ${here}`);
-// inside the app, so react and @data-client resolve to the app's own copies; one per run, so
-// runs in parallel don't share it
-const work = fs.mkdtempSync(path.join(app, '.eval-check-'));
+// one folder per run, outside the app, so parallel runs don't share it and the app stays clean
+const work = fs.mkdtempSync(path.join(os.tmpdir(), 'eval-check-'));
 
 let failed = false;
 try {
   for (const { part, source } of parts) {
-    const entry = path.join(work, `${part}.tsx`);
-    fs.copyFileSync(source, entry);
     const out = path.join(work, `${part}.mjs`);
     try {
       await esbuild.build({
-        entryPoints: [entry],
+        // resolved from the app, so react and @data-client are the app's own copies
+        stdin: {
+          contents: fs.readFileSync(source, 'utf8'),
+          resolveDir: app,
+          sourcefile: source,
+          loader: 'tsx',
+        },
         outfile: out,
         bundle: true,
         platform: 'node',
