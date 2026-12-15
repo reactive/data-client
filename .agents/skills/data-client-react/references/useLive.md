@@ -88,9 +88,8 @@ render(<AssetPrice productId="BTC-USD" />);
 
 > **Info: React Native**
 >
-> With React Navigation, `useLive()` refetches stale data when the screen regains focus. This is
-> separate from app foreground state. See [subscription behavior](./useSubscription.md#behavior) for
-> foreground-only polling.
+> `useLive()` refetches stale data on React Navigation screen refocus.
+> [Foreground-only polling](./useSubscription.md#behavior) is separate.
 
 In a hidden [`<Activity>`](https://react.dev/reference/react/Activity), `useLive()` unsubscribes. It subscribes
 again when shown. [Example](#pause-hidden-tabs)

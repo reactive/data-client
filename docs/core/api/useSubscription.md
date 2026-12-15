@@ -128,11 +128,8 @@ render(<AssetPrice productId="BTC-USD" />);
 
 :::info[React Native]
 
-React Navigation screen focus is separate from app foreground state. A screen can stay mounted on blur,
-and `useSubscription()` does not unsubscribe on blur. The default polling subscription responds to
-connectivity changes, not app foreground changes. If you need foreground-only polling, use
-[React Native's `AppState` change events](https://reactnative.dev/blog/2026/12/09/react-native-0.89#the-useappstate-hook)
-to manage the subscription without re-rendering the screen.
+React Navigation blur does not unsubscribe. The default poller tracks connectivity, not app state;
+use [`AppState` events](https://reactnative.dev/blog/2026/12/09/react-native-0.89#the-useappstate-hook) for foreground-only polling.
 
 :::
 
