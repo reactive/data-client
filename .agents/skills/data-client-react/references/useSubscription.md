@@ -80,7 +80,8 @@ render(<AssetPrice productId="BTC-USD" />);
 
 > **Info: React Native**
 >
-> When using React Navigation, useSubscription() will sub/unsub with focus/unfocus respectively.
+> React Navigation blur does not unsubscribe. The default poller tracks connectivity, not app state;
+> use [`AppState` events](https://reactnative.dev/blog/2026/12/09/react-native-0.89#the-useappstate-hook) for foreground-only polling.
 
 In a hidden [`<Activity>`](https://react.dev/reference/react/Activity), `useSubscription()` unsubscribes. It
 subscribes again when shown. [Example](#pause-while-hidden)
