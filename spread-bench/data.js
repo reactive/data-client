@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797349700042,
+  "lastUpdate": 1797351104765,
   "repoUrl": "https://github.com/reactive/data-client",
   "entries": {
     "Benchmark Spread": [
@@ -1395,6 +1395,37 @@ window.BENCHMARK_DATA = {
             "range": "±1.03%",
             "unit": "ops/sec",
             "extra": "89 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "7b306ed59c284cc8529a5ea8e64570130970607c",
+          "message": "pkg: Update all non-major dependencies (#4717)\n\n* pkg: Update all non-major dependencies\n\n* internal: Regenerate Playground editor types\n\n* pkg: Update example Data Client dependencies to 0.19.3\n\n---------\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>\nCo-authored-by: Nathaniel Tucker <me@ntucker.me>",
+          "timestamp": "2026-12-15T16:09:47Z",
+          "tree_id": "207e4fb009e09910608bda13f386bea28273974c",
+          "url": "https://github.com/reactive/data-client/commit/7b306ed59c284cc8529a5ea8e64570130970607c"
+        },
+        "date": 1797351101492,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "setOneEntity in 10k entity store",
+            "value": 151,
+            "range": "±0.86%",
+            "unit": "ops/sec",
+            "extra": "85 samples"
           }
         ]
       }
