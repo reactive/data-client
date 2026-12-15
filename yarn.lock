@@ -9642,8 +9642,8 @@ __metadata:
   linkType: hard
 
 "@rollup/plugin-commonjs@npm:^29.0.0":
-  version: 29.1.1
-  resolution: "@rollup/plugin-commonjs@npm:29.1.1"
+  version: 29.1.2
+  resolution: "@rollup/plugin-commonjs@npm:29.1.2"
   dependencies:
     "@rollup/pluginutils": "npm:^5.6.0"
     commondir: "npm:^1.0.1"
@@ -9657,7 +9657,7 @@ __metadata:
   peerDependenciesMeta:
     rollup:
       optional: true
-  checksum: 10c0/92c428654fa91c782703010eb3b5a7c86eb0ec57d499cb4db0fcaef3a3e34dd0ed85775e3786aaf433f336df742ef934b1ed864a98ac0b297babb64a9db8f506
+  checksum: 10c0/fa45cc9508571434c6bc0dc26a1be8edb73ad43ebdcb427b3fd39ca9637c0b164feda1803b6ffa137d9c34205dc0b32d34d79d22c348ad4298ba7971116cb866
   languageName: node
   linkType: hard
 
