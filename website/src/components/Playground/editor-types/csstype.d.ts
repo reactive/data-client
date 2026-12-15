@@ -24,6 +24,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     animationRangeStart?: Property.AnimationRangeStart<TLength> | undefined;
     animationTimeline?: Property.AnimationTimeline | undefined;
     animationTimingFunction?: Property.AnimationTimingFunction | undefined;
+    animationTrigger?: Property.AnimationTrigger | undefined;
     appearance?: Property.Appearance | undefined;
     aspectRatio?: Property.AspectRatio | undefined;
     backdropFilter?: Property.BackdropFilter | undefined;
@@ -39,6 +40,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     backgroundRepeat?: Property.BackgroundRepeat | undefined;
     backgroundSize?: Property.BackgroundSize<TLength> | undefined;
     baselineShift?: Property.BaselineShift<TLength> | undefined;
+    baselineSource?: Property.BaselineSource | undefined;
     blockSize?: Property.BlockSize<TLength> | undefined;
     borderBlockEndColor?: Property.BorderBlockEndColor | undefined;
     borderBlockEndStyle?: Property.BorderBlockEndStyle | undefined;
@@ -71,6 +73,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     borderRightColor?: Property.BorderRightColor | undefined;
     borderRightStyle?: Property.BorderRightStyle | undefined;
     borderRightWidth?: Property.BorderRightWidth<TLength> | undefined;
+    borderShape?: Property.BorderShape | undefined;
     borderSpacing?: Property.BorderSpacing<TLength> | undefined;
     borderStartEndRadius?: Property.BorderStartEndRadius<TLength> | undefined;
     borderStartStartRadius?: Property.BorderStartStartRadius<TLength> | undefined;
@@ -87,6 +90,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     breakBefore?: Property.BreakBefore | undefined;
     breakInside?: Property.BreakInside | undefined;
     captionSide?: Property.CaptionSide | undefined;
+    caretAnimation?: Property.CaretAnimation | undefined;
     caretColor?: Property.CaretColor | undefined;
     caretShape?: Property.CaretShape | undefined;
     clear?: Property.Clear | undefined;
@@ -99,11 +103,13 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     columnCount?: Property.ColumnCount | undefined;
     columnFill?: Property.ColumnFill | undefined;
     columnGap?: Property.ColumnGap<TLength> | undefined;
+    columnHeight?: Property.ColumnHeight<TLength> | undefined;
     columnRuleColor?: Property.ColumnRuleColor | undefined;
     columnRuleStyle?: Property.ColumnRuleStyle | undefined;
     columnRuleWidth?: Property.ColumnRuleWidth<TLength> | undefined;
     columnSpan?: Property.ColumnSpan | undefined;
     columnWidth?: Property.ColumnWidth<TLength> | undefined;
+    columnWrap?: Property.ColumnWrap | undefined;
     contain?: Property.Contain | undefined;
     containIntrinsicBlockSize?: Property.ContainIntrinsicBlockSize<TLength> | undefined;
     containIntrinsicHeight?: Property.ContainIntrinsicHeight<TLength> | undefined;
@@ -113,6 +119,14 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     containerType?: Property.ContainerType | undefined;
     content?: Property.Content | undefined;
     contentVisibility?: Property.ContentVisibility | undefined;
+    cornerBottomLeftShape?: Property.CornerBottomLeftShape | undefined;
+    cornerBottomRightShape?: Property.CornerBottomRightShape | undefined;
+    cornerEndEndShape?: Property.CornerEndEndShape | undefined;
+    cornerEndStartShape?: Property.CornerEndStartShape | undefined;
+    cornerStartEndShape?: Property.CornerStartEndShape | undefined;
+    cornerStartStartShape?: Property.CornerStartStartShape | undefined;
+    cornerTopLeftShape?: Property.CornerTopLeftShape | undefined;
+    cornerTopRightShape?: Property.CornerTopRightShape | undefined;
     counterIncrement?: Property.CounterIncrement | undefined;
     counterReset?: Property.CounterReset | undefined;
     counterSet?: Property.CounterSet | undefined;
@@ -123,6 +137,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     direction?: Property.Direction | undefined;
     display?: Property.Display | undefined;
     dominantBaseline?: Property.DominantBaseline | undefined;
+    dynamicRangeLimit?: Property.DynamicRangeLimit | undefined;
     emptyCells?: Property.EmptyCells | undefined;
     fieldSizing?: Property.FieldSizing | undefined;
     fill?: Property.Fill | undefined;
@@ -132,6 +147,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     flexBasis?: Property.FlexBasis<TLength> | undefined;
     flexDirection?: Property.FlexDirection | undefined;
     flexGrow?: Property.FlexGrow | undefined;
+    flexLineCount?: Property.FlexLineCount | undefined;
     flexShrink?: Property.FlexShrink | undefined;
     flexWrap?: Property.FlexWrap | undefined;
     float?: Property.Float | undefined;
@@ -164,6 +180,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     fontWeight?: Property.FontWeight | undefined;
     fontWidth?: Property.FontWidth | undefined;
     forcedColorAdjust?: Property.ForcedColorAdjust | undefined;
+    frameSizing?: Property.FrameSizing | undefined;
     gridAutoColumns?: Property.GridAutoColumns<TLength> | undefined;
     gridAutoFlow?: Property.GridAutoFlow | undefined;
     gridAutoRows?: Property.GridAutoRows<TLength> | undefined;
@@ -189,6 +206,9 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     insetBlockStart?: Property.InsetBlockStart<TLength> | undefined;
     insetInlineEnd?: Property.InsetInlineEnd<TLength> | undefined;
     insetInlineStart?: Property.InsetInlineStart<TLength> | undefined;
+    interactivity?: Property.Interactivity | undefined;
+    interestDelayEnd?: Property.InterestDelayEnd<TTime> | undefined;
+    interestDelayStart?: Property.InterestDelayStart<TTime> | undefined;
     interpolateSize?: Property.InterpolateSize | undefined;
     isolation?: Property.Isolation | undefined;
     justifyContent?: Property.JustifyContent | undefined;
@@ -201,6 +221,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     lineBreak?: Property.LineBreak | undefined;
     lineHeight?: Property.LineHeight<TLength> | undefined;
     lineHeightStep?: Property.LineHeightStep<TLength> | undefined;
+    linkParameters?: Property.LinkParameters | undefined;
     listStyleImage?: Property.ListStyleImage | undefined;
     listStylePosition?: Property.ListStylePosition | undefined;
     listStyleType?: Property.ListStyleType | undefined;
@@ -288,6 +309,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     paddingTop?: Property.PaddingTop<TLength> | undefined;
     page?: Property.Page | undefined;
     paintOrder?: Property.PaintOrder | undefined;
+    pathLength?: Property.PathLength | undefined;
     perspective?: Property.Perspective<TLength> | undefined;
     perspectiveOrigin?: Property.PerspectiveOrigin<TLength> | undefined;
     pointerEvents?: Property.PointerEvents | undefined;
@@ -300,6 +322,8 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     printColorAdjust?: Property.PrintColorAdjust | undefined;
     quotes?: Property.Quotes | undefined;
     r?: Property.R<TLength> | undefined;
+    readingFlow?: Property.ReadingFlow | undefined;
+    readingOrder?: Property.ReadingOrder | undefined;
     resize?: Property.Resize | undefined;
     right?: Property.Right<TLength> | undefined;
     rotate?: Property.Rotate | undefined;
@@ -311,6 +335,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     rx?: Property.Rx<TLength> | undefined;
     ry?: Property.Ry<TLength> | undefined;
     scale?: Property.Scale | undefined;
+    scrollAxisLock?: Property.ScrollAxisLock | undefined;
     scrollBehavior?: Property.ScrollBehavior | undefined;
     scrollInitialTarget?: Property.ScrollInitialTarget | undefined;
     scrollMarginBlockEnd?: Property.ScrollMarginBlockEnd<TLength> | undefined;
@@ -321,6 +346,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     scrollMarginLeft?: Property.ScrollMarginLeft<TLength> | undefined;
     scrollMarginRight?: Property.ScrollMarginRight<TLength> | undefined;
     scrollMarginTop?: Property.ScrollMarginTop<TLength> | undefined;
+    scrollMarkerGroup?: Property.ScrollMarkerGroup | undefined;
     scrollPaddingBlockEnd?: Property.ScrollPaddingBlockEnd<TLength> | undefined;
     scrollPaddingBlockStart?: Property.ScrollPaddingBlockStart<TLength> | undefined;
     scrollPaddingBottom?: Property.ScrollPaddingBottom<TLength> | undefined;
@@ -336,6 +362,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     scrollSnapMarginTop?: Property.ScrollMarginTop<TLength> | undefined;
     scrollSnapStop?: Property.ScrollSnapStop | undefined;
     scrollSnapType?: Property.ScrollSnapType | undefined;
+    scrollTargetGroup?: Property.ScrollTargetGroup | undefined;
     scrollTimelineAxis?: Property.ScrollTimelineAxis | undefined;
     scrollTimelineName?: Property.ScrollTimelineName | undefined;
     scrollbarColor?: Property.ScrollbarColor | undefined;
@@ -368,14 +395,15 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     textBoxTrim?: Property.TextBoxTrim | undefined;
     textCombineUpright?: Property.TextCombineUpright | undefined;
     textDecorationColor?: Property.TextDecorationColor | undefined;
+    textDecorationInset?: Property.TextDecorationInset<TLength> | undefined;
     textDecorationLine?: Property.TextDecorationLine | undefined;
-    textDecorationSkip?: Property.TextDecorationSkip | undefined;
     textDecorationSkipInk?: Property.TextDecorationSkipInk | undefined;
     textDecorationStyle?: Property.TextDecorationStyle | undefined;
     textDecorationThickness?: Property.TextDecorationThickness<TLength> | undefined;
     textEmphasisColor?: Property.TextEmphasisColor | undefined;
     textEmphasisPosition?: Property.TextEmphasisPosition | undefined;
     textEmphasisStyle?: Property.TextEmphasisStyle | undefined;
+    textFit?: Property.TextFit | undefined;
     textIndent?: Property.TextIndent<TLength> | undefined;
     textJustify?: Property.TextJustify | undefined;
     textOrientation?: Property.TextOrientation | undefined;
@@ -390,6 +418,12 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     textWrapMode?: Property.TextWrapMode | undefined;
     textWrapStyle?: Property.TextWrapStyle | undefined;
     timelineScope?: Property.TimelineScope | undefined;
+    timelineTriggerActivationRangeEnd?: Property.TimelineTriggerActivationRangeEnd<TLength> | undefined;
+    timelineTriggerActivationRangeStart?: Property.TimelineTriggerActivationRangeStart<TLength> | undefined;
+    timelineTriggerActiveRangeEnd?: Property.TimelineTriggerActiveRangeEnd<TLength> | undefined;
+    timelineTriggerActiveRangeStart?: Property.TimelineTriggerActiveRangeStart<TLength> | undefined;
+    timelineTriggerName?: Property.TimelineTriggerName | undefined;
+    timelineTriggerSource?: Property.TimelineTriggerSource | undefined;
     top?: Property.Top<TLength> | undefined;
     touchAction?: Property.TouchAction | undefined;
     transform?: Property.Transform | undefined;
@@ -402,6 +436,7 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     transitionProperty?: Property.TransitionProperty | undefined;
     transitionTimingFunction?: Property.TransitionTimingFunction | undefined;
     translate?: Property.Translate<TLength> | undefined;
+    triggerScope?: Property.TriggerScope | undefined;
     unicodeBidi?: Property.UnicodeBidi | undefined;
     userSelect?: Property.UserSelect | undefined;
     vectorEffect?: Property.VectorEffect | undefined;
@@ -411,12 +446,14 @@ export interface StandardLonghandProperties<TLength = (string & {}) | 0, TTime =
     viewTimelineName?: Property.ViewTimelineName | undefined;
     viewTransitionClass?: Property.ViewTransitionClass | undefined;
     viewTransitionName?: Property.ViewTransitionName | undefined;
+    viewTransitionScope?: Property.ViewTransitionScope | undefined;
     visibility?: Property.Visibility | undefined;
     whiteSpace?: Property.WhiteSpace | undefined;
     whiteSpaceCollapse?: Property.WhiteSpaceCollapse | undefined;
     widows?: Property.Widows | undefined;
     width?: Property.Width<TLength> | undefined;
     willChange?: Property.WillChange | undefined;
+    windowDrag?: Property.WindowDrag | undefined;
     wordBreak?: Property.WordBreak | undefined;
     wordSpacing?: Property.WordSpacing<TLength> | undefined;
     wordWrap?: Property.WordWrap | undefined;
@@ -459,6 +496,15 @@ export interface StandardShorthandProperties<TLength = (string & {}) | 0, TTime 
     columns?: Property.Columns<TLength> | undefined;
     containIntrinsicSize?: Property.ContainIntrinsicSize<TLength> | undefined;
     container?: Property.Container | undefined;
+    cornerBlockEndShape?: Property.CornerBlockEndShape | undefined;
+    cornerBlockStartShape?: Property.CornerBlockStartShape | undefined;
+    cornerBottomShape?: Property.CornerBottomShape | undefined;
+    cornerInlineEndShape?: Property.CornerInlineEndShape | undefined;
+    cornerInlineStartShape?: Property.CornerInlineStartShape | undefined;
+    cornerLeftShape?: Property.CornerLeftShape | undefined;
+    cornerRightShape?: Property.CornerRightShape | undefined;
+    cornerShape?: Property.CornerShape | undefined;
+    cornerTopShape?: Property.CornerTopShape | undefined;
     flex?: Property.Flex<TLength> | undefined;
     flexFlow?: Property.FlexFlow | undefined;
     font?: Property.Font | undefined;
@@ -471,6 +517,7 @@ export interface StandardShorthandProperties<TLength = (string & {}) | 0, TTime 
     inset?: Property.Inset<TLength> | undefined;
     insetBlock?: Property.InsetBlock<TLength> | undefined;
     insetInline?: Property.InsetInline<TLength> | undefined;
+    interestDelay?: Property.InterestDelay<TTime> | undefined;
     lineClamp?: Property.LineClamp | undefined;
     listStyle?: Property.ListStyle | undefined;
     margin?: Property.Margin<TLength> | undefined;
@@ -501,6 +548,9 @@ export interface StandardShorthandProperties<TLength = (string & {}) | 0, TTime 
     textDecoration?: Property.TextDecoration<TLength> | undefined;
     textEmphasis?: Property.TextEmphasis | undefined;
     textWrap?: Property.TextWrap | undefined;
+    timelineTrigger?: Property.TimelineTrigger | undefined;
+    timelineTriggerActivationRange?: Property.TimelineTriggerActivationRange<TLength> | undefined;
+    timelineTriggerActiveRange?: Property.TimelineTriggerActiveRange<TLength> | undefined;
     transition?: Property.Transition<TTime> | undefined;
     viewTimeline?: Property.ViewTimeline | undefined;
 }
@@ -555,6 +605,7 @@ export interface VendorLonghandProperties<TLength = (string & {}) | 0, TTime = s
     MozTransform?: Property.Transform | undefined;
     MozTransformOrigin?: Property.TransformOrigin<TLength> | undefined;
     MozTransformStyle?: Property.TransformStyle | undefined;
+    MozUserFocus?: Property.MozUserFocus | undefined;
     MozUserModify?: Property.MozUserModify | undefined;
     MozUserSelect?: Property.UserSelect | undefined;
     MozWindowDragging?: Property.MozWindowDragging | undefined;
@@ -637,12 +688,21 @@ export interface VendorLonghandProperties<TLength = (string & {}) | 0, TTime = s
     WebkitBackgroundClip?: Property.BackgroundClip | undefined;
     WebkitBackgroundOrigin?: Property.BackgroundOrigin | undefined;
     WebkitBackgroundSize?: Property.BackgroundSize<TLength> | undefined;
+    WebkitBorderAfterColor?: Property.WebkitBorderAfterColor | undefined;
+    WebkitBorderAfterStyle?: Property.WebkitBorderAfterStyle | undefined;
+    WebkitBorderAfterWidth?: Property.WebkitBorderAfterWidth<TLength> | undefined;
     WebkitBorderBeforeColor?: Property.WebkitBorderBeforeColor | undefined;
     WebkitBorderBeforeStyle?: Property.WebkitBorderBeforeStyle | undefined;
     WebkitBorderBeforeWidth?: Property.WebkitBorderBeforeWidth<TLength> | undefined;
     WebkitBorderBottomLeftRadius?: Property.BorderBottomLeftRadius<TLength> | undefined;
     WebkitBorderBottomRightRadius?: Property.BorderBottomRightRadius<TLength> | undefined;
+    WebkitBorderEndColor?: Property.WebkitBorderEndColor | undefined;
+    WebkitBorderEndStyle?: Property.WebkitBorderEndStyle | undefined;
+    WebkitBorderEndWidth?: Property.WebkitBorderEndWidth<TLength> | undefined;
     WebkitBorderImageSlice?: Property.BorderImageSlice | undefined;
+    WebkitBorderStartColor?: Property.WebkitBorderStartColor | undefined;
+    WebkitBorderStartStyle?: Property.WebkitBorderStartStyle | undefined;
+    WebkitBorderStartWidth?: Property.WebkitBorderStartWidth<TLength> | undefined;
     WebkitBorderTopLeftRadius?: Property.BorderTopLeftRadius<TLength> | undefined;
     WebkitBorderTopRightRadius?: Property.BorderTopRightRadius<TLength> | undefined;
     WebkitBoxDecorationBreak?: Property.BoxDecorationBreak | undefined;
@@ -675,6 +735,8 @@ export interface VendorLonghandProperties<TLength = (string & {}) | 0, TTime = s
     WebkitLineClamp?: Property.WebkitLineClamp | undefined;
     WebkitLogicalHeight?: Property.BlockSize<TLength> | undefined;
     WebkitLogicalWidth?: Property.InlineSize<TLength> | undefined;
+    WebkitMarginAfter?: Property.MarginBlockEnd<TLength> | undefined;
+    WebkitMarginBefore?: Property.MarginBlockStart<TLength> | undefined;
     WebkitMarginEnd?: Property.MarginInlineEnd<TLength> | undefined;
     WebkitMarginStart?: Property.MarginInlineStart<TLength> | undefined;
     WebkitMaskAttachment?: Property.WebkitMaskAttachment | undefined;
@@ -709,7 +771,6 @@ export interface VendorLonghandProperties<TLength = (string & {}) | 0, TTime = s
     WebkitTextCombine?: Property.TextCombineUpright | undefined;
     WebkitTextDecorationColor?: Property.TextDecorationColor | undefined;
     WebkitTextDecorationLine?: Property.TextDecorationLine | undefined;
-    WebkitTextDecorationSkip?: Property.TextDecorationSkip | undefined;
     WebkitTextDecorationStyle?: Property.TextDecorationStyle | undefined;
     WebkitTextEmphasisColor?: Property.TextEmphasisColor | undefined;
     WebkitTextEmphasisPosition?: Property.TextEmphasisPosition | undefined;
@@ -747,9 +808,12 @@ export interface VendorShorthandProperties<TLength = (string & {}) | 0, TTime = 
     msScrollSnapY?: Property.MsScrollSnapY | undefined;
     msTransition?: Property.Transition<TTime> | undefined;
     WebkitAnimation?: Property.Animation<TTime> | undefined;
+    WebkitBorderAfter?: Property.WebkitBorderAfter<TLength> | undefined;
     WebkitBorderBefore?: Property.WebkitBorderBefore<TLength> | undefined;
+    WebkitBorderEnd?: Property.WebkitBorderEnd<TLength> | undefined;
     WebkitBorderImage?: Property.BorderImage | undefined;
     WebkitBorderRadius?: Property.BorderRadius<TLength> | undefined;
+    WebkitBorderStart?: Property.WebkitBorderStart<TLength> | undefined;
     WebkitColumnRule?: Property.ColumnRule<TLength> | undefined;
     WebkitColumns?: Property.Columns<TLength> | undefined;
     WebkitFlex?: Property.Flex<TLength> | undefined;
@@ -794,6 +858,7 @@ export interface ObsoleteProperties<TLength = (string & {}) | 0, TTime = string 
     scrollSnapPointsY?: Property.ScrollSnapPointsY | undefined;
     scrollSnapTypeX?: Property.ScrollSnapTypeX | undefined;
     scrollSnapTypeY?: Property.ScrollSnapTypeY | undefined;
+    textDecorationSkip?: Property.TextDecorationSkip | undefined;
     KhtmlBoxAlign?: Property.BoxAlign | undefined;
     KhtmlBoxDirection?: Property.BoxDirection | undefined;
     KhtmlBoxFlex?: Property.BoxFlex | undefined;
@@ -837,7 +902,6 @@ export interface ObsoleteProperties<TLength = (string & {}) | 0, TTime = string 
     MozTransitionDuration?: Property.TransitionDuration<TTime> | undefined;
     MozTransitionProperty?: Property.TransitionProperty | undefined;
     MozTransitionTimingFunction?: Property.TransitionTimingFunction | undefined;
-    MozUserFocus?: Property.MozUserFocus | undefined;
     MozUserInput?: Property.MozUserInput | undefined;
     msImeMode?: Property.ImeMode | undefined;
     OAnimation?: Property.Animation<TTime> | undefined;
@@ -870,6 +934,7 @@ export interface ObsoleteProperties<TLength = (string & {}) | 0, TTime = string 
     WebkitBoxOrdinalGroup?: Property.BoxOrdinalGroup | undefined;
     WebkitBoxOrient?: Property.BoxOrient | undefined;
     WebkitBoxPack?: Property.BoxPack | undefined;
+    WebkitTextDecorationSkip?: Property.TextDecorationSkip | undefined;
 }
 export interface SvgProperties<TLength = (string & {}) | 0, TTime = string & {}> {
     alignmentBaseline?: Property.AlignmentBaseline | undefined;
@@ -956,6 +1021,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "animation-range-start"?: Property.AnimationRangeStart<TLength> | undefined;
     "animation-timeline"?: Property.AnimationTimeline | undefined;
     "animation-timing-function"?: Property.AnimationTimingFunction | undefined;
+    "animation-trigger"?: Property.AnimationTrigger | undefined;
     appearance?: Property.Appearance | undefined;
     "aspect-ratio"?: Property.AspectRatio | undefined;
     "backdrop-filter"?: Property.BackdropFilter | undefined;
@@ -971,6 +1037,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "background-repeat"?: Property.BackgroundRepeat | undefined;
     "background-size"?: Property.BackgroundSize<TLength> | undefined;
     "baseline-shift"?: Property.BaselineShift<TLength> | undefined;
+    "baseline-source"?: Property.BaselineSource | undefined;
     "block-size"?: Property.BlockSize<TLength> | undefined;
     "border-block-end-color"?: Property.BorderBlockEndColor | undefined;
     "border-block-end-style"?: Property.BorderBlockEndStyle | undefined;
@@ -1003,6 +1070,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "border-right-color"?: Property.BorderRightColor | undefined;
     "border-right-style"?: Property.BorderRightStyle | undefined;
     "border-right-width"?: Property.BorderRightWidth<TLength> | undefined;
+    "border-shape"?: Property.BorderShape | undefined;
     "border-spacing"?: Property.BorderSpacing<TLength> | undefined;
     "border-start-end-radius"?: Property.BorderStartEndRadius<TLength> | undefined;
     "border-start-start-radius"?: Property.BorderStartStartRadius<TLength> | undefined;
@@ -1019,6 +1087,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "break-before"?: Property.BreakBefore | undefined;
     "break-inside"?: Property.BreakInside | undefined;
     "caption-side"?: Property.CaptionSide | undefined;
+    "caret-animation"?: Property.CaretAnimation | undefined;
     "caret-color"?: Property.CaretColor | undefined;
     "caret-shape"?: Property.CaretShape | undefined;
     clear?: Property.Clear | undefined;
@@ -1031,11 +1100,13 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "column-count"?: Property.ColumnCount | undefined;
     "column-fill"?: Property.ColumnFill | undefined;
     "column-gap"?: Property.ColumnGap<TLength> | undefined;
+    "column-height"?: Property.ColumnHeight<TLength> | undefined;
     "column-rule-color"?: Property.ColumnRuleColor | undefined;
     "column-rule-style"?: Property.ColumnRuleStyle | undefined;
     "column-rule-width"?: Property.ColumnRuleWidth<TLength> | undefined;
     "column-span"?: Property.ColumnSpan | undefined;
     "column-width"?: Property.ColumnWidth<TLength> | undefined;
+    "column-wrap"?: Property.ColumnWrap | undefined;
     contain?: Property.Contain | undefined;
     "contain-intrinsic-block-size"?: Property.ContainIntrinsicBlockSize<TLength> | undefined;
     "contain-intrinsic-height"?: Property.ContainIntrinsicHeight<TLength> | undefined;
@@ -1045,6 +1116,14 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "container-type"?: Property.ContainerType | undefined;
     content?: Property.Content | undefined;
     "content-visibility"?: Property.ContentVisibility | undefined;
+    "corner-bottom-left-shape"?: Property.CornerBottomLeftShape | undefined;
+    "corner-bottom-right-shape"?: Property.CornerBottomRightShape | undefined;
+    "corner-end-end-shape"?: Property.CornerEndEndShape | undefined;
+    "corner-end-start-shape"?: Property.CornerEndStartShape | undefined;
+    "corner-start-end-shape"?: Property.CornerStartEndShape | undefined;
+    "corner-start-start-shape"?: Property.CornerStartStartShape | undefined;
+    "corner-top-left-shape"?: Property.CornerTopLeftShape | undefined;
+    "corner-top-right-shape"?: Property.CornerTopRightShape | undefined;
     "counter-increment"?: Property.CounterIncrement | undefined;
     "counter-reset"?: Property.CounterReset | undefined;
     "counter-set"?: Property.CounterSet | undefined;
@@ -1055,6 +1134,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     direction?: Property.Direction | undefined;
     display?: Property.Display | undefined;
     "dominant-baseline"?: Property.DominantBaseline | undefined;
+    "dynamic-range-limit"?: Property.DynamicRangeLimit | undefined;
     "empty-cells"?: Property.EmptyCells | undefined;
     "field-sizing"?: Property.FieldSizing | undefined;
     fill?: Property.Fill | undefined;
@@ -1064,6 +1144,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "flex-basis"?: Property.FlexBasis<TLength> | undefined;
     "flex-direction"?: Property.FlexDirection | undefined;
     "flex-grow"?: Property.FlexGrow | undefined;
+    "flex-line-count"?: Property.FlexLineCount | undefined;
     "flex-shrink"?: Property.FlexShrink | undefined;
     "flex-wrap"?: Property.FlexWrap | undefined;
     float?: Property.Float | undefined;
@@ -1096,6 +1177,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "font-weight"?: Property.FontWeight | undefined;
     "font-width"?: Property.FontWidth | undefined;
     "forced-color-adjust"?: Property.ForcedColorAdjust | undefined;
+    "frame-sizing"?: Property.FrameSizing | undefined;
     "grid-auto-columns"?: Property.GridAutoColumns<TLength> | undefined;
     "grid-auto-flow"?: Property.GridAutoFlow | undefined;
     "grid-auto-rows"?: Property.GridAutoRows<TLength> | undefined;
@@ -1121,6 +1203,9 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "inset-block-start"?: Property.InsetBlockStart<TLength> | undefined;
     "inset-inline-end"?: Property.InsetInlineEnd<TLength> | undefined;
     "inset-inline-start"?: Property.InsetInlineStart<TLength> | undefined;
+    interactivity?: Property.Interactivity | undefined;
+    "interest-delay-end"?: Property.InterestDelayEnd<TTime> | undefined;
+    "interest-delay-start"?: Property.InterestDelayStart<TTime> | undefined;
     "interpolate-size"?: Property.InterpolateSize | undefined;
     isolation?: Property.Isolation | undefined;
     "justify-content"?: Property.JustifyContent | undefined;
@@ -1133,6 +1218,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "line-break"?: Property.LineBreak | undefined;
     "line-height"?: Property.LineHeight<TLength> | undefined;
     "line-height-step"?: Property.LineHeightStep<TLength> | undefined;
+    "link-parameters"?: Property.LinkParameters | undefined;
     "list-style-image"?: Property.ListStyleImage | undefined;
     "list-style-position"?: Property.ListStylePosition | undefined;
     "list-style-type"?: Property.ListStyleType | undefined;
@@ -1220,6 +1306,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "padding-top"?: Property.PaddingTop<TLength> | undefined;
     page?: Property.Page | undefined;
     "paint-order"?: Property.PaintOrder | undefined;
+    "path-length"?: Property.PathLength | undefined;
     perspective?: Property.Perspective<TLength> | undefined;
     "perspective-origin"?: Property.PerspectiveOrigin<TLength> | undefined;
     "pointer-events"?: Property.PointerEvents | undefined;
@@ -1232,6 +1319,8 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "print-color-adjust"?: Property.PrintColorAdjust | undefined;
     quotes?: Property.Quotes | undefined;
     r?: Property.R<TLength> | undefined;
+    "reading-flow"?: Property.ReadingFlow | undefined;
+    "reading-order"?: Property.ReadingOrder | undefined;
     resize?: Property.Resize | undefined;
     right?: Property.Right<TLength> | undefined;
     rotate?: Property.Rotate | undefined;
@@ -1243,6 +1332,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     rx?: Property.Rx<TLength> | undefined;
     ry?: Property.Ry<TLength> | undefined;
     scale?: Property.Scale | undefined;
+    "scroll-axis-lock"?: Property.ScrollAxisLock | undefined;
     "scroll-behavior"?: Property.ScrollBehavior | undefined;
     "scroll-initial-target"?: Property.ScrollInitialTarget | undefined;
     "scroll-margin-block-end"?: Property.ScrollMarginBlockEnd<TLength> | undefined;
@@ -1253,6 +1343,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "scroll-margin-left"?: Property.ScrollMarginLeft<TLength> | undefined;
     "scroll-margin-right"?: Property.ScrollMarginRight<TLength> | undefined;
     "scroll-margin-top"?: Property.ScrollMarginTop<TLength> | undefined;
+    "scroll-marker-group"?: Property.ScrollMarkerGroup | undefined;
     "scroll-padding-block-end"?: Property.ScrollPaddingBlockEnd<TLength> | undefined;
     "scroll-padding-block-start"?: Property.ScrollPaddingBlockStart<TLength> | undefined;
     "scroll-padding-bottom"?: Property.ScrollPaddingBottom<TLength> | undefined;
@@ -1268,6 +1359,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "scroll-snap-margin-top"?: Property.ScrollMarginTop<TLength> | undefined;
     "scroll-snap-stop"?: Property.ScrollSnapStop | undefined;
     "scroll-snap-type"?: Property.ScrollSnapType | undefined;
+    "scroll-target-group"?: Property.ScrollTargetGroup | undefined;
     "scroll-timeline-axis"?: Property.ScrollTimelineAxis | undefined;
     "scroll-timeline-name"?: Property.ScrollTimelineName | undefined;
     "scrollbar-color"?: Property.ScrollbarColor | undefined;
@@ -1300,14 +1392,15 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "text-box-trim"?: Property.TextBoxTrim | undefined;
     "text-combine-upright"?: Property.TextCombineUpright | undefined;
     "text-decoration-color"?: Property.TextDecorationColor | undefined;
+    "text-decoration-inset"?: Property.TextDecorationInset<TLength> | undefined;
     "text-decoration-line"?: Property.TextDecorationLine | undefined;
-    "text-decoration-skip"?: Property.TextDecorationSkip | undefined;
     "text-decoration-skip-ink"?: Property.TextDecorationSkipInk | undefined;
     "text-decoration-style"?: Property.TextDecorationStyle | undefined;
     "text-decoration-thickness"?: Property.TextDecorationThickness<TLength> | undefined;
     "text-emphasis-color"?: Property.TextEmphasisColor | undefined;
     "text-emphasis-position"?: Property.TextEmphasisPosition | undefined;
     "text-emphasis-style"?: Property.TextEmphasisStyle | undefined;
+    "text-fit"?: Property.TextFit | undefined;
     "text-indent"?: Property.TextIndent<TLength> | undefined;
     "text-justify"?: Property.TextJustify | undefined;
     "text-orientation"?: Property.TextOrientation | undefined;
@@ -1322,6 +1415,12 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "text-wrap-mode"?: Property.TextWrapMode | undefined;
     "text-wrap-style"?: Property.TextWrapStyle | undefined;
     "timeline-scope"?: Property.TimelineScope | undefined;
+    "timeline-trigger-activation-range-end"?: Property.TimelineTriggerActivationRangeEnd<TLength> | undefined;
+    "timeline-trigger-activation-range-start"?: Property.TimelineTriggerActivationRangeStart<TLength> | undefined;
+    "timeline-trigger-active-range-end"?: Property.TimelineTriggerActiveRangeEnd<TLength> | undefined;
+    "timeline-trigger-active-range-start"?: Property.TimelineTriggerActiveRangeStart<TLength> | undefined;
+    "timeline-trigger-name"?: Property.TimelineTriggerName | undefined;
+    "timeline-trigger-source"?: Property.TimelineTriggerSource | undefined;
     top?: Property.Top<TLength> | undefined;
     "touch-action"?: Property.TouchAction | undefined;
     transform?: Property.Transform | undefined;
@@ -1334,6 +1433,7 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "transition-property"?: Property.TransitionProperty | undefined;
     "transition-timing-function"?: Property.TransitionTimingFunction | undefined;
     translate?: Property.Translate<TLength> | undefined;
+    "trigger-scope"?: Property.TriggerScope | undefined;
     "unicode-bidi"?: Property.UnicodeBidi | undefined;
     "user-select"?: Property.UserSelect | undefined;
     "vector-effect"?: Property.VectorEffect | undefined;
@@ -1343,12 +1443,14 @@ export interface StandardLonghandPropertiesHyphen<TLength = (string & {}) | 0, T
     "view-timeline-name"?: Property.ViewTimelineName | undefined;
     "view-transition-class"?: Property.ViewTransitionClass | undefined;
     "view-transition-name"?: Property.ViewTransitionName | undefined;
+    "view-transition-scope"?: Property.ViewTransitionScope | undefined;
     visibility?: Property.Visibility | undefined;
     "white-space"?: Property.WhiteSpace | undefined;
     "white-space-collapse"?: Property.WhiteSpaceCollapse | undefined;
     widows?: Property.Widows | undefined;
     width?: Property.Width<TLength> | undefined;
     "will-change"?: Property.WillChange | undefined;
+    "window-drag"?: Property.WindowDrag | undefined;
     "word-break"?: Property.WordBreak | undefined;
     "word-spacing"?: Property.WordSpacing<TLength> | undefined;
     "word-wrap"?: Property.WordWrap | undefined;
@@ -1391,6 +1493,15 @@ export interface StandardShorthandPropertiesHyphen<TLength = (string & {}) | 0, 
     columns?: Property.Columns<TLength> | undefined;
     "contain-intrinsic-size"?: Property.ContainIntrinsicSize<TLength> | undefined;
     container?: Property.Container | undefined;
+    "corner-block-end-shape"?: Property.CornerBlockEndShape | undefined;
+    "corner-block-start-shape"?: Property.CornerBlockStartShape | undefined;
+    "corner-bottom-shape"?: Property.CornerBottomShape | undefined;
+    "corner-inline-end-shape"?: Property.CornerInlineEndShape | undefined;
+    "corner-inline-start-shape"?: Property.CornerInlineStartShape | undefined;
+    "corner-left-shape"?: Property.CornerLeftShape | undefined;
+    "corner-right-shape"?: Property.CornerRightShape | undefined;
+    "corner-shape"?: Property.CornerShape | undefined;
+    "corner-top-shape"?: Property.CornerTopShape | undefined;
     flex?: Property.Flex<TLength> | undefined;
     "flex-flow"?: Property.FlexFlow | undefined;
     font?: Property.Font | undefined;
@@ -1403,6 +1514,7 @@ export interface StandardShorthandPropertiesHyphen<TLength = (string & {}) | 0, 
     inset?: Property.Inset<TLength> | undefined;
     "inset-block"?: Property.InsetBlock<TLength> | undefined;
     "inset-inline"?: Property.InsetInline<TLength> | undefined;
+    "interest-delay"?: Property.InterestDelay<TTime> | undefined;
     "line-clamp"?: Property.LineClamp | undefined;
     "list-style"?: Property.ListStyle | undefined;
     margin?: Property.Margin<TLength> | undefined;
@@ -1433,6 +1545,9 @@ export interface StandardShorthandPropertiesHyphen<TLength = (string & {}) | 0, 
     "text-decoration"?: Property.TextDecoration<TLength> | undefined;
     "text-emphasis"?: Property.TextEmphasis | undefined;
     "text-wrap"?: Property.TextWrap | undefined;
+    "timeline-trigger"?: Property.TimelineTrigger | undefined;
+    "timeline-trigger-activation-range"?: Property.TimelineTriggerActivationRange<TLength> | undefined;
+    "timeline-trigger-active-range"?: Property.TimelineTriggerActiveRange<TLength> | undefined;
     transition?: Property.Transition<TTime> | undefined;
     "view-timeline"?: Property.ViewTimeline | undefined;
 }
@@ -1487,6 +1602,7 @@ export interface VendorLonghandPropertiesHyphen<TLength = (string & {}) | 0, TTi
     "-moz-transform"?: Property.Transform | undefined;
     "-moz-transform-origin"?: Property.TransformOrigin<TLength> | undefined;
     "-moz-transform-style"?: Property.TransformStyle | undefined;
+    "-moz-user-focus"?: Property.MozUserFocus | undefined;
     "-moz-user-modify"?: Property.MozUserModify | undefined;
     "-moz-user-select"?: Property.UserSelect | undefined;
     "-moz-window-dragging"?: Property.MozWindowDragging | undefined;
@@ -1569,12 +1685,21 @@ export interface VendorLonghandPropertiesHyphen<TLength = (string & {}) | 0, TTi
     "-webkit-background-clip"?: Property.BackgroundClip | undefined;
     "-webkit-background-origin"?: Property.BackgroundOrigin | undefined;
     "-webkit-background-size"?: Property.BackgroundSize<TLength> | undefined;
+    "-webkit-border-after-color"?: Property.WebkitBorderAfterColor | undefined;
+    "-webkit-border-after-style"?: Property.WebkitBorderAfterStyle | undefined;
+    "-webkit-border-after-width"?: Property.WebkitBorderAfterWidth<TLength> | undefined;
     "-webkit-border-before-color"?: Property.WebkitBorderBeforeColor | undefined;
     "-webkit-border-before-style"?: Property.WebkitBorderBeforeStyle | undefined;
     "-webkit-border-before-width"?: Property.WebkitBorderBeforeWidth<TLength> | undefined;
     "-webkit-border-bottom-left-radius"?: Property.BorderBottomLeftRadius<TLength> | undefined;
     "-webkit-border-bottom-right-radius"?: Property.BorderBottomRightRadius<TLength> | undefined;
+    "-webkit-border-end-color"?: Property.WebkitBorderEndColor | undefined;
+    "-webkit-border-end-style"?: Property.WebkitBorderEndStyle | undefined;
+    "-webkit-border-end-width"?: Property.WebkitBorderEndWidth<TLength> | undefined;
     "-webkit-border-image-slice"?: Property.BorderImageSlice | undefined;
+    "-webkit-border-start-color"?: Property.WebkitBorderStartColor | undefined;
+    "-webkit-border-start-style"?: Property.WebkitBorderStartStyle | undefined;
+    "-webkit-border-start-width"?: Property.WebkitBorderStartWidth<TLength> | undefined;
     "-webkit-border-top-left-radius"?: Property.BorderTopLeftRadius<TLength> | undefined;
     "-webkit-border-top-right-radius"?: Property.BorderTopRightRadius<TLength> | undefined;
     "-webkit-box-decoration-break"?: Property.BoxDecorationBreak | undefined;
@@ -1607,6 +1732,8 @@ export interface VendorLonghandPropertiesHyphen<TLength = (string & {}) | 0, TTi
     "-webkit-line-clamp"?: Property.WebkitLineClamp | undefined;
     "-webkit-logical-height"?: Property.BlockSize<TLength> | undefined;
     "-webkit-logical-width"?: Property.InlineSize<TLength> | undefined;
+    "-webkit-margin-after"?: Property.MarginBlockEnd<TLength> | undefined;
+    "-webkit-margin-before"?: Property.MarginBlockStart<TLength> | undefined;
     "-webkit-margin-end"?: Property.MarginInlineEnd<TLength> | undefined;
     "-webkit-margin-start"?: Property.MarginInlineStart<TLength> | undefined;
     "-webkit-mask-attachment"?: Property.WebkitMaskAttachment | undefined;
@@ -1641,7 +1768,6 @@ export interface VendorLonghandPropertiesHyphen<TLength = (string & {}) | 0, TTi
     "-webkit-text-combine"?: Property.TextCombineUpright | undefined;
     "-webkit-text-decoration-color"?: Property.TextDecorationColor | undefined;
     "-webkit-text-decoration-line"?: Property.TextDecorationLine | undefined;
-    "-webkit-text-decoration-skip"?: Property.TextDecorationSkip | undefined;
     "-webkit-text-decoration-style"?: Property.TextDecorationStyle | undefined;
     "-webkit-text-emphasis-color"?: Property.TextEmphasisColor | undefined;
     "-webkit-text-emphasis-position"?: Property.TextEmphasisPosition | undefined;
@@ -1679,9 +1805,12 @@ export interface VendorShorthandPropertiesHyphen<TLength = (string & {}) | 0, TT
     "-ms-scroll-snap-y"?: Property.MsScrollSnapY | undefined;
     "-ms-transition"?: Property.Transition<TTime> | undefined;
     "-webkit-animation"?: Property.Animation<TTime> | undefined;
+    "-webkit-border-after"?: Property.WebkitBorderAfter<TLength> | undefined;
     "-webkit-border-before"?: Property.WebkitBorderBefore<TLength> | undefined;
+    "-webkit-border-end"?: Property.WebkitBorderEnd<TLength> | undefined;
     "-webkit-border-image"?: Property.BorderImage | undefined;
     "-webkit-border-radius"?: Property.BorderRadius<TLength> | undefined;
+    "-webkit-border-start"?: Property.WebkitBorderStart<TLength> | undefined;
     "-webkit-column-rule"?: Property.ColumnRule<TLength> | undefined;
     "-webkit-columns"?: Property.Columns<TLength> | undefined;
     "-webkit-flex"?: Property.Flex<TLength> | undefined;
@@ -1726,6 +1855,7 @@ export interface ObsoletePropertiesHyphen<TLength = (string & {}) | 0, TTime = s
     "scroll-snap-points-y"?: Property.ScrollSnapPointsY | undefined;
     "scroll-snap-type-x"?: Property.ScrollSnapTypeX | undefined;
     "scroll-snap-type-y"?: Property.ScrollSnapTypeY | undefined;
+    "text-decoration-skip"?: Property.TextDecorationSkip | undefined;
     "-khtml-box-align"?: Property.BoxAlign | undefined;
     "-khtml-box-direction"?: Property.BoxDirection | undefined;
     "-khtml-box-flex"?: Property.BoxFlex | undefined;
@@ -1769,7 +1899,6 @@ export interface ObsoletePropertiesHyphen<TLength = (string & {}) | 0, TTime = s
     "-moz-transition-duration"?: Property.TransitionDuration<TTime> | undefined;
     "-moz-transition-property"?: Property.TransitionProperty | undefined;
     "-moz-transition-timing-function"?: Property.TransitionTimingFunction | undefined;
-    "-moz-user-focus"?: Property.MozUserFocus | undefined;
     "-moz-user-input"?: Property.MozUserInput | undefined;
     "-ms-ime-mode"?: Property.ImeMode | undefined;
     "-o-animation"?: Property.Animation<TTime> | undefined;
@@ -1802,6 +1931,7 @@ export interface ObsoletePropertiesHyphen<TLength = (string & {}) | 0, TTime = s
     "-webkit-box-ordinal-group"?: Property.BoxOrdinalGroup | undefined;
     "-webkit-box-orient"?: Property.BoxOrient | undefined;
     "-webkit-box-pack"?: Property.BoxPack | undefined;
+    "-webkit-text-decoration-skip"?: Property.TextDecorationSkip | undefined;
 }
 export interface SvgPropertiesHyphen<TLength = (string & {}) | 0, TTime = string & {}> {
     "alignment-baseline"?: Property.AlignmentBaseline | undefined;
@@ -1895,8 +2025,8 @@ export type AtRules = "@charset" | "@container" | "@counter-style" | "@document"
 export type AdvancedPseudos = ":-moz-any()" | ":-moz-dir" | ":-webkit-any()" | "::cue" | "::cue-region" | "::highlight" | "::part" | "::picker" | "::slotted" | "::view-transition-group" | "::view-transition-image-pair" | "::view-transition-new" | "::view-transition-old" | ":active-view-transition-type" | ":dir" | ":has" | ":host" | ":host-context" | ":is" | ":lang" | ":matches()" | ":not" | ":nth-child" | ":nth-last-child" | ":nth-last-of-type" | ":nth-of-type" | ":state" | ":where";
 export type SimplePseudos = ":-khtml-any-link" | ":-moz-any-link" | ":-moz-focusring" | ":-moz-full-screen" | ":-moz-placeholder" | ":-moz-read-only" | ":-moz-read-write" | ":-moz-ui-invalid" | ":-moz-ui-valid" | ":-ms-fullscreen" | ":-ms-input-placeholder" | ":-webkit-any-link" | ":-webkit-autofill" | ":-webkit-full-screen" | "::-moz-placeholder" | "::-moz-progress-bar" | "::-moz-range-progress" | "::-moz-range-thumb" | "::-moz-range-track" | "::-moz-selection" | "::-ms-backdrop" | "::-ms-browse" | "::-ms-check" | "::-ms-clear" | "::-ms-expand" | "::-ms-fill" | "::-ms-fill-lower" | "::-ms-fill-upper" | "::-ms-input-placeholder" | "::-ms-reveal" | "::-ms-thumb" | "::-ms-ticks-after" | "::-ms-ticks-before" | "::-ms-tooltip" | "::-ms-track" | "::-ms-value" | "::-webkit-backdrop" | "::-webkit-file-upload-button" | "::-webkit-input-placeholder" | "::-webkit-progress-bar" | "::-webkit-progress-inner-value" | "::-webkit-progress-value" | "::-webkit-slider-runnable-track" | "::-webkit-slider-thumb" | "::after" | "::backdrop" | "::before" | "::checkmark" | "::cue" | "::cue-region" | "::details-content" | "::file-selector-button" | "::first-letter" | "::first-line" | "::grammar-error" | "::marker" | "::picker-icon" | "::placeholder" | "::scroll-marker" | "::scroll-marker-group" | "::selection" | "::spelling-error" | "::target-text" | "::view-transition" | ":active" | ":active-view-transition" | ":after" | ":any-link" | ":autofill" | ":before" | ":blank" | ":buffering" | ":checked" | ":current" | ":default" | ":defined" | ":disabled" | ":empty" | ":enabled" | ":first" | ":first-child" | ":first-letter" | ":first-line" | ":first-of-type" | ":focus" | ":focus-visible" | ":focus-within" | ":fullscreen" | ":future" | ":has-slotted" | ":host" | ":hover" | ":in-range" | ":indeterminate" | ":invalid" | ":last-child" | ":last-of-type" | ":left" | ":link" | ":local-link" | ":modal" | ":muted" | ":only-child" | ":only-of-type" | ":open" | ":optional" | ":out-of-range" | ":past" | ":paused" | ":picture-in-picture" | ":placeholder-shown" | ":playing" | ":popover-open" | ":read-only" | ":read-write" | ":required" | ":right" | ":root" | ":scope" | ":seeking" | ":stalled" | ":target" | ":target-current" | ":target-within" | ":user-invalid" | ":user-valid" | ":valid" | ":visited" | ":volume-locked" | ":xr-overlay";
 export type Pseudos = AdvancedPseudos | SimplePseudos;
-export type HtmlAttributes = "[abbr]" | "[accept-charset]" | "[accept]" | "[accesskey]" | "[action]" | "[align]" | "[alink]" | "[allow]" | "[allowfullscreen]" | "[allowpaymentrequest]" | "[alpha]" | "[alt]" | "[anchor]" | "[archive]" | "[as]" | "[async]" | "[attributionsourceid]" | "[attributionsrc]" | "[autobuffer]" | "[autocapitalize]" | "[autocomplete]" | "[autocorrect]" | "[autofocus]" | "[autoplay]" | "[axis]" | "[background]" | "[behavior]" | "[bgcolor]" | "[blocking]" | "[border]" | "[bottommargin]" | "[browsingtopics]" | "[capture]" | "[cellpadding]" | "[cellspacing]" | "[char]" | "[charoff]" | "[charset]" | "[checked]" | "[cite]" | "[class]" | "[classid]" | "[clear]" | "[closedby]" | "[codebase]" | "[codetype]" | "[color]" | "[colorspace]" | "[cols]" | "[colspan]" | "[command]" | "[commandfor]" | "[compact]" | "[content]" | "[contenteditable]" | "[controls]" | "[controlslist]" | "[coords]" | "[credentialless]" | "[cross-origin-top-navigation-by-user-activation]" | "[crossorigin]" | "[csp]" | "[data]" | "[datetime]" | "[declare]" | "[decoding]" | "[default]" | "[defer]" | "[dir]" | "[direction]" | "[dirname]" | "[disabled]" | "[disablepictureinpicture]" | "[disableremoteplayback]" | "[download]" | "[draggable]" | "[enctype]" | "[enterkeyhint]" | "[exportparts]" | "[face]" | "[fetchpriority]" | "[for]" | "[form]" | "[formaction]" | "[formenctype]" | "[formmethod]" | "[formnovalidate]" | "[formtarget]" | "[frame]" | "[frameborder]" | "[headers]" | "[height]" | "[hidden]" | "[high]" | "[href]" | "[hreflang]" | "[hreftranslate]" | "[hspace]" | "[http-equiv]" | "[id]" | "[imagesizes]" | "[imagesrcset]" | "[inert]" | "[inputmode]" | "[integrity]" | "[is]" | "[ismap]" | "[kind]" | "[label]" | "[lang]" | "[leftmargin]" | "[link]" | "[list]" | "[loading]" | "[longdesc]" | "[loop]" | "[low]" | "[marginheight]" | "[marginwidth]" | "[max]" | "[maxlength]" | "[media]" | "[method]" | "[min]" | "[minlength]" | "[moz-opaque]" | "[mozallowfullscreen]" | "[msallowfullscreen]" | "[multiple]" | "[muted]" | "[name]" | "[nohref]" | "[nomodule]" | "[nonce]" | "[noresize]" | "[noshade]" | "[novalidate]" | "[open]" | "[optimum]" | "[part]" | "[pattern]" | "[ping]" | "[placeholder]" | "[playsinline]" | "[popover]" | "[popovertarget]" | "[popovertargetaction]" | "[poster]" | "[preload]" | "[privateToken]" | "[readonly]" | "[referrerpolicy]" | "[rel]" | "[required]" | "[rev]" | "[reversed]" | "[rightmargin]" | "[rows]" | "[rowspan]" | "[rules]" | "[sandbox]" | "[scheme]" | "[scope]" | "[scrollamount]" | "[scrolldelay]" | "[scrolling]" | "[selected]" | "[shadowroot]" | "[shadowrootclonable]" | "[shadowrootdelegatesfocus]" | "[shadowrootmode]" | "[shadowrootserializable]" | "[shape]" | "[size]" | "[sizes]" | "[slot]" | "[span]" | "[spellcheck]" | "[src]" | "[srcdoc]" | "[srclang]" | "[srcset]" | "[standby]" | "[start]" | "[step]" | "[style]" | "[summary]" | "[tabindex]" | "[target]" | "[text]" | "[title]" | "[topmargin]" | "[translate]" | "[truespeed]" | "[type]" | "[usemap]" | "[valign]" | "[value]" | "[valuetype]" | "[version]" | "[virtualkeyboardpolicy]" | "[vlink]" | "[vspace]" | "[webkit-playsinline]" | "[webkitallowfullscreen]" | "[webkitdirectory]" | "[width]" | "[wrap]" | "[writingsuggestions]" | "[xmlns]";
-export type SvgAttributes = "[-khtml-opacity]" | "[-moz-opacity]" | "[-moz-transform]" | "[-ms-text-overflow]" | "[-ms-transform]" | "[-ms-writing-mode]" | "[-o-text-overflow]" | "[-o-transform]" | "[-webkit-mask]" | "[-webkit-transform]" | "[-webkit-writing-mode]" | "[alignment-baseline]" | "[async]" | "[attributeName]" | "[attributeType]" | "[autofocus]" | "[azimuth]" | "[baseFrequency]" | "[baseProfile]" | "[baseline-shift]" | "[bias]" | "[by]" | "[calcMode]" | "[class]" | "[clip-path]" | "[clip-rule]" | "[clipPathUnits]" | "[clip]" | "[color-interpolation-filters]" | "[color-interpolation]" | "[color]" | "[crossorigin]" | "[cursor]" | "[cx]" | "[cy]" | "[d]" | "[decoding]" | "[defer]" | "[diffuseConstant]" | "[direction]" | "[display]" | "[divisor]" | "[dominant-baseline]" | "[download]" | "[dur]" | "[dx]" | "[dy]" | "[edgeMode]" | "[elevation]" | "[fetchpriority]" | "[fill-opacity]" | "[fill-rule]" | "[fill]" | "[filterUnits]" | "[filter]" | "[flood-color]" | "[flood-opacity]" | "[font-family]" | "[font-size-adjust]" | "[font-size]" | "[font-stretch]" | "[font-style]" | "[font-variant]" | "[font-weight]" | "[font-width]" | "[fr]" | "[from]" | "[fx]" | "[fy]" | "[glyph-orientation-horizontal]" | "[glyph-orientation-vertical]" | "[gradientTransform]" | "[gradientUnits]" | "[height]" | "[href]" | "[hreflang]" | "[id]" | "[image-rendering]" | "[in2]" | "[in]" | "[k1]" | "[k2]" | "[k3]" | "[k4]" | "[kernelMatrix]" | "[kernelUnitLength]" | "[keyPoints]" | "[lang]" | "[lengthAdjust]" | "[letter-spacing]" | "[lighting-color]" | "[limitingConeAngle]" | "[marker-end]" | "[marker-mid]" | "[marker-start]" | "[markerHeight]" | "[markerUnits]" | "[markerWidth]" | "[maskContentUnits]" | "[maskUnits]" | "[mask]" | "[media]" | "[mode]" | "[numOctaves]" | "[offset]" | "[opacity]" | "[operator]" | "[order]" | "[orient]" | "[origin]" | "[overflow]" | "[paint-order]" | "[path]" | "[patternContentUnits]" | "[patternTransform]" | "[patternUnits]" | "[ping]" | "[pointer-events]" | "[pointsAtX]" | "[pointsAtY]" | "[pointsAtZ]" | "[points]" | "[preserveAlpha]" | "[preserveAspectRatio]" | "[primitiveUnits]" | "[r]" | "[radius]" | "[refX]" | "[refY]" | "[referrerpolicy]" | "[rel]" | "[repeatCount]" | "[requiredExtensions]" | "[rotate]" | "[rx]" | "[ry]" | "[scale]" | "[seed]" | "[shape-rendering]" | "[side]" | "[spacing]" | "[specularConstant]" | "[specularExponent]" | "[spreadMethod]" | "[startOffset]" | "[stdDeviation]" | "[stitchTiles]" | "[stop-color]" | "[stop-opacity]" | "[stroke-dasharray]" | "[stroke-dashoffset]" | "[stroke-linecap]" | "[stroke-linejoin]" | "[stroke-miterlimit]" | "[stroke-opacity]" | "[stroke-width]" | "[stroke]" | "[style]" | "[surfaceScale]" | "[systemLanguage]" | "[tabindex]" | "[targetX]" | "[targetY]" | "[target]" | "[text-anchor]" | "[text-decoration]" | "[text-overflow]" | "[text-rendering]" | "[textLength]" | "[title]" | "[to]" | "[transform-origin]" | "[transform]" | "[type]" | "[unicode-bidi]" | "[values]" | "[vector-effect]" | "[version]" | "[viewBox]" | "[visibility]" | "[white-space]" | "[width]" | "[word-spacing]" | "[writing-mode]" | "[x1]" | "[x2]" | "[xChannelSelector]" | "[x]" | "[y1]" | "[y2]" | "[yChannelSelector]" | "[y]" | "[z]" | "[zoomAndPan]";
+export type HtmlAttributes = "[abbr]" | "[accept-charset]" | "[accept]" | "[accesskey]" | "[action]" | "[align]" | "[alink]" | "[allow]" | "[allowfullscreen]" | "[allowpaymentrequest]" | "[alpha]" | "[alt]" | "[anchor]" | "[archive]" | "[as]" | "[async]" | "[attributionsourceid]" | "[attributionsrc]" | "[autobuffer]" | "[autocapitalize]" | "[autocomplete]" | "[autocorrect]" | "[autofocus]" | "[autolocate]" | "[autoplay]" | "[axis]" | "[background]" | "[behavior]" | "[bgcolor]" | "[blocking]" | "[border]" | "[bottommargin]" | "[browsingtopics]" | "[capture]" | "[cellpadding]" | "[cellspacing]" | "[char]" | "[charoff]" | "[charset]" | "[checked]" | "[cite]" | "[class]" | "[classid]" | "[clear]" | "[closedby]" | "[codebase]" | "[codetype]" | "[color]" | "[colorspace]" | "[cols]" | "[colspan]" | "[command]" | "[commandfor]" | "[compact]" | "[containertiming]" | "[containertimingignore]" | "[content]" | "[contenteditable]" | "[controls]" | "[controlslist]" | "[coords]" | "[credentialless]" | "[cross-origin-top-navigation-by-user-activation]" | "[crossorigin]" | "[csp]" | "[data]" | "[datetime]" | "[declare]" | "[decoding]" | "[default]" | "[defer]" | "[dir]" | "[direction]" | "[dirname]" | "[disabled]" | "[disablepictureinpicture]" | "[disableremoteplayback]" | "[download]" | "[draggable]" | "[drawable]" | "[elementtiming]" | "[enctype]" | "[enterkeyhint]" | "[exportparts]" | "[face]" | "[fetchpriority]" | "[focusgroup]" | "[focusgroupstart]" | "[for]" | "[form]" | "[formaction]" | "[formenctype]" | "[formmethod]" | "[formnovalidate]" | "[formtarget]" | "[frame]" | "[frameborder]" | "[headers]" | "[headingoffset]" | "[headingreset]" | "[height]" | "[hidden]" | "[high]" | "[href]" | "[hreflang]" | "[hreftranslate]" | "[hspace]" | "[http-equiv]" | "[id]" | "[imagesizes]" | "[imagesrcset]" | "[inert]" | "[inputmode]" | "[integrity]" | "[interestfor]" | "[is]" | "[ismap]" | "[kind]" | "[label]" | "[lang]" | "[leftmargin]" | "[link]" | "[list]" | "[loading]" | "[longdesc]" | "[loop]" | "[low]" | "[manifestId]" | "[manifest]" | "[marginheight]" | "[marginwidth]" | "[max]" | "[maxlength]" | "[media]" | "[method]" | "[min]" | "[minlength]" | "[moz-opaque]" | "[mozallowfullscreen]" | "[msallowfullscreen]" | "[multiple]" | "[muted]" | "[name]" | "[nohref]" | "[nomodule]" | "[nonce]" | "[noresize]" | "[noshade]" | "[novalidate]" | "[open]" | "[optimum]" | "[part]" | "[pattern]" | "[ping]" | "[placeholder]" | "[playsinline]" | "[popover]" | "[popovertarget]" | "[popovertargetaction]" | "[poster]" | "[preload]" | "[privateToken]" | "[readonly]" | "[referrerpolicy]" | "[rel]" | "[required]" | "[rev]" | "[reversed]" | "[rightmargin]" | "[rows]" | "[rowspan]" | "[rules]" | "[sandbox]" | "[scheme]" | "[scope]" | "[scrollamount]" | "[scrolldelay]" | "[scrolling]" | "[selected]" | "[shadowroot]" | "[shadowrootclonable]" | "[shadowrootcustomelementregistry]" | "[shadowrootdelegatesfocus]" | "[shadowrootmode]" | "[shadowrootreferencetarget]" | "[shadowrootserializable]" | "[shadowrootslotassignment]" | "[shape]" | "[size]" | "[sizes]" | "[slot]" | "[span]" | "[spellcheck]" | "[src]" | "[srcdoc]" | "[srclang]" | "[srcset]" | "[stagemode]" | "[standby]" | "[start]" | "[step]" | "[style]" | "[summary]" | "[switch]" | "[tabindex]" | "[target]" | "[text]" | "[title]" | "[topmargin]" | "[translate]" | "[truespeed]" | "[type]" | "[usemap]" | "[valign]" | "[value]" | "[valuetype]" | "[version]" | "[virtualkeyboardpolicy]" | "[vlink]" | "[vspace]" | "[watch]" | "[webkit-playsinline]" | "[webkitallowfullscreen]" | "[webkitdirectory]" | "[width]" | "[wrap]" | "[writingsuggestions]" | "[xmlns]";
+export type SvgAttributes = "[-khtml-opacity]" | "[-moz-opacity]" | "[-moz-transform]" | "[-ms-text-overflow]" | "[-ms-transform]" | "[-ms-writing-mode]" | "[-o-text-overflow]" | "[-o-transform]" | "[-webkit-mask]" | "[-webkit-transform]" | "[-webkit-writing-mode]" | "[alignment-baseline]" | "[async]" | "[attributeName]" | "[attributeType]" | "[autofocus]" | "[azimuth]" | "[baseFrequency]" | "[baseProfile]" | "[baseline-shift]" | "[bias]" | "[by]" | "[calcMode]" | "[class]" | "[clip-path]" | "[clip-rule]" | "[clipPathUnits]" | "[clip]" | "[color-interpolation-filters]" | "[color-interpolation]" | "[color]" | "[crossorigin]" | "[cursor]" | "[cx]" | "[cy]" | "[d]" | "[decoding]" | "[defer]" | "[diffuseConstant]" | "[direction]" | "[display]" | "[divisor]" | "[dominant-baseline]" | "[download]" | "[dur]" | "[dx]" | "[dy]" | "[edgeMode]" | "[elevation]" | "[fetchpriority]" | "[fill-opacity]" | "[fill-rule]" | "[fill]" | "[filterUnits]" | "[filter]" | "[flood-color]" | "[flood-opacity]" | "[focusgroup]" | "[focusgroupstart]" | "[font-family]" | "[font-size-adjust]" | "[font-size]" | "[font-stretch]" | "[font-style]" | "[font-variant]" | "[font-weight]" | "[font-width]" | "[fr]" | "[from]" | "[fx]" | "[fy]" | "[glyph-orientation-horizontal]" | "[glyph-orientation-vertical]" | "[gradientTransform]" | "[gradientUnits]" | "[height]" | "[href]" | "[hreflang]" | "[id]" | "[image-rendering]" | "[in2]" | "[in]" | "[interestfor]" | "[k1]" | "[k2]" | "[k3]" | "[k4]" | "[kernelMatrix]" | "[kernelUnitLength]" | "[keyPoints]" | "[lang]" | "[lengthAdjust]" | "[letter-spacing]" | "[lighting-color]" | "[limitingConeAngle]" | "[marker-end]" | "[marker-mid]" | "[marker-start]" | "[markerHeight]" | "[markerUnits]" | "[markerWidth]" | "[maskContentUnits]" | "[maskUnits]" | "[mask]" | "[media]" | "[method]" | "[mode]" | "[numOctaves]" | "[offset]" | "[opacity]" | "[operator]" | "[order]" | "[orient]" | "[origin]" | "[overflow]" | "[paint-order]" | "[pathLength]" | "[path]" | "[patternContentUnits]" | "[patternTransform]" | "[patternUnits]" | "[ping]" | "[pointer-events]" | "[pointsAtX]" | "[pointsAtY]" | "[pointsAtZ]" | "[points]" | "[preserveAlpha]" | "[preserveAspectRatio]" | "[primitiveUnits]" | "[r]" | "[radius]" | "[refX]" | "[refY]" | "[referrerpolicy]" | "[rel]" | "[repeatCount]" | "[requiredExtensions]" | "[rotate]" | "[rx]" | "[ry]" | "[scale]" | "[seed]" | "[shape-rendering]" | "[side]" | "[spacing]" | "[specularConstant]" | "[specularExponent]" | "[spreadMethod]" | "[startOffset]" | "[stdDeviation]" | "[stitchTiles]" | "[stop-color]" | "[stop-opacity]" | "[stroke-dasharray]" | "[stroke-dashoffset]" | "[stroke-linecap]" | "[stroke-linejoin]" | "[stroke-miterlimit]" | "[stroke-opacity]" | "[stroke-width]" | "[stroke]" | "[style]" | "[surfaceScale]" | "[svgView]" | "[systemLanguage]" | "[tabindex]" | "[targetX]" | "[targetY]" | "[target]" | "[text-anchor]" | "[text-decoration]" | "[text-overflow]" | "[text-rendering]" | "[textLength]" | "[title]" | "[to]" | "[transform-origin]" | "[transform]" | "[type]" | "[unicode-bidi]" | "[values]" | "[vector-effect]" | "[version]" | "[viewBox]" | "[visibility]" | "[white-space]" | "[width]" | "[word-spacing]" | "[writing-mode]" | "[x1]" | "[x2]" | "[xChannelSelector]" | "[x]" | "[y1]" | "[y2]" | "[yChannelSelector]" | "[y]" | "[z]" | "[zoomAndPan]";
 export type Globals = "-moz-initial" | "inherit" | "initial" | "revert" | "revert-layer" | "unset";
 export namespace Property {
     export type AccentColor = Globals | DataType.Color | "auto";
@@ -1922,6 +2052,7 @@ export namespace Property {
     export type AnimationRangeStart<TLength = (string & {}) | 0> = Globals | DataType.TimelineRangeName | TLength | "normal" | (string & {});
     export type AnimationTimeline = Globals | DataType.SingleAnimationTimeline | (string & {});
     export type AnimationTimingFunction = Globals | DataType.EasingFunction | (string & {});
+    export type AnimationTrigger = Globals | "none" | (string & {});
     export type Appearance = Globals | DataType.CompatAuto | "auto" | "menulist-button" | "none" | "textfield";
     export type AspectRatio = Globals | "auto" | (string & {}) | (number & {});
     export type BackdropFilter = Globals | "none" | (string & {});
@@ -1939,6 +2070,7 @@ export namespace Property {
     export type BackgroundRepeat = Globals | DataType.RepeatStyle | (string & {});
     export type BackgroundSize<TLength = (string & {}) | 0> = Globals | DataType.BgSize<TLength> | (string & {});
     export type BaselineShift<TLength = (string & {}) | 0> = Globals | TLength | "baseline" | "sub" | "super" | (string & {});
+    export type BaselineSource = Globals | "auto" | "first" | "last";
     export type BlockSize<TLength = (string & {}) | 0> = Globals | TLength | "-moz-fit-content" | "-moz-max-content" | "-moz-min-content" | "auto" | "fit-content" | "max-content" | "min-content" | (string & {});
     export type Border<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength> | DataType.LineStyle | DataType.Color | (string & {});
     export type BorderBlock<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength> | DataType.LineStyle | DataType.Color | (string & {});
@@ -1990,6 +2122,7 @@ export namespace Property {
     export type BorderRightColor = Globals | DataType.Color;
     export type BorderRightStyle = Globals | DataType.LineStyle;
     export type BorderRightWidth<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength>;
+    export type BorderShape = Globals | "none" | (string & {});
     export type BorderSpacing<TLength = (string & {}) | 0> = Globals | TLength | (string & {});
     export type BorderStartEndRadius<TLength = (string & {}) | 0> = Globals | TLength | (string & {});
     export type BorderStartStartRadius<TLength = (string & {}) | 0> = Globals | TLength | (string & {});
@@ -2017,7 +2150,8 @@ export namespace Property {
     export type BreakBefore = Globals | "all" | "always" | "auto" | "avoid" | "avoid-column" | "avoid-page" | "avoid-region" | "column" | "left" | "page" | "recto" | "region" | "right" | "verso";
     export type BreakInside = Globals | "auto" | "avoid" | "avoid-column" | "avoid-page" | "avoid-region";
     export type CaptionSide = Globals | "bottom" | "top";
-    export type Caret = Globals | DataType.Color | "auto" | "bar" | "block" | "underscore" | (string & {});
+    export type Caret = Globals | DataType.Color | "auto" | "bar" | "block" | "manual" | "underscore" | (string & {});
+    export type CaretAnimation = Globals | "auto" | "manual";
     export type CaretColor = Globals | DataType.Color | "auto";
     export type CaretShape = Globals | "auto" | "bar" | "block" | "underscore";
     export type Clear = Globals | "both" | "inline-end" | "inline-start" | "left" | "none" | "right";
@@ -2031,12 +2165,14 @@ export namespace Property {
     export type ColumnCount = Globals | "auto" | (number & {}) | (string & {});
     export type ColumnFill = Globals | "auto" | "balance";
     export type ColumnGap<TLength = (string & {}) | 0> = Globals | TLength | "normal" | (string & {});
+    export type ColumnHeight<TLength = (string & {}) | 0> = Globals | TLength | "auto";
     export type ColumnRule<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength> | DataType.LineStyle | DataType.Color | (string & {});
     export type ColumnRuleColor = Globals | DataType.Color;
-    export type ColumnRuleStyle = Globals | DataType.LineStyle | (string & {});
-    export type ColumnRuleWidth<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength> | (string & {});
+    export type ColumnRuleStyle = Globals | DataType.LineStyle;
+    export type ColumnRuleWidth<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength>;
     export type ColumnSpan = Globals | "all" | "none";
     export type ColumnWidth<TLength = (string & {}) | 0> = Globals | TLength | "auto";
+    export type ColumnWrap = Globals | "auto" | "nowrap" | "wrap";
     export type Columns<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {}) | (number & {});
     export type Contain = Globals | "content" | "inline-size" | "layout" | "none" | "paint" | "size" | "strict" | "style" | (string & {});
     export type ContainIntrinsicBlockSize<TLength = (string & {}) | 0> = Globals | TLength | "none" | (string & {});
@@ -2049,6 +2185,23 @@ export namespace Property {
     export type ContainerType = Globals | "inline-size" | "normal" | "scroll-state" | "size" | (string & {});
     export type Content = Globals | DataType.Quote | "none" | "normal" | (string & {});
     export type ContentVisibility = Globals | "auto" | "hidden" | "visible";
+    export type CornerBlockEndShape = Globals | DataType.CornerShapeValue | (string & {});
+    export type CornerBlockStartShape = Globals | DataType.CornerShapeValue | (string & {});
+    export type CornerBottomLeftShape = Globals | DataType.CornerShapeValue;
+    export type CornerBottomRightShape = Globals | DataType.CornerShapeValue;
+    export type CornerBottomShape = Globals | DataType.CornerShapeValue | (string & {});
+    export type CornerEndEndShape = Globals | DataType.CornerShapeValue;
+    export type CornerEndStartShape = Globals | DataType.CornerShapeValue;
+    export type CornerInlineEndShape = Globals | DataType.CornerShapeValue | (string & {});
+    export type CornerInlineStartShape = Globals | DataType.CornerShapeValue | (string & {});
+    export type CornerLeftShape = Globals | DataType.CornerShapeValue | (string & {});
+    export type CornerRightShape = Globals | DataType.CornerShapeValue | (string & {});
+    export type CornerShape = Globals | DataType.CornerShapeValue | (string & {});
+    export type CornerStartEndShape = Globals | DataType.CornerShapeValue;
+    export type CornerStartStartShape = Globals | DataType.CornerShapeValue;
+    export type CornerTopLeftShape = Globals | DataType.CornerShapeValue;
+    export type CornerTopRightShape = Globals | DataType.CornerShapeValue;
+    export type CornerTopShape = Globals | DataType.CornerShapeValue | (string & {});
     export type CounterIncrement = Globals | "none" | (string & {});
     export type CounterReset = Globals | "none" | (string & {});
     export type CounterSet = Globals | "none" | (string & {});
@@ -2059,6 +2212,7 @@ export namespace Property {
     export type Direction = Globals | "ltr" | "rtl";
     export type Display = Globals | DataType.DisplayOutside | DataType.DisplayInside | DataType.DisplayInternal | DataType.DisplayLegacy | "contents" | "list-item" | "none" | (string & {});
     export type DominantBaseline = Globals | "alphabetic" | "auto" | "central" | "hanging" | "ideographic" | "mathematical" | "middle" | "text-bottom" | "text-top";
+    export type DynamicRangeLimit = Globals | "constrained" | "no-limit" | "standard" | (string & {});
     export type EmptyCells = Globals | "hide" | "show";
     export type FieldSizing = Globals | "content" | "fixed";
     export type Fill = Globals | DataType.Paint;
@@ -2068,10 +2222,11 @@ export namespace Property {
     export type Flex<TLength = (string & {}) | 0> = Globals | TLength | "auto" | "content" | "fit-content" | "max-content" | "min-content" | "none" | (string & {}) | (number & {});
     export type FlexBasis<TLength = (string & {}) | 0> = Globals | TLength | "-moz-fit-content" | "-moz-max-content" | "-moz-min-content" | "-webkit-auto" | "auto" | "content" | "fit-content" | "max-content" | "min-content" | (string & {});
     export type FlexDirection = Globals | "column" | "column-reverse" | "row" | "row-reverse";
-    export type FlexFlow = Globals | "column" | "column-reverse" | "nowrap" | "row" | "row-reverse" | "wrap" | "wrap-reverse" | (string & {});
+    export type FlexFlow = Globals | "balance" | "column" | "column-reverse" | "nowrap" | "row" | "row-reverse" | "wrap" | "wrap-reverse" | (string & {});
     export type FlexGrow = Globals | (number & {}) | (string & {});
+    export type FlexLineCount = Globals | (number & {}) | (string & {});
     export type FlexShrink = Globals | (number & {}) | (string & {});
-    export type FlexWrap = Globals | "nowrap" | "wrap" | "wrap-reverse";
+    export type FlexWrap = Globals | "balance" | "nowrap" | "wrap" | "wrap-reverse" | (string & {});
     export type Float = Globals | "inline-end" | "inline-start" | "left" | "none" | "right";
     export type FloodColor = Globals | DataType.Color;
     export type FloodOpacity = Globals | (string & {}) | (number & {});
@@ -2104,6 +2259,7 @@ export namespace Property {
     export type FontWeight = Globals | DataType.FontWeightAbsolute | "bolder" | "lighter";
     export type FontWidth = Globals | "condensed" | "expanded" | "extra-condensed" | "extra-expanded" | "normal" | "semi-condensed" | "semi-expanded" | "ultra-condensed" | "ultra-expanded" | (string & {});
     export type ForcedColorAdjust = Globals | "auto" | "none" | "preserve-parent-color";
+    export type FrameSizing = Globals | "auto" | "content-block-size" | "content-height" | "content-inline-size" | "content-width";
     export type Gap<TLength = (string & {}) | 0> = Globals | TLength | "normal" | (string & {});
     export type Grid = Globals | "none" | (string & {});
     export type GridArea = Globals | DataType.GridLine | (string & {});
@@ -2143,11 +2299,15 @@ export namespace Property {
     export type InsetInline<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
     export type InsetInlineEnd<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
     export type InsetInlineStart<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
+    export type Interactivity = Globals | "auto" | "inert";
+    export type InterestDelay<TTime = string & {}> = Globals | TTime | "normal" | (string & {});
+    export type InterestDelayEnd<TTime = string & {}> = Globals | TTime | "normal";
+    export type InterestDelayStart<TTime = string & {}> = Globals | TTime | "normal";
     export type InterpolateSize = Globals | "allow-keywords" | "numeric-only";
     export type Isolation = Globals | "auto" | "isolate";
     export type JustifyContent = Globals | DataType.ContentDistribution | DataType.ContentPosition | "left" | "normal" | "right" | (string & {});
     export type JustifyItems = Globals | DataType.SelfPosition | "anchor-center" | "baseline" | "left" | "legacy" | "normal" | "right" | "stretch" | (string & {});
-    export type JustifySelf = Globals | DataType.SelfPosition | "anchor-center" | "auto" | "baseline" | "left" | "normal" | "right" | "stretch" | (string & {});
+    export type JustifySelf = Globals | DataType.SelfPosition2 | "anchor-center" | "auto" | "baseline" | "left" | "normal" | "right" | "stretch" | (string & {});
     export type JustifyTracks = Globals | DataType.ContentDistribution | DataType.ContentPosition | "left" | "normal" | "right" | (string & {});
     export type Left<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
     export type LetterSpacing<TLength = (string & {}) | 0> = Globals | TLength | "normal";
@@ -2156,6 +2316,7 @@ export namespace Property {
     export type LineClamp = Globals | "none" | (number & {}) | (string & {});
     export type LineHeight<TLength = (string & {}) | 0> = Globals | TLength | "normal" | (string & {}) | (number & {});
     export type LineHeightStep<TLength = (string & {}) | 0> = Globals | TLength;
+    export type LinkParameters = Globals | "none" | (string & {});
     export type ListStyle = Globals | "inside" | "none" | "outside" | (string & {});
     export type ListStyleImage = Globals | "none" | (string & {});
     export type ListStylePosition = Globals | "inside" | "outside";
@@ -2255,6 +2416,7 @@ export namespace Property {
     export type PageBreakBefore = Globals | "always" | "auto" | "avoid" | "left" | "recto" | "right" | "verso";
     export type PageBreakInside = Globals | "auto" | "avoid";
     export type PaintOrder = Globals | "fill" | "markers" | "normal" | "stroke" | (string & {});
+    export type PathLength = Globals | "none" | (string & {});
     export type Perspective<TLength = (string & {}) | 0> = Globals | TLength | "none";
     export type PerspectiveOrigin<TLength = (string & {}) | 0> = Globals | DataType.Position<TLength>;
     export type PlaceContent = Globals | DataType.ContentDistribution | DataType.ContentPosition | "baseline" | "normal" | (string & {});
@@ -2262,13 +2424,15 @@ export namespace Property {
     export type PlaceSelf = Globals | DataType.SelfPosition | "anchor-center" | "auto" | "baseline" | "normal" | "stretch" | (string & {});
     export type PointerEvents = Globals | "all" | "auto" | "fill" | "inherit" | "none" | "painted" | "stroke" | "visible" | "visibleFill" | "visiblePainted" | "visibleStroke";
     export type Position = Globals | "-webkit-sticky" | "absolute" | "fixed" | "relative" | "static" | "sticky";
-    export type PositionAnchor = Globals | "auto" | (string & {});
+    export type PositionAnchor = Globals | "auto" | "match-parent" | "none" | "normal" | (string & {});
     export type PositionTry = Globals | DataType.TryTactic | DataType.PositionArea | "none" | (string & {});
     export type PositionTryFallbacks = Globals | DataType.TryTactic | DataType.PositionArea | "none" | (string & {});
     export type PositionTryOrder = Globals | DataType.TrySize | "normal";
     export type PositionVisibility = Globals | "always" | "anchors-valid" | "anchors-visible" | "no-overflow" | (string & {});
     export type Quotes = Globals | "auto" | "none" | (string & {});
     export type R<TLength = (string & {}) | 0> = Globals | TLength | (string & {});
+    export type ReadingFlow = Globals | "flex-flow" | "flex-visual" | "grid-columns" | "grid-order" | "grid-rows" | "normal" | "source-order";
+    export type ReadingOrder = Globals | (number & {}) | (string & {});
     export type Resize = Globals | "block" | "both" | "horizontal" | "inline" | "none" | "vertical";
     export type Right<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
     export type Rotate = Globals | "none" | (string & {});
@@ -2277,9 +2441,10 @@ export namespace Property {
     export type RubyMerge = Globals | "auto" | "collapse" | "separate";
     export type RubyOverhang = Globals | "auto" | "none";
     export type RubyPosition = Globals | "alternate" | "inter-character" | "over" | "under" | (string & {});
-    export type Rx<TLength = (string & {}) | 0> = Globals | TLength | (string & {});
-    export type Ry<TLength = (string & {}) | 0> = Globals | TLength | (string & {});
+    export type Rx<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
+    export type Ry<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
     export type Scale = Globals | "none" | (string & {}) | (number & {});
+    export type ScrollAxisLock = Globals | "auto" | "none";
     export type ScrollBehavior = Globals | "auto" | "smooth";
     export type ScrollInitialTarget = Globals | "nearest" | "none";
     export type ScrollMargin<TLength = (string & {}) | 0> = Globals | TLength | (string & {});
@@ -2293,6 +2458,7 @@ export namespace Property {
     export type ScrollMarginLeft<TLength = (string & {}) | 0> = Globals | TLength;
     export type ScrollMarginRight<TLength = (string & {}) | 0> = Globals | TLength;
     export type ScrollMarginTop<TLength = (string & {}) | 0> = Globals | TLength;
+    export type ScrollMarkerGroup = Globals | "after" | "before" | "none";
     export type ScrollPadding<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
     export type ScrollPaddingBlock<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
     export type ScrollPaddingBlockEnd<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
@@ -2313,6 +2479,7 @@ export namespace Property {
     export type ScrollSnapType = Globals | "block" | "both" | "inline" | "none" | "x" | "y" | (string & {});
     export type ScrollSnapTypeX = Globals | "mandatory" | "none" | "proximity";
     export type ScrollSnapTypeY = Globals | "mandatory" | "none" | "proximity";
+    export type ScrollTargetGroup = Globals | "auto" | "none";
     export type ScrollTimeline = Globals | "none" | (string & {});
     export type ScrollTimelineAxis = Globals | "block" | "inline" | "x" | "y" | (string & {});
     export type ScrollTimelineName = Globals | "none" | (string & {});
@@ -2347,6 +2514,7 @@ export namespace Property {
     export type TextCombineUpright = Globals | "all" | "digits" | "none" | (string & {});
     export type TextDecoration<TLength = (string & {}) | 0> = Globals | DataType.Color | TLength | "auto" | "blink" | "dashed" | "dotted" | "double" | "from-font" | "grammar-error" | "line-through" | "none" | "overline" | "solid" | "spelling-error" | "underline" | "wavy" | (string & {});
     export type TextDecorationColor = Globals | DataType.Color;
+    export type TextDecorationInset<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
     export type TextDecorationLine = Globals | "blink" | "grammar-error" | "line-through" | "none" | "overline" | "spelling-error" | "underline" | (string & {});
     export type TextDecorationSkip = Globals | "box-decoration" | "edges" | "leading-spaces" | "none" | "objects" | "spaces" | "trailing-spaces" | (string & {});
     export type TextDecorationSkipInk = Globals | "all" | "auto" | "none";
@@ -2356,6 +2524,7 @@ export namespace Property {
     export type TextEmphasisColor = Globals | DataType.Color;
     export type TextEmphasisPosition = Globals | "auto" | "over" | "under" | (string & {});
     export type TextEmphasisStyle = Globals | "circle" | "dot" | "double-circle" | "filled" | "none" | "open" | "sesame" | "triangle" | (string & {});
+    export type TextFit = Globals | "grow" | "none" | "shrink" | (string & {});
     export type TextIndent<TLength = (string & {}) | 0> = Globals | TLength | (string & {});
     export type TextJustify = Globals | "auto" | "distribute" | "inter-character" | "inter-word" | "none";
     export type TextOrientation = Globals | "mixed" | "sideways" | "sideways-right" | "upright";
@@ -2371,6 +2540,15 @@ export namespace Property {
     export type TextWrapMode = Globals | "nowrap" | "wrap";
     export type TextWrapStyle = Globals | "auto" | "balance" | "pretty" | "stable";
     export type TimelineScope = Globals | "none" | (string & {});
+    export type TimelineTrigger = Globals | "none" | (string & {});
+    export type TimelineTriggerActivationRange<TLength = (string & {}) | 0> = Globals | DataType.TimelineRangeName | TLength | "normal" | (string & {});
+    export type TimelineTriggerActivationRangeEnd<TLength = (string & {}) | 0> = Globals | DataType.TimelineRangeName | TLength | "normal" | (string & {});
+    export type TimelineTriggerActivationRangeStart<TLength = (string & {}) | 0> = Globals | DataType.TimelineRangeName | TLength | "normal" | (string & {});
+    export type TimelineTriggerActiveRange<TLength = (string & {}) | 0> = Globals | DataType.TimelineRangeName | TLength | "auto" | "normal" | (string & {});
+    export type TimelineTriggerActiveRangeEnd<TLength = (string & {}) | 0> = Globals | DataType.TimelineRangeName | TLength | "auto" | "normal" | (string & {});
+    export type TimelineTriggerActiveRangeStart<TLength = (string & {}) | 0> = Globals | DataType.TimelineRangeName | TLength | "auto" | "normal" | (string & {});
+    export type TimelineTriggerName = Globals | "none" | (string & {});
+    export type TimelineTriggerSource = Globals | DataType.SingleAnimationTimeline | (string & {});
     export type Top<TLength = (string & {}) | 0> = Globals | TLength | "auto" | (string & {});
     export type TouchAction = Globals | "-ms-manipulation" | "-ms-none" | "-ms-pan-x" | "-ms-pan-y" | "-ms-pinch-zoom" | "auto" | "manipulation" | "none" | "pan-down" | "pan-left" | "pan-right" | "pan-up" | "pan-x" | "pan-y" | "pinch-zoom" | (string & {});
     export type Transform = Globals | "none" | (string & {});
@@ -2384,6 +2562,7 @@ export namespace Property {
     export type TransitionProperty = Globals | "all" | "none" | (string & {});
     export type TransitionTimingFunction = Globals | DataType.EasingFunction | (string & {});
     export type Translate<TLength = (string & {}) | 0> = Globals | TLength | "none" | (string & {});
+    export type TriggerScope = Globals | "all" | "none" | (string & {});
     export type UnicodeBidi = Globals | "-moz-isolate" | "-moz-isolate-override" | "-moz-plaintext" | "-webkit-isolate" | "-webkit-isolate-override" | "-webkit-plaintext" | "bidi-override" | "embed" | "isolate" | "isolate-override" | "normal" | "plaintext";
     export type UserSelect = Globals | "-moz-none" | "all" | "auto" | "none" | "text";
     export type VectorEffect = Globals | "fixed-position" | "non-rotation" | "non-scaling-size" | "non-scaling-stroke" | "none";
@@ -2394,12 +2573,14 @@ export namespace Property {
     export type ViewTimelineName = Globals | "none" | (string & {});
     export type ViewTransitionClass = Globals | "none" | (string & {});
     export type ViewTransitionName = Globals | "match-element" | "none" | (string & {});
+    export type ViewTransitionScope = Globals | "all" | "none";
     export type Visibility = Globals | "collapse" | "hidden" | "visible";
     export type WhiteSpace = Globals | "-moz-pre-wrap" | "break-spaces" | "collapse" | "normal" | "nowrap" | "pre" | "pre-line" | "pre-wrap" | "preserve" | "preserve-breaks" | "preserve-spaces" | "wrap" | (string & {});
     export type WhiteSpaceCollapse = Globals | "break-spaces" | "collapse" | "preserve" | "preserve-breaks" | "preserve-spaces";
     export type Widows = Globals | (number & {}) | (string & {});
     export type Width<TLength = (string & {}) | 0> = Globals | TLength | "-moz-fit-content" | "-moz-max-content" | "-moz-min-content" | "-webkit-fit-content" | "-webkit-max-content" | "auto" | "fit-content" | "intrinsic" | "max-content" | "min-content" | "min-intrinsic" | (string & {});
     export type WillChange = Globals | DataType.AnimateableFeature | "auto" | (string & {});
+    export type WindowDrag = Globals | "move" | "none";
     export type WordBreak = Globals | "auto-phrase" | "break-all" | "break-word" | "keep-all" | "normal";
     export type WordSpacing<TLength = (string & {}) | 0> = Globals | TLength | "normal";
     export type WordWrap = Globals | "break-word" | "normal";
@@ -2479,10 +2660,22 @@ export namespace Property {
     export type MsWrapMargin<TLength = (string & {}) | 0> = Globals | TLength;
     export type MsWrapThrough = Globals | "none" | "wrap";
     export type WebkitAppearance = Globals | "-apple-pay-button" | "button" | "button-bevel" | "caret" | "checkbox" | "default-button" | "inner-spin-button" | "listbox" | "listitem" | "media-controls-background" | "media-controls-fullscreen-background" | "media-current-time-display" | "media-enter-fullscreen-button" | "media-exit-fullscreen-button" | "media-fullscreen-button" | "media-mute-button" | "media-overlay-play-button" | "media-play-button" | "media-seek-back-button" | "media-seek-forward-button" | "media-slider" | "media-sliderthumb" | "media-time-remaining-display" | "media-toggle-closed-captions-button" | "media-volume-slider" | "media-volume-slider-container" | "media-volume-sliderthumb" | "menulist" | "menulist-button" | "menulist-text" | "menulist-textfield" | "meter" | "none" | "progress-bar" | "progress-bar-value" | "push-button" | "radio" | "searchfield" | "searchfield-cancel-button" | "searchfield-decoration" | "searchfield-results-button" | "searchfield-results-decoration" | "slider-horizontal" | "slider-vertical" | "sliderthumb-horizontal" | "sliderthumb-vertical" | "square-button" | "textarea" | "textfield";
+    export type WebkitBorderAfter<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength> | DataType.LineStyle | DataType.Color | (string & {});
+    export type WebkitBorderAfterColor = Globals | DataType.Color;
+    export type WebkitBorderAfterStyle = Globals | DataType.LineStyle;
+    export type WebkitBorderAfterWidth<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength>;
     export type WebkitBorderBefore<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength> | DataType.LineStyle | DataType.Color | (string & {});
     export type WebkitBorderBeforeColor = Globals | DataType.Color;
-    export type WebkitBorderBeforeStyle = Globals | DataType.LineStyle | (string & {});
-    export type WebkitBorderBeforeWidth<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength> | (string & {});
+    export type WebkitBorderBeforeStyle = Globals | DataType.LineStyle;
+    export type WebkitBorderBeforeWidth<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength>;
+    export type WebkitBorderEnd<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength> | DataType.LineStyle | DataType.Color | (string & {});
+    export type WebkitBorderEndColor = Globals | DataType.Color;
+    export type WebkitBorderEndStyle = Globals | DataType.LineStyle;
+    export type WebkitBorderEndWidth<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength>;
+    export type WebkitBorderStart<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength> | DataType.LineStyle | DataType.Color | (string & {});
+    export type WebkitBorderStartColor = Globals | DataType.Color;
+    export type WebkitBorderStartStyle = Globals | DataType.LineStyle;
+    export type WebkitBorderStartWidth<TLength = (string & {}) | 0> = Globals | DataType.LineWidth<TLength>;
     export type WebkitBoxReflect<TLength = (string & {}) | 0> = Globals | TLength | "above" | "below" | "left" | "right" | (string & {});
     export type WebkitLineClamp = Globals | "none" | (number & {}) | (string & {});
     export type WebkitMask<TLength = (string & {}) | 0> = Globals | DataType.Position<TLength> | DataType.RepeatStyle | DataType.VisualBox | "border" | "content" | "none" | "padding" | "text" | (string & {});
@@ -2587,12 +2780,14 @@ export namespace AtRule {
     export interface Page<TLength = (string & {}) | 0, TTime = string & {}> {
         bleed?: Bleed<TLength> | undefined;
         marks?: Marks | undefined;
+        pageMarginSafety?: PageMarginSafety | undefined;
         pageOrientation?: PageOrientation | undefined;
         size?: Size<TLength> | undefined;
     }
     export interface PageHyphen<TLength = (string & {}) | 0, TTime = string & {}> {
         bleed?: Bleed<TLength> | undefined;
         marks?: Marks | undefined;
+        "page-margin-safety"?: PageMarginSafety | undefined;
         "page-orientation"?: PageOrientation | undefined;
         size?: Size<TLength> | undefined;
     }
@@ -2635,6 +2830,7 @@ export namespace AtRule {
     type BasePalette = "dark" | "light" | (number & {}) | (string & {});
     type Bleed<TLength> = TLength | "auto";
     type Marks = "crop" | "cross" | "none" | (string & {});
+    type PageMarginSafety = "add" | "clamp" | "none";
     type PageOrientation = "rotate-left" | "rotate-right" | "upright";
     type Size<TLength> = DataType.PageSize | TLength | "auto" | "landscape" | "portrait" | (string & {});
     type Inherits = "false" | "true";
@@ -2658,6 +2854,7 @@ export namespace DataType {
     type CompositingOperator = "add" | "exclude" | "intersect" | "subtract";
     type ContentDistribution = "space-around" | "space-between" | "space-evenly" | "stretch";
     type ContentPosition = "center" | "end" | "flex-end" | "flex-start" | "start";
+    type CornerShapeValue = "bevel" | "notch" | "round" | "scoop" | "square" | "squircle" | (string & {});
     type CubicBezierEasingFunction = "ease" | "ease-in" | "ease-in-out" | "ease-out" | (string & {});
     type CursorPredefined = "-moz-grab" | "-moz-zoom-in" | "-moz-zoom-out" | "-webkit-grab" | "-webkit-grabbing" | "-webkit-zoom-in" | "-webkit-zoom-out" | "alias" | "all-scroll" | "auto" | "cell" | "col-resize" | "context-menu" | "copy" | "crosshair" | "default" | "e-resize" | "ew-resize" | "grab" | "grabbing" | "help" | "move" | "n-resize" | "ne-resize" | "nesw-resize" | "no-drop" | "none" | "not-allowed" | "ns-resize" | "nw-resize" | "nwse-resize" | "pointer" | "progress" | "row-resize" | "s-resize" | "se-resize" | "sw-resize" | "text" | "vertical-text" | "w-resize" | "wait" | "zoom-in" | "zoom-out";
     type Dasharray<TLength> = TLength | (string & {}) | (number & {});
@@ -2690,6 +2887,7 @@ export namespace DataType {
     type Quote = "close-quote" | "no-close-quote" | "no-open-quote" | "open-quote";
     type RepeatStyle = "no-repeat" | "repeat" | "repeat-x" | "repeat-y" | "round" | "space" | (string & {});
     type SelfPosition = "center" | "end" | "flex-end" | "flex-start" | "self-end" | "self-start" | "start";
+    type SelfPosition2 = "-ms-center" | "center" | "end" | "flex-end" | "flex-start" | "self-end" | "self-start" | "start";
     type SingleAnimation<TTime> = EasingFunction | SingleAnimationDirection | SingleAnimationFillMode | SingleAnimationTimeline | TTime | "auto" | "infinite" | "none" | "paused" | "running" | (string & {}) | (number & {});
     type SingleAnimationComposition = "accumulate" | "add" | "replace";
     type SingleAnimationDirection = "alternate" | "alternate-reverse" | "normal" | "reverse";
