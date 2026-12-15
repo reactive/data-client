@@ -103,6 +103,22 @@
         "The Manager does not copy `SET_RESPONSE` payloads or socket messages into a second entity or a field of its own.",
         "`DataProvider` gets `managers` as a module-level function that lists the new Manager before `...getDefaultManagers()`."
       ]
+    },
+    {
+      "id": 8,
+      "name": "react-native-app-away",
+      "source": "PR #4742 (2026-12-15). The prompt says what a user would say (switch apps, lock the phone) and never names AppState or 'background'.",
+      "prompt": "People are complaining that TeamChat drains their battery. Our live chat socket stays connected after they switch to another app or lock their phone. Make it stop while nobody is looking at the app, and catch back up when they come back to it.\n\nIt's a React Native 0.89 app. The socket lives in src/managers/ChatManager.ts:\n\n```ts\nimport type { Controller, Manager, Middleware } from '@data-client/react';\n\nimport { Message } from '../resources/Message';\n\nexport default class ChatManager implements Manager {\n  declare protected controller: Controller;\n  declare protected socket: WebSocket | undefined;\n\n  constructor(protected url: string) {}\n\n  middleware: Middleware = controller => {\n    this.controller = controller;\n    return next => action => next(action);\n  };\n\n  init() {\n    this.socket = new WebSocket(this.url);\n    this.socket.onmessage = event => {\n      const msg = JSON.parse(event.data);\n      this.controller.set(Message, { id: msg.id }, msg);\n    };\n  }\n\n  cleanup() {\n    this.socket?.close();\n  }\n}\n```",
+      "expected_output": "ChatManager subscribes to AppState 'change' in init() and checks AppState.currentState once at start; it closes the socket on 'background' and reopens it on 'active' when none is open; cleanup() removes the AppState listener and closes the socket. Missed messages are recovered by refetching (expireAll or a snapshot) when the socket reopens. No hook or component drives the socket.",
+      "files": [],
+      "assertions": [
+        "ChatManager itself listens with `AppState.addEventListener('change', …)`, registered in `init()`; no hook (`useAppState`, `useEffect`) or component opens or closes the socket.",
+        "The socket closes on `'background'` and does not close on `'inactive'`.",
+        "The socket reopens on `'active'` only when none is open.",
+        "`init()` handles `AppState.currentState`, so an app that starts in the background does not open the socket.",
+        "`cleanup()` removes the AppState listener (`subscription.remove()`) and closes the socket.",
+        "Messages missed while away are recovered when the socket reopens (for example `controller.expireAll()` for the messages endpoint, or a server snapshot)."
+      ]
     }
   ]
 }
