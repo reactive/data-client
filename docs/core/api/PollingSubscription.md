@@ -17,7 +17,8 @@ resource.
 :::info[React Native]
 
 Polling stops while the app is in the background, because React Native pauses JavaScript timers there. When the app
-returns, a poll that is due fetches at once.
+returns, a poll that is due fetches at once. iOS apps with a background mode, such as audio or location, keep their
+timers running, so they keep polling.
 
 :::
 

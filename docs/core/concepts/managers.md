@@ -430,12 +430,12 @@ import { AppState, type NativeEventSubscription } from 'react-native';
 export default class StreamManager implements Manager {
   // ...
   declare protected evtSource?: WebSocket | EventSource;
-  declare protected appState?: NativeEventSubscription;
+  declare protected appStateListener?: NativeEventSubscription;
 
   init() {
     this.connect();
     // highlight-start
-    this.appState = AppState.addEventListener('change', state => {
+    this.appStateListener = AppState.addEventListener('change', state => {
       if (state === 'background') this.disconnect();
       else if (state === 'active' && !this.evtSource) this.connect();
     });
@@ -448,7 +448,7 @@ export default class StreamManager implements Manager {
   }
 
   cleanup() {
-    this.appState?.remove();
+    this.appStateListener?.remove();
     this.disconnect();
   }
 }

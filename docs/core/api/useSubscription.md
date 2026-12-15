@@ -128,8 +128,9 @@ render(<AssetPrice productId="BTC-USD" />);
 
 :::info[React Native]
 
-React Navigation blur does not unsubscribe. The default poller tracks connectivity, not app state;
-use [`AppState` events](https://reactnative.dev/blog/2026/12/09/react-native-0.89#the-useappstate-hook) for foreground-only polling.
+React Navigation blur does not unsubscribe. Polling stops in the background with no code
+([PollingSubscription](./PollingSubscription.md)). To close a stream there, use
+[`AppState` events](../concepts/managers.md#data-stream-react-native).
 
 :::
 
