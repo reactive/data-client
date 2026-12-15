@@ -1,5 +1,15 @@
 # example-benchmark-react
 
+## 0.1.15
+
+### Patch Changes
+
+- Updated dependencies [[`caf7b9f`](https://github.com/reactive/data-client/commit/caf7b9f6068216ca74ddb0f9d3fbdbf635967cf3)]:
+  - @data-client/endpoint@0.19.3
+  - @data-client/rest@0.19.3
+  - @data-client/core@0.19.2
+  - @data-client/react@0.19.2
+
 ## 0.1.14
 
 ### Patch Changes

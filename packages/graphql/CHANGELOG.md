@@ -1,5 +1,27 @@
 # @data-client/graphql
 
+## 0.19.3
+
+### Patch Changes
+
+- [#4733](https://github.com/reactive/data-client/pull/4733) [`caf7b9f`](https://github.com/reactive/data-client/commit/caf7b9f6068216ca74ddb0f9d3fbdbf635967cf3) - Fix `Query` with an object-literal schema as an endpoint's `schema`
+
+  Fetching threw `this.schema.normalize is not a function`. It worked only with [useQuery()](https://dataclient.io/docs/api/useQuery), so endpoints had to wrap the object in `schema.Object`.
+
+  ```ts
+  const getProfile = new RestEndpoint({
+    path: '/profile',
+    schema: new Query({ author: User, pinned: Post }, ({ author, pinned }) =>
+      author ?
+        `${author.name}: ${pinned?.title ?? 'nothing pinned'}`
+      : undefined,
+    ),
+  });
+  ```
+
+- Updated dependencies [[`caf7b9f`](https://github.com/reactive/data-client/commit/caf7b9f6068216ca74ddb0f9d3fbdbf635967cf3)]:
+  - @data-client/endpoint@0.19.3
+
 ## 0.19.2
 
 ### Patch Changes

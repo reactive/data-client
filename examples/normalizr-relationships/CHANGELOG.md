@@ -1,5 +1,13 @@
 # normalizr-relationships
 
+## 0.1.63
+
+### Patch Changes
+
+- Updated dependencies [[`caf7b9f`](https://github.com/reactive/data-client/commit/caf7b9f6068216ca74ddb0f9d3fbdbf635967cf3)]:
+  - @data-client/endpoint@0.19.3
+  - @data-client/normalizr@0.19.2
+
 ## 0.1.62
 
 ### Patch Changes
