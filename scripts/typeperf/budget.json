@@ -1,20 +1,20 @@
 {
   "instantiations": {
-    "resources": 145985,
-    "bigEntity": 14031,
-    "union": 18909,
-    "paths": 352025,
-    "nested": 3001,
-    "vue": 49025,
-    "schemas": 197676,
-    "typical": 14893,
-    "setValues": 26058,
-    "setInvalidate": 7360,
-    "setUpdaters": 66048,
-    "redux": 12984,
-    "fixtures": 74868,
-    "patheq": 934395,
-    "bodies": 148833
+    "resources": 139998,
+    "bigEntity": 12708,
+    "union": 18875,
+    "paths": 352241,
+    "nested": 3068,
+    "vue": 48054,
+    "schemas": 197224,
+    "typical": 15086,
+    "setValues": 24685,
+    "setInvalidate": 7362,
+    "setUpdaters": 66108,
+    "redux": 13083,
+    "fixtures": 75552,
+    "patheq": 934766,
+    "bodies": 148853
   },
-  "typescript": "7.0.2"
+  "typescript": "7.1.2"
 }
