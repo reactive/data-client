@@ -1,5 +1,5 @@
 window.BENCHMARK_DATA = {
-  "lastUpdate": 1797351104765,
+  "lastUpdate": 1797573151108,
   "repoUrl": "https://github.com/reactive/data-client",
   "entries": {
     "Benchmark Spread": [
@@ -1426,6 +1426,37 @@ window.BENCHMARK_DATA = {
             "range": "±0.86%",
             "unit": "ops/sec",
             "extra": "85 samples"
+          }
+        ]
+      },
+      {
+        "commit": {
+          "author": {
+            "email": "29139614+renovate[bot]@users.noreply.github.com",
+            "name": "renovate[bot]",
+            "username": "renovate[bot]"
+          },
+          "committer": {
+            "email": "noreply@github.com",
+            "name": "GitHub",
+            "username": "web-flow"
+          },
+          "distinct": true,
+          "id": "9b77f8f590cc68e33af771d93eef196d5287b8bc",
+          "message": "pkg: Update build packages (#4746)\n\nCo-authored-by: renovate[bot] <29139614+renovate[bot]@users.noreply.github.com>",
+          "timestamp": "2026-12-18T05:47:23Z",
+          "tree_id": "cb5997fdd0a0538110b3c7c99d418cace3e2fb1d",
+          "url": "https://github.com/reactive/data-client/commit/9b77f8f590cc68e33af771d93eef196d5287b8bc"
+        },
+        "date": 1797573147843,
+        "tool": "benchmarkjs",
+        "benches": [
+          {
+            "name": "setOneEntity in 10k entity store",
+            "value": 268,
+            "range": "±0.49%",
+            "unit": "ops/sec",
+            "extra": "92 samples"
           }
         ]
       }
