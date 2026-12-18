@@ -30,7 +30,7 @@
   },
   "devDependencies": {
     "@anansi/webpack-config": "22.0.7",
-    "@babel/core": "8.1.7",
+    "@babel/core": "8.1.8",
     "@babel/node": "8.1.5",
     "@types/benchmark": "2.1.5",
     "@types/react": "19.3.3",

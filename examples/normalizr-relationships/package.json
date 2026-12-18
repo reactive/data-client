@@ -10,7 +10,7 @@
     "start": "babel-node --root-mode upward --extensions '.ts,.tsx,.js' ./"
   },
   "devDependencies": {
-    "@babel/core": "8.1.7",
+    "@babel/core": "8.1.8",
     "@babel/node": "8.1.5"
   },
   "dependencies": {
