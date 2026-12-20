@@ -121,8 +121,8 @@ A subscription é removida automaticamente quando o componente é desmontado.
 
 :::info[React Native]
 
-Ao usar o React Navigation, useLive() dispara fetches ao receber foco se os dados forem considerados
-desatualizados. useLive() também faz subscribe/unsubscribe com o foco/perda de foco, respectivamente.
+`useLive()` refaz o fetch de dados desatualizados quando uma tela do React Navigation volta a ter foco.
+[O polling em segundo plano](./useSubscription.md#behavior) é separado.
 
 :::
 

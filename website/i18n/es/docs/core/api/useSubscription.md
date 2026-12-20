@@ -128,7 +128,9 @@ render(<AssetPrice productId="BTC-USD" />);
 
 :::info[React Native]
 
-Al usar React Navigation, useSubscription() se suscribirá o cancelará la suscripción cuando la pantalla gane o pierda el foco, respectivamente.
+La pérdida de foco (blur) de React Navigation no cancela la suscripción. El polling se pausa mientras la app está en segundo plano y se
+pone al día una vez cuando vuelve ([PollingSubscription](./PollingSubscription.md)). Para cerrar un stream allí, usa
+[eventos de `AppState`](../concepts/managers.md#data-stream-react-native).
 
 :::
 

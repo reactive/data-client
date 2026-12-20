@@ -407,6 +407,61 @@ con `event.data`.
 
 :::
 
+:::react
+
+#### React Native: cierra los streams en segundo plano {#data-stream-react-native}
+
+Los Managers siguen ejecutándose cuando una app de React Native pasa a segundo plano. Cierra el stream allí y abre uno nuevo
+cuando la app vuelva a estar activa:
+
+```typescript
+import { AppState, type EventSubscription } from 'react-native';
+
+export default class StreamManager implements Manager {
+  // ...
+  // React Native has WebSocket; EventSource needs a polyfill
+  declare protected evtSource: WebSocket | undefined;
+  declare protected appStateListener: EventSubscription | undefined;
+
+  init() {
+    this.appStateListener = AppState.addEventListener(
+      'change',
+      this.onAppState,
+    );
+    // the app can start in the background
+    this.onAppState(AppState.currentState);
+  }
+
+  // highlight-start
+  protected onAppState = (state: typeof AppState.currentState) => {
+    if (state === 'active' && !this.evtSource) this.connect();
+    else if (state === 'background') this.disconnect();
+  };
+  // highlight-end
+
+  disconnect() {
+    this.evtSource?.close();
+    this.evtSource = undefined;
+  }
+
+  cleanup() {
+    this.appStateListener?.remove();
+    this.disconnect();
+  }
+}
+```
+
+- Cierra solo en `background`. iOS establece `inactive` mientras el Centro de control o Face ID cubren la app, que sigue estando
+  en pantalla.
+- Mantén las reconexiones baratas. Android establece `background` cuando se abre otra Activity encima, como un diálogo de permisos o un
+  selector de credenciales.
+- Los mensajes enviados mientras la app está ausente se pierden. Envía una instantánea al conectar, o llama a
+  [expireAll()](../api/Controller.md#expireAll) para los endpoints del stream cuando se abra la nueva conexión.
+
+El polling se pausa en segundo plano y se pone al día una vez al volver: consulta [PollingSubscription](../api/PollingSubscription.md).
+
+:::
+
 #### Agrupar actualizaciones de alta frecuencia {#batching}
 
 Los flujos como los tickers de un exchange pueden enviar cientos de mensajes por segundo, y las conexiones suelen comenzar con una instantánea grande.

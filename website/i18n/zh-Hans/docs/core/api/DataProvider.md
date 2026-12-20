@@ -11,6 +11,8 @@ import StateType from '../shared/_state_type.mdx';
 import GCPolicyOptions from '../shared/_gc_policy.mdx';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import SiteOnly from '@site/src/components/SiteOnly';
+import AgentOnly from '@site/src/components/AgentOnly';
 
 # &lt;DataProvider />
 
@@ -22,6 +24,24 @@ import TabItem from '@theme/TabItem';
 最好把它放在 [`<Activity>`](https://react.dev/reference/react/Activity) 之上。把 `<Activity>` 放在 `DataProvider` 之上
 也可以，比如 `<Activity>` 隐藏的某个标签页或路由有自己的 `DataProvider`。隐藏它会
 [暂停它的 Manager](./Manager.md#cleanup)，因此轮询会停止。它的 store 仍会继续应用响应。
+
+<SiteOnly>
+
+:::tip
+
+在用编程智能体？请从[编程智能体设置](../getting-started/installation.md#agent-setup)开始。
+
+:::
+
+</SiteOnly>
+
+<AgentOnly>
+
+安装 `@data-client` 包后，立即在应用目录中运行 `npx --no data-client-skills`（`pnpm exec data-client-skills`、
+`yarn data-client-skills`），链接这些包自带的技能，然后在编写应用代码前阅读与任务对应的技能，
+例如用 [Manager](./Manager.md) 处理实时数据时阅读 `data-client-manager`。
+
+</AgentOnly>
 
 <Installation />
 

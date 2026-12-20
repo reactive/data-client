@@ -121,8 +121,8 @@ export const getTicker = new RestEndpoint({
 
 :::info[React Native]
 
-使用 React Navigation 时，如果数据被视为过时，useLive() 会在获得焦点时触发获取。
-useLive() 还会分别在获得焦点/失去焦点时订阅/取消订阅。
+在 React Navigation 屏幕重新获得焦点时，`useLive()` 会重新获取过时的数据。
+[后台轮询](./useSubscription.md#behavior)是另一回事。
 
 :::
 

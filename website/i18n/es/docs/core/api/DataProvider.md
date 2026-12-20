@@ -11,6 +11,8 @@ import StateType from '../shared/_state_type.mdx';
 import GCPolicyOptions from '../shared/_gc_policy.mdx';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import SiteOnly from '@site/src/components/SiteOnly';
+import AgentOnly from '@site/src/components/AgentOnly';
 
 # &lt;DataProvider />
 
@@ -22,6 +24,24 @@ en el árbol de React. Mantenlo también por encima de tus [límites de Suspense
 Es preferible colocarlo por encima de [`<Activity>`](https://react.dev/reference/react/Activity). Poner `<Activity>` por encima de `DataProvider`
 también funciona, por ejemplo cuando una pestaña o ruta que `<Activity>` oculta tiene su propio `DataProvider`. Al ocultarlo
 [se pausan sus Managers](./Manager.md#cleanup), por lo que el polling se detiene. Su store sigue aplicando respuestas.
+
+<SiteOnly>
+
+:::tip
+
+¿Usas un agente de programación? Empieza con la [configuración del agente de programación](../getting-started/installation.md#agent-setup).
+
+:::
+
+</SiteOnly>
+
+<AgentOnly>
+
+Justo después de instalar los paquetes `@data-client`, ejecuta `npx --no data-client-skills` (`pnpm exec data-client-skills`,
+`yarn data-client-skills`) en la carpeta de la app para enlazar los skills que incluyen, y luego lee el skill que corresponda a la tarea
+antes de escribir código de la app, como `data-client-manager` para datos en tiempo real con [Managers](./Manager.md).
+
+</AgentOnly>
 
 <Installation />
 
