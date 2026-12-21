@@ -35,7 +35,8 @@ Para fazer o fetch imediatamente e abortar o fetch anterior, use [useCancelling(
 :::tip[React 18+]
 
 Ao carregar novos dados, o [AsyncBoundary](./AsyncBoundary.md) continuará renderizando os dados anteriores até que os novos estejam prontos.
-`isPending` será true durante o carregamento.
+`isPending` será true durante o carregamento. Ele permanece `false` durante o próprio atraso: para saber se a entrada já se estabilizou,
+compare o valor com debounce com a entrada.
 
 :::
 

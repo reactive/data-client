@@ -406,6 +406,60 @@ com `event.data`.
 
 :::
 
+:::react
+
+#### React Native: feche streams em segundo plano {#data-stream-react-native}
+
+Os Managers continuam rodando quando um app React Native vai para segundo plano. Feche o stream nesse caso e abra um novo quando
+o app voltar a ficar ativo:
+
+```typescript
+import { AppState, type EventSubscription } from 'react-native';
+
+export default class StreamManager implements Manager {
+  // ...
+  // React Native has WebSocket; EventSource needs a polyfill
+  declare protected evtSource: WebSocket | undefined;
+  declare protected appStateListener: EventSubscription | undefined;
+
+  init() {
+    this.appStateListener = AppState.addEventListener(
+      'change',
+      this.onAppState,
+    );
+    // the app can start in the background
+    this.onAppState(AppState.currentState);
+  }
+
+  // highlight-start
+  protected onAppState = (state: typeof AppState.currentState) => {
+    if (state === 'active' && !this.evtSource) this.connect();
+    else if (state === 'background') this.disconnect();
+  };
+  // highlight-end
+
+  disconnect() {
+    this.evtSource?.close();
+    this.evtSource = undefined;
+  }
+
+  cleanup() {
+    this.appStateListener?.remove();
+    this.disconnect();
+  }
+}
+```
+
+- Feche apenas em `background`. O iOS define `inactive` enquanto a Central de Controle ou o Face ID cobrem o app, que ainda está
+  na tela.
+- Mantenha as reconexões baratas. O Android define `background` quando outra Activity abre por cima, como uma caixa de diálogo de permissão ou um seletor de credenciais.
+- As mensagens enviadas enquanto o app está ausente são perdidas. Envie um snapshot ao conectar, ou chame
+  [expireAll()](../api/Controller.md#expireAll) para os endpoints do stream quando a nova conexão abrir.
+
+O polling pausa em segundo plano e se atualiza uma vez no retorno: veja [PollingSubscription](../api/PollingSubscription.md).
+
+:::
+
 #### Agrupando atualizações de alta frequência {#batching}
 
 Streams como tickers de bolsa podem enviar centenas de mensagens por segundo, e as conexões costumam começar com um snapshot grande.

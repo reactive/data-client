@@ -121,8 +121,8 @@ La suscripción se elimina automáticamente cuando el componente se desmonta.
 
 :::info[React Native]
 
-Al usar React Navigation, useLive() activará las peticiones al recibir el foco si los datos se consideran
-obsoletos. useLive() también se suscribirá y cancelará la suscripción con el foco y la pérdida de foco, respectivamente.
+`useLive()` vuelve a obtener los datos obsoletos cuando una pantalla de React Navigation recupera el foco.
+[El polling en segundo plano](./useSubscription.md#behavior) es independiente.
 
 :::
 

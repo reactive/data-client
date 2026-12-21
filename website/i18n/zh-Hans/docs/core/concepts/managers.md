@@ -407,6 +407,61 @@ export default class StreamManager implements Manager {
 
 :::
 
+:::react
+
+#### React Native：在后台关闭数据流 {#data-stream-react-native}
+
+React Native 应用进入后台时，Manager 会继续运行。请在后台时关闭数据流，并在应用重新变为活跃时
+打开新的数据流：
+
+```typescript
+import { AppState, type EventSubscription } from 'react-native';
+
+export default class StreamManager implements Manager {
+  // ...
+  // React Native has WebSocket; EventSource needs a polyfill
+  declare protected evtSource: WebSocket | undefined;
+  declare protected appStateListener: EventSubscription | undefined;
+
+  init() {
+    this.appStateListener = AppState.addEventListener(
+      'change',
+      this.onAppState,
+    );
+    // the app can start in the background
+    this.onAppState(AppState.currentState);
+  }
+
+  // highlight-start
+  protected onAppState = (state: typeof AppState.currentState) => {
+    if (state === 'active' && !this.evtSource) this.connect();
+    else if (state === 'background') this.disconnect();
+  };
+  // highlight-end
+
+  disconnect() {
+    this.evtSource?.close();
+    this.evtSource = undefined;
+  }
+
+  cleanup() {
+    this.appStateListener?.remove();
+    this.disconnect();
+  }
+}
+```
+
+- 只在 `background` 时关闭。控制中心或 Face ID 遮挡应用时，iOS 会设为 `inactive`，此时应用仍在
+  屏幕上。
+- 让重连保持低开销。当另一个 Activity 在上层打开时（比如权限对话框或凭据选择器），Android 会设为
+  `background`。
+- 应用离开期间发送的消息会丢失。请在连接时发送快照，或者在新连接打开时对该数据流的端点调用
+  [expireAll()](../api/Controller.md#expireAll)。
+
+轮询在后台会暂停，返回时补做一次：参见 [PollingSubscription](../api/PollingSubscription.md)。
+
+:::
+
 #### 批量处理高频更新 {#batching}
 
 像交易所行情这样的数据流每秒可能发送数百条消息，而且连接建立时通常会先发送一个大型快照。

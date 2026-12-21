@@ -128,7 +128,9 @@ render(<AssetPrice productId="BTC-USD" />);
 
 :::info[React Native]
 
-使用 React Navigation 时，useSubscription() 会分别在获得焦点/失去焦点时订阅/取消订阅。
+React Navigation 的失焦（blur）不会取消订阅。应用处于后台时轮询会暂停，返回时补做一次
+（[PollingSubscription](./PollingSubscription.md)）。要在后台关闭数据流，请使用
+[`AppState` 事件](../concepts/managers.md#data-stream-react-native)。
 
 :::
 

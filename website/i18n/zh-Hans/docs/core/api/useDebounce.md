@@ -35,7 +35,8 @@ export const searchDemo = [
 :::tip[React 18+]
 
 加载新数据时，[AsyncBoundary](./AsyncBoundary.md) 会继续渲染之前的数据，直到新数据就绪。
-加载期间 `isPending` 为 true。
+加载期间 `isPending` 为 true。在延迟期间它保持为 `false`：要判断输入是否已稳定，
+请比较防抖后的值与输入。
 
 :::
 
