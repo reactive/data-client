@@ -11,9 +11,8 @@ It's set up when `package.json` has `@data-client/react` or `@data-client/vue` a
 
 ## Not set up yet
 
-Read `../data-client-setup/SKILL.md` (next to this one) and follow it. It isn't loaded on its own because it runs
-installs; the user asking to add or use Data Client in this app is the go-ahead. If they only asked about Data
-Client, answer and offer to set it up instead.
+Read `../data-client-setup/SKILL.md` (next to this one) and follow it. It runs installs: the user asking to add or use
+Data Client in this app is the go-ahead. If they only asked about Data Client, answer and offer to set it up instead.
 
 To only swap an HTTP client (axios, fetch, ky, superagent, got) for `@data-client/rest` endpoints, without a provider
 or store changes, follow `../data-client-setup/references/data-client-rest-setup.md` instead.

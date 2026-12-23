@@ -1,7 +1,6 @@
 ---
 name: data-client-graphql-setup
-description: Set up @data-client/graphql for GraphQL APIs. Configures GQLEndpoint with auth and custom options. Use after data-client-setup detects GraphQL patterns.
-disable-model-invocation: true
+description: Set up @data-client/graphql for a project's GraphQL APIs.
 ---
 
 # GraphQL Protocol Setup

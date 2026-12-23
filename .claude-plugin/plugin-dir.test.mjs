@@ -19,15 +19,29 @@ test('plugin skills are directories inside the plugin, named by SKILL.md', () =>
     const name = /^name:\s*(\S+)/m.exec(read(`${skill}/SKILL.md`))[1];
     assert.equal(name, path.basename(skill));
   }
-  // the router reads the setup skill by relative path; it is not auto-invoked
+  // the router reads the setup skill by relative path
   assert.match(
     read('data-client/SKILL.md'),
     /\.\.\/data-client-setup\/SKILL\.md/,
   );
-  assert.match(
-    read('data-client-setup/SKILL.md'),
-    /disable-model-invocation:\s*true/,
-  );
+});
+
+// Setup skills work like Claude Code's "name-only" skillOverrides state in
+// every host: agents see little more than the name and can still run the
+// skill when asked by name. disable-model-invocation would hide them from the
+// agent in Claude Code (whose Skill tool then refuses them) and Cursor, while
+// Codex ignores it and lists only names anyway.
+test('setup skills stay visible to the agent, with a one-line description', () => {
+  const setupSkills = [
+    'data-client-setup',
+    ...JSON.parse(read('data-client-setup/references.json')).skills,
+  ];
+  for (const skill of setupSkills) {
+    const md = read(`${skill}/SKILL.md`);
+    assert.doesNotMatch(md, /^disable-model-invocation:/m, skill);
+    const description = /^description:\s*(.*)$/m.exec(md)[1];
+    assert.ok(description.length <= 100, `${skill}: keep description short`);
+  }
 });
 
 test('logo stays inside the plugin directory', () => {

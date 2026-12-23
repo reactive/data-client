@@ -1,7 +1,6 @@
 ---
 name: data-client-endpoint-setup
-description: Set up @data-client/endpoint for custom async operations. Wraps existing async functions with Endpoint for use with Data Client hooks. Use after data-client-setup detects non-REST/GraphQL async patterns.
-disable-model-invocation: true
+description: Set up @data-client/endpoint for a project's custom async functions.
 ---
 
 # Custom Endpoint Setup
