@@ -1,7 +1,6 @@
 ---
 name: data-client-rest-setup
-description: Set up and migrate to @data-client/rest for REST APIs. Detects existing HTTP patterns (axios, fetch, ky, superagent, got) and migrates them. Creates custom RestEndpoint base class with common behaviors. Use when adopting @data-client/rest in a new or existing project.
-disable-model-invocation: true
+description: Set up @data-client/rest for a project's REST APIs.
 ---
 
 # REST Protocol Setup & Migration

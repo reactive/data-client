@@ -1,7 +1,6 @@
 ---
 name: data-client-setup
-description: Install and set up @data-client/react or @data-client/vue in a project. Detects project type (NextJS, Expo, React Native, Vue, plain React) and protocol (REST, GraphQL, custom), then follows the bundled protocol-specific setup guide.
-disable-model-invocation: true
+description: Set up Reactive Data Client (@data-client/react or @data-client/vue) in a project.
 ---
 
 # Setup Reactive Data Client

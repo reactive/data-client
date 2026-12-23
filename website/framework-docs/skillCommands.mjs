@@ -28,7 +28,8 @@ const setupTask = framework =>
   `Set up \`@data-client/${framework}\` and use it for all API data`;
 
 /** Where setupCommand puts the setup skill for every agent; prompts have the
- * agent read it by path, since only users can invoke it by name */
+ * agent read it by path, since Claude Code doesn't load skills from a skills
+ * folder created mid-session */
 export const setupSkillFile = `${skillsDir}/data-client-setup/SKILL.md`;
 
 /** The prompt any agent takes: installs the setup skill, then reads and follows it.
