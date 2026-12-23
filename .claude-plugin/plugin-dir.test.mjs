@@ -31,7 +31,7 @@ test('plugin skills are directories inside the plugin, named by SKILL.md', () =>
 // skill when asked by name. disable-model-invocation would hide them from the
 // agent in Claude Code (whose Skill tool then refuses them) and Cursor, while
 // Codex ignores it and lists only names anyway.
-test('setup skills list by name, with a description that only restates it', () => {
+test('setup skills stay visible to the agent, with a one-line description', () => {
   const setupSkills = [
     'data-client-setup',
     ...JSON.parse(read('data-client-setup/references.json')).skills,
