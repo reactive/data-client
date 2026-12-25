@@ -45,7 +45,7 @@ export function fillDeletedPk(
   // and then doesn't take a pk that is only from the args, so `body` alone has to have it
   const bodyArgs = type ? params : {};
   // an empty response says nothing about the item, so the params are all there is
-  const isEmpty = !Object.keys(body).length;
+  const isEmpty = !Object.keys(response).length;
   const paramsHelp =
     isEmpty ||
     possibleTypes.some(entity => {
@@ -79,15 +79,15 @@ function fill(body: any, params: any) {
 }
 
 /** An id in the same format, as process() can check that, that differs in every part,
- * as pk() can use just one: 5-title -> 4-sjskf */
+ * as pk() can use just one: 5-Title -> 4-Sjskf. Never 0, which isn't an id everywhere. */
 function otherId(id: any) {
-  if (typeof id === 'number') return id + 1;
   // the last alternative is an id that is only punctuation
-  return `${id}`.replace(/[^\W_]|[^\0-\x7f]|^[\W_]+$/g, char => {
+  const other = `${id}`.replace(/[^\W_]|[^\0-\x7f]|^[\W_]+$/g, char => {
     const digit = parseInt(char, 36);
-    const other = isNaN(digit) ? 'a' : (digit ^ 1).toString(36);
-    return char === char.toUpperCase() ? other.toUpperCase() : other;
+    const otherChar = isNaN(digit) ? 'a' : (digit ^ 1 || 2).toString(36);
+    return char === char.toUpperCase() ? otherChar.toUpperCase() : otherChar;
   });
+  return typeof id === 'number' ? +other : other;
 }
 
 function omit(from: any, names: string[]) {

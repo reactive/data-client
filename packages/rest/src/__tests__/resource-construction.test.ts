@@ -1036,28 +1036,66 @@ describe('resource()', () => {
       ).toMatchObject([{ id: '6' }]);
     });
 
-    it("not by a parent's id, when process() only takes uppercase ids", async () => {
-      class Comment extends Item {
-        static process(value: any): any {
-          if (value.commentId && !/^[A-Z]+-\d+$/.test(value.commentId))
-            throw new Error('unknown id');
-          return { ...value };
+    it.each([
+      ['uppercase ids', 'ABC-5', /^[A-Z]+-\d+$/, 204, undefined],
+      ['ids above 0', '1', /^[1-9]\d*$/, 200, '"Deleted"'],
+      ['its own id, and the body is a string', '1', /^1$/, 200, '"Deleted"'],
+    ])(
+      "not by a parent's id, when process() only takes %s",
+      async (_, commentId, format, status, body) => {
+        class Comment extends Item {
+          static process(value: any): any {
+            if (value.commentId && !format.test(value.commentId))
+              throw new Error('unknown id');
+            return { ...value };
+          }
         }
-      }
-      const CommentResource = resource({
-        path: 'http\\://test.com/posts/:id/comments/:commentId',
-        schema: Comment,
-      });
-      mynock.delete(`/posts/6/comments/ABC-5`).reply(204);
-      expect(
-        await listAfterDelete(
-          CommentResource,
-          items,
-          { id: '6', commentId: 'ABC-5' },
-          { id: '6' },
-        ),
-      ).toMatchObject(items);
-    });
+        const CommentResource = resource({
+          path: 'http\\://test.com/posts/:id/comments/:commentId',
+          schema: Comment,
+        });
+        mynock.delete(`/posts/6/comments/${commentId}`).reply(status, body);
+        expect(
+          await listAfterDelete(
+            CommentResource,
+            items,
+            { id: '6', commentId },
+            { id: '6' },
+          ),
+        ).toMatchObject(items);
+      },
+    );
+
+    it.each([1735689600000, '1735689600000'])(
+      'when the pk has a parent and a rounded param (%p)',
+      async time => {
+        class Day extends Entity {
+          sensor = '';
+          time = 0;
+
+          pk() {
+            return `${this.sensor},${Math.floor(Number(this.time) / 86400000)}`;
+          }
+        }
+        const DayResource = resource({
+          path: 'http\\://test.com/sensors/:sensor/days/:time',
+          schema: Day,
+        });
+        mynock.delete(`/sensors/a/days/${time}`).reply(204);
+        const sensor = 'a';
+        expect(
+          await listAfterDelete(
+            DayResource,
+            [
+              { sensor, time: 1735689600000 },
+              { sensor, time: 1735776000000 },
+            ],
+            { sensor, time },
+            { sensor },
+          ),
+        ).toMatchObject([{ time: 1735776000000 }]);
+      },
+    );
 
     it("when the body is empty and process() only takes the item's own id", async () => {
       class Member extends Entity {

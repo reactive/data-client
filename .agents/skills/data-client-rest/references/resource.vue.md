@@ -659,9 +659,10 @@ response leaves out:
 If the server answers a delete it did not complete with a success status, like `{ "success": false }`, throw from
 [process](./RestEndpoint.vue.md#process) to keep the entity.
 
-The parameters aren't used when the pk would come from a parent's path parameter. In `/posts/:id/comments/:commentId`, when the
-comment's pk is `id`, the path's `id` is the post's, and `commentId` isn't in the pk. Nothing is removed then, unless
-the response has the pk. Otherwise return it from [process](./RestEndpoint.vue.md#process):
+The last path parameter sent names the entity, and those before it name its parents. The parameters aren't used when the
+pk would come from a parent's. In `/posts/:id/comments/:commentId`, when the comment's pk is `id`, the path's `id` is the
+post's, and `commentId` isn't in the pk. Nothing is removed then, unless the response has the pk. Otherwise return it from
+[process](./RestEndpoint.vue.md#process):
 
 ```ts
 export const CommentResource = resource({
