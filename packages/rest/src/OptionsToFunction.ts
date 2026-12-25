@@ -75,8 +75,12 @@ export type PathOverrideParams<
  */
 type InheritedSearchParams<S, P> =
   string extends keyof S ? unknown
-  : keyof S & keyof P extends never ? S
-  : Omit<S, keyof P>;
+  : // distributes, since Omit keeps only the common members of a union
+  S extends unknown ?
+    keyof S & keyof P extends never ?
+      S
+    : Omit<S, keyof P>
+  : never;
 
 export type OptionsToBodyArgument<
   O extends { body?: any },

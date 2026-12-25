@@ -44,6 +44,16 @@ bySkip({ skip: 'one', limit: 1 });
 // @ts-expect-error skip is required by the path
 bySkip({ limit: 1 });
 
+// also in a union
+const byKind = new RestEndpoint({
+  path: '/items',
+  searchParams: {} as { kind: 'a'; a: number } | { kind: 'b'; b: number },
+}).extend({ path: '/items/:kind' });
+byKind({ kind: 'a', a: 1 });
+byKind({ kind: 'b', b: 1 });
+// @ts-expect-error a or b is required
+byKind({ kind: 'b' });
+
 // through every form of extend()
 ItemResource.extend('getList', { path: '/items/' }).getList({ skip: 1 });
 ItemResource.extend('mine', { path: '/mine' }).mine();

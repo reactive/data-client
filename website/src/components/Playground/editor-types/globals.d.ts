@@ -1636,7 +1636,7 @@ type PathOverrideParams<O extends {
  * Endpoints that never declared searchParams have `any`, or getList's default Record. Those become
  * `unknown` (identity for '&'), so the new path still rejects params it doesn't have.
  */
-type InheritedSearchParams<S, P> = string extends keyof S ? unknown : keyof S & keyof P extends never ? S : Omit<S, keyof P>;
+type InheritedSearchParams<S, P> = string extends keyof S ? unknown : S extends unknown ? keyof S & keyof P extends never ? S : Omit<S, keyof P> : never;
 type OptionsToBodyArgument<O extends {
     body?: any;
 }, Method extends string | undefined> = Method extends 'POST' | 'PUT' | 'PATCH' | 'DELETE' ? 'body' extends keyof O ? O['body'] : any : undefined;
