@@ -68,6 +68,9 @@ function InteractiveEditor({
   onMount,
   onPainted,
 }: InteractiveEditorProps) {
+  // has an `exhaustive-deps` disable, which the compiler skips
+  'use no memo';
+
   const overflowWidgets = useOverflowWidgets();
   const editorOptions = useMemo(
     () => ({ ...options, ...overflowWidgets.options, readOnly }),

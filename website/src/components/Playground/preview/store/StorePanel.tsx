@@ -123,6 +123,9 @@ export default function StorePanel({
    * its sheet (`useSheetTop`) */
   layer?: HTMLElement | null;
 }) {
+  // keeps the latest groups, steps and model in refs written during render
+  'use no memo';
+
   const live = useContext(StateContext);
   const { log } = registry;
   const getHistory = () => log.history(id);
@@ -1003,6 +1006,9 @@ function Level({
   diff?: Diff;
   children: (scroller: Scroller) => React.ReactNode;
 }) {
+  // has an `exhaustive-deps` disable, which the compiler skips
+  'use no memo';
+
   const ref = useRef<HTMLDivElement>(null);
   // its children watch the element, so they see it once it is attached
   const [scroller, setScroller] = useState<Scroller>(null);
@@ -1290,6 +1296,9 @@ function useSubjectFilter(
   entries: readonly LogEntry[],
   subject: View,
 ): SubjectFilter {
+  // keeps the last gaps in a ref written during render
+  'use no memo';
+
   const lastGaps = useRef<ReadonlyMap<number, ChangeKind>>(new Map());
   const gaps = useMemo(
     () =>

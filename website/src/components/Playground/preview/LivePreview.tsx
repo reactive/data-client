@@ -86,11 +86,11 @@ export default function LivePreview<T>({
         ...actionLog,
       }),
   );
-  const demo = useAutoRun(autoRun, reset, showStore);
+  const { player, watch, replay } = useAutoRun(autoRun, reset, showStore);
   // a run never plays on in a hidden tab
   useEffect(() => {
-    if (hidden) demo.player.stop();
-  }, [hidden, demo.player]);
+    if (hidden) player.stop();
+  }, [hidden, player]);
   const getInterceptorData = useMemo(
     () =>
       restored ?
@@ -109,12 +109,10 @@ export default function LivePreview<T>({
       scope={managers.scope}
     >
       <PreviewWrapper
-        ref={demo.watch}
+        ref={watch}
         layout={layout}
         label={
-          autoRun ?
-            <DemoLabel player={demo.player} onPlay={demo.replay} />
-          : undefined
+          autoRun ? <DemoLabel player={player} onPlay={replay} /> : undefined
         }
         fixtures={fixtureContent}
         code={codeControl}

@@ -271,6 +271,9 @@ function useRowFilter<R extends AnyRow>(
   rows: readonly R[],
   scroller: Scroller,
 ) {
+  // scrolls the element it is given
+  'use no memo';
+
   const [filter, setFilter] = useState('');
   const query = useDeferredValue(filter.trim().toLowerCase());
   const matches = useMemo(
@@ -329,6 +332,9 @@ function searchText(row: AnyRow) {
 /** Which of `count` rows are on screen in `scroller`; an open record
  * (below row `openIndex`) adds its measured height */
 function useWindow(scroller: Scroller, count: number, openIndex: number) {
+  // reads the measured heights during render
+  'use no memo';
+
   const spacer = useRef<HTMLTableRowElement>(null);
   const rowHeight = useRef(ROW_GUESS);
   const extra = useRef(0);

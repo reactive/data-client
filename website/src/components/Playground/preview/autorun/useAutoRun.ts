@@ -27,6 +27,9 @@ export function useAutoRun(
   reset: () => void,
   showStore: ShowStore,
 ) {
+  // keeps the latest script in a ref written during render
+  'use no memo';
+
   const [player] = useState(createPlayer);
   // read when a run starts (or a Replay button asks for one), so `watch`
   // and `replay` keep their identity; set once `replay` is, below

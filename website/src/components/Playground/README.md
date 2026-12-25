@@ -453,6 +453,8 @@ re-renders the playground.
 - Lazy imports: `yarn lint website/src/components/Playground`.
 - Chunks, as the `website` job runs it:
   `yarn workspace rdc-website build && node website/scripts/check-lazy-chunks.mjs`.
+- React Compiler: that build fails on a function the compiler can't handle.
+  Rewrite it, or start its body with `'use no memo'` and a comment saying why.
 - Doc examples against the scope: `yarn workspace rdc-website check:doc-examples`.
 - Server HTML: after changing what renders on the server, build and check
   the browser console for React #418/#423 (hydration) on a page with each

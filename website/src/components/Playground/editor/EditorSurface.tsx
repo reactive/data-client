@@ -59,6 +59,9 @@ export default function EditorSurface({
   topLevelAwait = false,
   leadTab,
 }: EditorSurfaceProps) {
+  // has an `exhaustive-deps` disable, which the compiler skips
+  'use no memo';
+
   const id = useModelId();
   useEffect(() => {
     if (topLevelAwait) return allowTopLevelAwait(id);

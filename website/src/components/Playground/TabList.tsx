@@ -178,6 +178,9 @@ function useOverflowEdges(
   keys: string,
   enabled: boolean,
 ) {
+  // scrolls the row it is given
+  'use no memo';
+
   useLayoutEffect(() => {
     if (!enabled) return;
     const row = list.current;

@@ -726,6 +726,9 @@ export default memo(function Timeline({
   onMark: (seq: number) => void;
   onPreview: OnPreview;
 }) {
+  // has an `exhaustive-deps` disable, which the compiler skips
+  'use no memo';
+
   const { seq: selected } = useNavState();
   const [spacing, setSpacing] = useTabStorage('playgroundTimelineSpacing');
   const narrow = width < NARROW_WIDTH;

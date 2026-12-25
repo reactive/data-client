@@ -336,6 +336,9 @@ function Tip({
   align: string;
   children: (control: ControlProps, tapped: Tapped) => React.ReactNode;
 }) {
+  // `children` gets event handlers that read a ref, during render
+  'use no memo';
+
   const id = useId();
   const pointerType = useRef<string | null>(null);
   const control: ControlProps = {

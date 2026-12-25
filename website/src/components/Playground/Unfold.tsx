@@ -32,6 +32,9 @@ export default function Unfold({
   onShutWithFocus?: () => void;
   children: React.ReactNode;
 }) {
+  // has an `exhaustive-deps` disable, which the compiler skips
+  'use no memo';
+
   const ref = useRef<HTMLDivElement>(null);
   // whether it held focus as it began to shut: going inert can drop focus
   // to the page before the effect below looks
