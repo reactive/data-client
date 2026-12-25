@@ -106,7 +106,7 @@ export interface CollectionInterface<
    *
    * @see https://dataclient.io/rest/api/Collection#moveWith
    */
-  moveWith<P extends any[] = Args>(
+  moveWith<P extends any[] = DefaultArgs>(
     merge: (existing: any, incoming: any) => any,
   ): CollectionArrayOrValuesAdder<S, P, Parent>;
 
@@ -240,7 +240,8 @@ export interface CollectionInterface<
   /** Schema to move items between Collections (remove from old, add to new)
    * @see https://dataclient.io/rest/api/Collection#move
    */
-  move: CollectionArrayOrValuesAdder<S, Args, Parent>;
+  // args identify the item (like getList.move's), so they aren't the Collection's Args
+  move: CollectionArrayOrValuesAdder<S, DefaultArgs, Parent>;
 }
 export type CollectionFromSchema<
   S extends any[] | PolymorphicInterface = any,

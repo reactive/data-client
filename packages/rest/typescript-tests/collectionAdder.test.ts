@@ -238,6 +238,14 @@ export async function moves() {
     { userId: 2 },
   );
   expectType<Todo>()(one, true);
+  const moveMany = new RestEndpoint({
+    path: '/todos',
+    method: 'PATCH',
+    body: [] as Partial<Todo>[],
+    schema: TodoResource.getList.schema.move,
+  });
+  const many = await ctrl.fetch(moveMany, [{ id: 1, userId: 2 }]);
+  expectType<Todo[]>()(many, true);
 }
 
 export async function customMerges() {
@@ -309,9 +317,15 @@ export function adderSchema() {
   // adders have no previous value, so an updater function would never run
   // @ts-expect-error
   ctrl.set(push, { userId: 1 }, (prev: any) => prev);
-  // remove and move share push's type too
+  // remove shares push's type too
   expectType<typeof push>()(TodoResource.getList.schema.remove, true);
-  expectType<typeof push>()(TodoResource.getList.schema.move, true);
+  // move takes the args of getList.move, which identify the item instead of a list
+  const { move } = TodoResource.getList.schema;
+  ctrl.set(move, { id: 5 }, { id: 5, userId: 2 });
+  ctrl.set(move, { id: 5 }, [{ id: 5, userId: 2 }]);
+  ctrl.set(move, {}, { id: 5, userId: 2 });
+  // @ts-expect-error not a Todo field
+  ctrl.set(move, { id: 5 }, { id: 5, user: 2 });
   // a Collection made directly has adders too
   ctrl.set(new Collection([Todo]).push, { id: 5, title: 'a' });
   // Values Collections have no push or unshift

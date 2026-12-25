@@ -18,9 +18,9 @@ removed.map(todo => todo.title);
 ```
 
 [ctrl.set()](https://dataclient.io/docs/api/Controller#set) with [Collection.remove](https://dataclient.io/rest/api/Collection#remove)
-or [Collection.move](https://dataclient.io/rest/api/Collection#move) also accepts a list now, and types its args as the
-Collection's instead of the item's fields. An updater function is now a type error, since `remove` and `move` never ran
-it.
+or [Collection.move](https://dataclient.io/rest/api/Collection#move) also accepts a list now. The args of `remove` are now
+typed as the Collection's instead of the item's fields. An updater function is now a type error, since `remove` and
+`move` never ran it.
 
 ```ts
 ctrl.set(getTodos.schema.remove, { userId: '1' }, [{ id: '1' }, { id: '2' }]);

@@ -1012,7 +1012,7 @@ interface CollectionInterface<S extends PolymorphicInterface = any, Args extends
      *
      * @see https://dataclient.io/rest/api/Collection#moveWith
      */
-    moveWith<P extends any[] = Args>(merge: (existing: any, incoming: any) => any): CollectionArrayOrValuesAdder<S, P, Parent>;
+    moveWith<P extends any[] = DefaultArgs>(merge: (existing: any, incoming: any) => any): CollectionArrayOrValuesAdder<S, P, Parent>;
     readonly cacheWith: object;
     readonly schema: S;
     readonly key: string;
@@ -1099,7 +1099,7 @@ interface CollectionInterface<S extends PolymorphicInterface = any, Args extends
     /** Schema to move items between Collections (remove from old, add to new)
      * @see https://dataclient.io/rest/api/Collection#move
      */
-    move: CollectionArrayOrValuesAdder<S, Args, Parent>;
+    move: CollectionArrayOrValuesAdder<S, DefaultArgs, Parent>;
 }
 type CollectionFromSchema<S extends any[] | PolymorphicInterface = any, Args extends any[] = DefaultArgs, Parent = any> = CollectionInterface<S extends any[] ? Array$1<S[number]> : S, Args, Parent>;
 interface CollectionConstructor {
