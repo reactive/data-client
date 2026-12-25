@@ -318,6 +318,16 @@ export async function wrappedList() {
   });
   expectType<typeof wrapped.data.push>()(getObject.push.schema, true);
 
+  interface Wrapped {
+    data: typeof wrapped.data;
+    count: number;
+  }
+  const getInterface = new RestEndpoint({
+    path: '/todos',
+    schema: new schema.Object<Wrapped>(wrapped),
+  });
+  expectType<typeof wrapped.data.push>()(getInterface.push.schema, true);
+
   const getById = new RestEndpoint({
     path: '/todos',
     schema: { byId: new Collection(new schema.Values(Todo)), count: 0 },

@@ -27,4 +27,6 @@ that relied on the `any` result can get new type errors where it doesn't match t
 Collection in the response, the type is a union of both, though these endpoints use only
 [the first one](https://dataclient.io/rest/api/RestEndpoint#specialized-extenders).
 
-This also exports the `ExtractCollection` type, so libraries can emit declarations for functions that return these endpoints.
+New exports:
+
+- `ExtractCollection` type: lets libraries emit declarations for functions that return these endpoints

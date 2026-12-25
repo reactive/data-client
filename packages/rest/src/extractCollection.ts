@@ -42,7 +42,8 @@ type SchemaMembers<S> = {
 /** Replaces each wrapper in a union with the schemas inside it; Collections stay */
 type Unwrap<S> =
   S extends CollectionLike | Untyped ? S
-  : // wrappers like Object, Query and Lazy (Entity classes have a `prototype`)
+  : S extends schema.Object<infer T> ? SchemaMembers<T>
+  : // wrappers like Query and Lazy (Entity classes have a `prototype`)
   S extends { schema: infer Q; denormalize: any; prototype?: undefined } ? Q
   : S extends { [K: string]: unknown } ? SchemaMembers<S>
   : never;
@@ -50,7 +51,7 @@ type Unwrap<S> =
 /** Collections in a schema, up to eight wrappers deep.
  *
  * A union when there are several, as types can't tell which key comes first.
- * `any` when there are none, but an `any` member could hold one.
+ * `never` when there are none, or `any` if an `any` member could hold one.
  * Levels are written out because recursion never ends on self-referencing types.
  */
 export type ExtractCollection<S extends Schema | undefined> =

@@ -1557,7 +1557,7 @@ type SchemaMembers<S> = {
     [K in keyof S]: unknown extends S[K] ? Untyped : S[K] extends Schema ? S[K] : never;
 }[keyof S];
 /** Replaces each wrapper in a union with the schemas inside it; Collections stay */
-type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends {
+type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends Object$1<infer T> ? SchemaMembers<T> : S extends {
     schema: infer Q;
     denormalize: any;
     prototype?: undefined;
@@ -1567,7 +1567,7 @@ type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends {
 /** Collections in a schema, up to eight wrappers deep.
  *
  * A union when there are several, as types can't tell which key comes first.
- * `any` when there are none, but an `any` member could hold one.
+ * `never` when there are none, or `any` if an `any` member could hold one.
  * Levels are written out because recursion never ends on self-referencing types.
  */
 type ExtractCollection<S extends Schema | undefined> = Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<S>>>>>>>> extends (infer C) ? [
