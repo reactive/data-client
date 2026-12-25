@@ -1,6 +1,7 @@
 import { schema } from '@data-client/endpoint';
 import type { SnapshotInterface, Queryable } from '@data-client/endpoint';
 
+import { fillDeletedPk } from './fillDeletedPk.js';
 import {
   ResourceGenerics,
   ResourceOptions,
@@ -144,7 +145,7 @@ This warning will not show in production.`,
       // a `body` in the resource's options is for its other mutations
       body: undefined,
       name: getName('delete'),
-      // runs the resource's or Endpoint class's process(); an empty result becomes params
+      // runs the resource's or Endpoint class's process(), then lets the params say what it leaves out
       process(res: any, params: any) {
         res =
           res &&
@@ -154,7 +155,11 @@ This warning will not show in production.`,
             res,
             params,
           );
-        return res && Object.keys(res).length ? res : params;
+        return deletedItem(
+          this,
+          res && Object.keys(res).length ? res : undefined,
+          params,
+        );
       },
       getOptimisticResponse: optimistic ? (optimisticDelete as any) : undefined,
     }),
@@ -218,8 +223,23 @@ function optimisticPartial(schema: Queryable) {
     };
   };
 }
-function optimisticDelete(snap: SnapshotInterface, params: any) {
-  return params;
+type DeleteEndpoint = { schema?: unknown; path: string };
+function optimisticDelete(
+  this: DeleteEndpoint,
+  snap: SnapshotInterface,
+  params: any,
+) {
+  return deletedItem(this, undefined, params);
+}
+/** What identifies the item a delete removes; `response` is undefined when it says nothing */
+function deletedItem(
+  { schema, path }: DeleteEndpoint,
+  response: any,
+  params: any,
+) {
+  return schema instanceof Invalidate ?
+      fillDeletedPk(schema, path, response ?? {}, params)
+    : (response ?? params);
 }
 function ensurePojo(body: any) {
   return body instanceof FormData ?

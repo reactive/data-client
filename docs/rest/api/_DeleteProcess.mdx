@@ -1,7 +1,1 @@
-```ts
-(value, params) {
-  // the resource's or Endpoint class's process()
-  value = value && Object.keys(value).length && super.process(value, params);
-  return value && Object.keys(value).length ? value : params;
-},
-```
+adds the [url params the response leaves out](./resource.md#delete-response)

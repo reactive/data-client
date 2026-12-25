@@ -582,7 +582,9 @@ describe('resource()', () => {
       .delete(`/groups/five/users/6`)
       .reply(204)
       .delete(`/groups/five/users/7`)
-      .reply(200, { data: null });
+      .reply(200, { data: null })
+      .delete(`/groups/five/users/8`)
+      .reply(200, { data: [{ id: 5 }] });
     await expect(
       EnvelopeResource.delete({ group: 'five', id: '5' }),
     ).resolves.toEqual({ id: 5 });
@@ -593,6 +595,967 @@ describe('resource()', () => {
     await expect(
       EnvelopeResource.delete({ group: 'five', id: '7' }),
     ).resolves.toEqual({ group: 'five', id: '7' });
+    // so does an array, which has no members of the deleted entity
+    await expect(
+      EnvelopeResource.delete({ group: 'five', id: '8' }),
+    ).resolves.toEqual({ group: 'five', id: '8' });
+  });
+
+  /** What is left in the list after deleting with `params` */
+  async function listAfterDelete(
+    { getList, delete: del }: { getList: any; delete: any },
+    list: object[],
+    params: Record<string, string | number>,
+    ...listArgs: object[]
+  ): Promise<any[]> {
+    const { result, controller } = renderDataClient(
+      () => useSuspense(getList, ...listArgs) as any[],
+      {
+        initialFixtures: [
+          { endpoint: getList, args: listArgs, response: list },
+        ],
+      },
+    );
+    expect(result.current).toHaveLength(list.length);
+    await act(async () => {
+      await controller.fetch(del, params);
+    });
+    return result.current;
+  }
+
+  describe.each(['development', 'production'])('delete in %s', env => {
+    const originalEnv = process.env.NODE_ENV;
+    beforeEach(() => {
+      process.env.NODE_ENV = env;
+    });
+    afterEach(() => {
+      process.env.NODE_ENV = originalEnv;
+    });
+
+    class Member extends Entity {
+      group = '';
+      id = '';
+
+      pk() {
+        return `${this.group},${this.id}`;
+      }
+    }
+
+    it.each([
+      ['no pk', { message: 'User deleted' }],
+      ['part of the pk', { id: '5', message: 'User deleted' }],
+      ['the full pk', { group: 'five', id: '5' }],
+      ['a string', 'User deleted'],
+      ['the remaining list', [{ group: 'five', id: '6' }]],
+    ])(
+      'removes the entity from lists when the body has %s',
+      async (_, body) => {
+        const MemberResource = resource({ path, schema: Member });
+        mynock.delete(`/groups/five/users/5`).reply(200, JSON.stringify(body));
+        const list = [
+          { group: 'five', id: '5' },
+          { group: 'five', id: '6' },
+        ];
+        expect(
+          await listAfterDelete(MemberResource, list, list[0], {
+            group: 'five',
+          }),
+        ).toMatchObject([{ id: '6' }]);
+      },
+    );
+  });
+
+  it.each([
+    [[new schema.Invalidate(User)], [{ id: 5 }, { id: 6 }]],
+    [{ user: new schema.Invalidate(User) }, { user: { id: 5 } }],
+  ])(
+    'delete with a schema other than Invalidate keeps the body as is',
+    async (deleteSchema, body) => {
+      mynock.delete(`/groups/five/users/5`).times(2).reply(200, body);
+      const params = { group: 'five', id: '5' };
+      await expect(
+        UserResource.delete.extend({ schema: deleteSchema })(params),
+      ).resolves.toEqual(body);
+      await expect(
+        resource({ path, schema: deleteSchema }).delete(params),
+      ).resolves.toEqual(body);
+    },
+  );
+
+  describe('delete identifies the item', () => {
+    class Item extends Entity {
+      id = '';
+      type = '';
+    }
+    const message = { message: 'Deleted' };
+    const items = [{ id: '5' }, { id: '6' }];
+    let errorSpy: jest.SpyInstance;
+    beforeEach(() => {
+      errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
+    });
+    afterEach(() => {
+      errorSpy.mockRestore();
+    });
+
+    it.each([
+      ['a null pk', { id: null, message: 'Deleted' }, { id: '5' }],
+      ['a string', 'Deleted', { id: '5' }],
+      ['a message', message, { id: '5', ...message }],
+      ['another pk', { id: '6' }, { id: '6' }],
+    ])('when the body has %s', async (_, body, resolved) => {
+      const ItemResource = resource({
+        path: 'http\\://test.com/items/:id',
+        schema: Item,
+      });
+      mynock.delete(`/items/5`).times(2).reply(200, JSON.stringify(body));
+      await expect(ItemResource.delete({ id: '5' })).resolves.toMatchObject(
+        resolved,
+      );
+      expect(
+        await listAfterDelete(ItemResource, items, { id: '5' }),
+      ).toMatchObject([{ id: resolved.id === '5' ? '6' : '5' }]);
+    });
+
+    it('resolves to the params when the body is empty', async () => {
+      class ItemByArgs extends Entity {
+        id?: string = undefined;
+
+        pk(_parent?: any, _key?: string, args?: readonly any[]) {
+          return this.id ?? args?.[0]?.id;
+        }
+      }
+      mynock.delete(`/items/5`).times(2).reply(204);
+      await expect(
+        resource({
+          path: 'http\\://test.com/items/:id',
+          schema: ItemByArgs,
+        }).delete({ id: '5' }),
+      ).resolves.toEqual({ id: '5' });
+      await expect(
+        resource({
+          path: 'http\\://test.com/items/:itemId',
+          schema: Item,
+        }).delete({ itemId: '5' }),
+      ).resolves.toEqual({ itemId: '5' });
+    });
+
+    it('not by a string, which may be a message', async () => {
+      const ItemResource = resource({
+        path: 'http\\://test.com/items/:itemId',
+        schema: Item,
+      });
+      const list = [{ id: '5' }, { id: 'OK' }];
+      mynock.delete(`/items/5`).reply(200, '"OK"');
+      expect(
+        await listAfterDelete(ItemResource, list, { itemId: '5' }),
+      ).toMatchObject(list);
+    });
+
+    it('when an optional param after it is left out', async () => {
+      const ItemResource = resource({
+        path: 'http\\://test.com/items/:id{/:revision}',
+        schema: Item,
+      });
+      mynock.delete(`/items/5`).reply(200, message);
+      expect(
+        await listAfterDelete(
+          {
+            getList: ItemResource.getList.extend({
+              path: 'http\\://test.com/items',
+            }),
+            delete: ItemResource.delete,
+          },
+          items,
+          { id: '5' },
+        ),
+      ).toMatchObject([{ id: '6' }]);
+    });
+
+    it('when delete is extended with an equivalent schema', async () => {
+      const ItemResource = resource({
+        path: 'http\\://test.com/items/:id',
+        schema: Item,
+      }).extend({ delete: { schema: new schema.Invalidate(Item) } });
+      mynock.delete(`/items/5`).reply(200, message);
+      expect(
+        await listAfterDelete(ItemResource, items, { id: '5' }),
+      ).toMatchObject([{ id: '6' }]);
+    });
+
+    it.each([
+      ['path', '/groups/:group/users/:id', '/groups/five/users/5'],
+      ['query', '/users/:id', '/users/5?group=five'],
+    ])(
+      "when process() can't handle a %s param",
+      async (_, strictPath, requested) => {
+        class Strict extends Item {
+          static process(value: any): any {
+            if ('group' in value) throw new Error('unknown member: group');
+            // undefined is how process() says the entity was deleted
+            return value.deleted ? undefined : { ...value };
+          }
+        }
+        const StrictResource = resource({
+          path: `http\\://test.com${strictPath}`,
+          searchParams: {} as { group?: string },
+          schema: Strict,
+        });
+        mynock.delete(requested).reply(200, { id: '5', deleted: true });
+        expect(
+          await listAfterDelete(
+            {
+              getList: StrictResource.getList,
+              delete: StrictResource.delete.extend({
+                searchParams: {} as { group?: string },
+              }),
+            },
+            items,
+            { group: 'five', id: '5' },
+            { group: 'five' },
+          ),
+        ).toMatchObject([{ id: '6' }]);
+      },
+    );
+
+    it('when process() changes the response in place', async () => {
+      class Mongo extends Item {
+        static process(value: any): any {
+          value.id = value._id;
+          delete value._id;
+          return value;
+        }
+      }
+      const MongoResource = resource({
+        path: 'http\\://test.com/items/:id',
+        schema: Mongo,
+      });
+      mynock.delete(`/items/5`).reply(200, { _id: '5' });
+      expect(
+        await listAfterDelete(MongoResource, [{ _id: '5' }, { _id: '6' }], {
+          id: '5',
+        }),
+      ).toMatchObject([{ id: '6' }]);
+    });
+
+    describe("not by a parent's id in the url", () => {
+      class Comment extends Entity {
+        id?: string = undefined;
+        commentId?: string = undefined;
+
+        pk() {
+          return this.id ?? this.commentId;
+        }
+      }
+      const CommentResource = resource({
+        path: 'http\\://test.com/posts/:id/comments/:commentId',
+        schema: Comment,
+      });
+      const params = { id: '6', commentId: '5' };
+
+      it.each([
+        ['nothing of it', message, ['5', '6']],
+        ['the pk', { commentId: '5' }, ['6']],
+      ])(
+        'when pk() reads its parent, and the body has %s',
+        async (_, body, left) => {
+          class ParentComment extends Entity {
+            commentId = '';
+
+            pk(parent?: any) {
+              return parent?.id ?? this.commentId;
+            }
+          }
+          const ParentResource = resource({
+            path: CommentResource.delete.path,
+            schema: ParentComment,
+          });
+          mynock.delete(`/posts/6/comments/5`).reply(200, body);
+          expect(
+            await listAfterDelete(
+              ParentResource,
+              [{ commentId: '5' }, { commentId: '6' }],
+              params,
+              { id: '6' },
+            ),
+          ).toMatchObject(left.map(commentId => ({ commentId })));
+        },
+      );
+
+      it('when the body has the pk', async () => {
+        mynock.delete(`/posts/6/comments/5`).reply(200, { commentId: '5' });
+        expect(
+          await listAfterDelete(CommentResource, items, params, { id: '6' }),
+        ).toMatchObject([{ id: '6' }]);
+      });
+
+      it.each([
+        ['converts to a number', 5, (id: any) => `${BigInt(id)}`],
+        ['converts to a number', -5, (id: any) => `${BigInt(id)}`],
+        [
+          'needs as a number',
+          5,
+          (id: any) => {
+            if (!Number.isInteger(id)) throw new Error('not a number');
+            return id;
+          },
+        ],
+      ])(
+        'when the body has the pk, which process() %s (%s)',
+        async (_, commentId, convert) => {
+          class StrictComment extends Comment {
+            static process(value: any): any {
+              return { ...value, commentId: convert(value.commentId) };
+            }
+          }
+          const StrictResource = resource({
+            path: CommentResource.delete.path,
+            schema: StrictComment,
+          });
+          const list = [
+            { id: `${commentId}`, commentId },
+            { id: '6', commentId: 6 },
+          ];
+          for (const param of [commentId, `${commentId}`]) {
+            mynock
+              .delete(`/posts/6/comments/${commentId}`)
+              .reply(200, { commentId });
+            expect(
+              await listAfterDelete(
+                StrictResource,
+                list,
+                { id: '6', commentId: param },
+                { id: '6' },
+              ),
+            ).toMatchObject([{ id: '6' }]);
+          }
+        },
+      );
+
+      it.each([
+        ['only a message', 200, message, CommentResource],
+        ['nothing', 204, undefined, CommentResource],
+        [
+          'only a message, with the path from extend()',
+          200,
+          message,
+          resource({
+            path: 'http\\://test.com/comments/:id',
+            schema: Comment,
+          }).extend({ delete: { path: CommentResource.delete.path } }),
+        ],
+      ])('when the body has %s', async (_, status, body, { delete: del }) => {
+        mynock.delete(`/posts/6/comments/5`).reply(status, body);
+        expect(
+          await listAfterDelete(
+            { getList: CommentResource.getList, delete: del },
+            items,
+            params,
+            { id: '6' },
+          ),
+        ).toMatchObject(items);
+        // nothing says which comment it was, so development reports it
+        expect(errorSpy).toHaveBeenCalledWith(
+          expect.objectContaining({
+            message: expect.stringContaining('Missing usable primary key'),
+          }),
+        );
+      });
+    });
+
+    it.each([
+      ["not by a parent's id in the url", message, ['8', '5']],
+      ['by its own id in the body', { id: '5' }, ['8']],
+    ])('%s, when the pk also has a query param', async (_, body, left) => {
+      class TenantComment extends Item {
+        tenant = '';
+
+        pk() {
+          return `${this.tenant},${this.id}`;
+        }
+      }
+      const TenantResource = resource({
+        path: 'http\\://test.com/posts/:id/comments/:commentId',
+        searchParams: {} as { tenant: string },
+        schema: TenantComment,
+      });
+      const list = [
+        { id: '8', tenant: 'acme' },
+        { id: '5', tenant: 'acme' },
+      ];
+      mynock
+        .delete(`/posts/8/comments/5`)
+        .query({ tenant: 'acme' })
+        .reply(200, body);
+      const del = TenantResource.delete.extend({
+        searchParams: {} as { tenant: string },
+      });
+      expect(
+        await listAfterDelete(
+          { getList: TenantResource.getList, delete: del },
+          list,
+          { id: '8', commentId: '5', tenant: 'acme' },
+          { id: '8', tenant: 'acme' },
+        ),
+      ).toMatchObject(left.map(id => ({ id, tenant: 'acme' })));
+    });
+
+    it.each([
+      ['5-title', /^\d+/],
+      ['title-5', /\d+$/],
+      ['post-5-title', /\d+/],
+      ['título-5-ñ', /\d+/],
+    ])(
+      'when the pk has a parent and part of the param (%s)',
+      async (id, re) => {
+        class Post extends Entity {
+          group = '';
+          id = '';
+
+          pk() {
+            return `${this.group},${this.id.match(re)?.[0]}`;
+          }
+        }
+        const PostResource = resource({
+          path: 'http\\://test.com/groups/:group/posts/:id',
+          schema: Post,
+        });
+        mynock
+          .delete(`/groups/five/posts/${encodeURIComponent(id)}`)
+          .reply(204);
+        const group = 'five';
+        expect(
+          await listAfterDelete(
+            PostResource,
+            [
+              { group, id: '5' },
+              { group, id: '6' },
+            ],
+            { group, id },
+            { group },
+          ),
+        ).toMatchObject([{ id: '6' }]);
+      },
+    );
+
+    it('when the pk has a parent and an id that is only punctuation', async () => {
+      class Tag extends Entity {
+        group = '';
+        id = '';
+
+        pk() {
+          return `${this.group},${this.id}`;
+        }
+      }
+      const TagResource = resource({
+        path: 'http\\://test.com/groups/:group/tags/:id',
+        schema: Tag,
+      });
+      mynock.delete(`/groups/five/tags/_`).reply(204);
+      const group = 'five';
+      expect(
+        await listAfterDelete(
+          TagResource,
+          [
+            { group, id: '_' },
+            { group, id: '6' },
+          ],
+          { group, id: '_' },
+          { group },
+        ),
+      ).toMatchObject([{ id: '6' }]);
+    });
+
+    it.each([
+      ['uppercase ids', 'ABC-5', /^[A-Z]+-\d+$/, 204, undefined],
+      ['ids above 0', '1', /^[1-9]\d*$/, 200, '"Deleted"'],
+      ['its own id, and the body is a string', '1', /^1$/, 200, '"Deleted"'],
+    ])(
+      "not by a parent's id, when process() only takes %s",
+      async (_, commentId, format, status, body) => {
+        class Comment extends Item {
+          static process(value: any): any {
+            if (value.commentId && !format.test(value.commentId))
+              throw new Error('unknown id');
+            return { ...value };
+          }
+        }
+        const CommentResource = resource({
+          path: 'http\\://test.com/posts/:id/comments/:commentId',
+          schema: Comment,
+        });
+        mynock.delete(`/posts/6/comments/${commentId}`).reply(status, body);
+        expect(
+          await listAfterDelete(
+            CommentResource,
+            items,
+            { id: '6', commentId },
+            { id: '6' },
+          ),
+        ).toMatchObject(items);
+      },
+    );
+
+    it.each([
+      [1735689600000, 1735776000000, 86400000],
+      ['1735689600000', 1735776000000, 86400000],
+      [0, 100, 100],
+      [20, 100, 100],
+    ])(
+      'when the pk has a parent and a rounded param (%p)',
+      async (offset, other, size) => {
+        class Page extends Entity {
+          book = '';
+          offset = 0;
+
+          pk() {
+            if (this.offset == null) return undefined;
+            return `${this.book},${Math.floor(Number(this.offset) / size)}`;
+          }
+        }
+        const PageResource = resource({
+          path: 'http\\://test.com/books/:book/pages/:offset',
+          schema: Page,
+        });
+        mynock.delete(`/books/a/pages/${offset}`).reply(204);
+        const book = 'a';
+        expect(
+          await listAfterDelete(
+            PageResource,
+            [
+              { book, offset: +offset },
+              { book, offset: other },
+            ],
+            { book, offset },
+            { book },
+          ),
+        ).toMatchObject([{ offset: other }]);
+      },
+    );
+
+    it("when the body is empty and process() only takes the item's own id", async () => {
+      class Member extends Entity {
+        group = '';
+        id = '';
+
+        pk() {
+          return `${this.group},${this.id}`;
+        }
+
+        static process(value: any): any {
+          if (!['5', '6'].includes(value.id)) throw new Error('unknown id');
+          return { ...value };
+        }
+      }
+      const MemberResource = resource({
+        path: 'http\\://test.com/groups/:group/members/:id',
+        schema: Member,
+      });
+      mynock.delete(`/groups/five/members/5`).reply(204);
+      const group = 'five';
+      expect(
+        await listAfterDelete(
+          MemberResource,
+          items.map(item => ({ group, ...item })),
+          { group, id: '5' },
+          { group },
+        ),
+      ).toMatchObject([{ id: '6' }]);
+    });
+
+    it('when only the query has the pk', async () => {
+      const ItemResource = resource({
+        path: 'http\\://test.com/orgs/:org/items/:id',
+        schema: Item,
+      });
+      mynock.delete(`/orgs/1/items`).query({ id: '5' }).reply(200, message);
+      expect(
+        await listAfterDelete(
+          {
+            getList: ItemResource.getList,
+            delete: ItemResource.delete.extend({
+              path: 'http\\://test.com/orgs/:org/items',
+              searchParams: {} as { id: string },
+            }),
+          },
+          items,
+          { org: '1', id: '5' },
+          { org: '1' },
+        ),
+      ).toMatchObject([{ id: '6' }]);
+    });
+
+    it("not by a parent's id in the url, when optimistic", async () => {
+      const PhotoResource = resource({
+        path: 'http\\://test.com/albums/:id/photos/:name',
+        schema: Item,
+        optimistic: true,
+      });
+      mynock.delete(`/albums/6/photos/beach`).delay(50).reply(200, { id: '5' });
+      const { result, controller } = renderDataClient(
+        () => useSuspense(PhotoResource.getList, { id: '6' }),
+        {
+          initialFixtures: [
+            {
+              endpoint: PhotoResource.getList,
+              args: [{ id: '6' }],
+              response: items,
+            },
+          ],
+        },
+      );
+      let response: any;
+      act(() => {
+        response = controller.fetch(PhotoResource.delete, {
+          id: '6',
+          name: 'beach',
+        });
+      });
+      expect(result.current).toMatchObject(items);
+      await act(() => response);
+      expect(result.current).toMatchObject([{ id: '6' }]);
+    });
+
+    describe('of a Union', () => {
+      class Post extends Item {}
+      class Link extends Item {}
+      const union = new Union({ post: Post, link: Link }, 'type');
+      const FeedResource = resource({
+        path: 'http\\://test.com/feed/:id',
+        schema: union,
+      });
+      const feed = [
+        { id: '5', type: 'post' },
+        { id: '6', type: 'link' },
+      ];
+
+      it.each([
+        ['only a message', 200, message],
+        ['nothing', 204, undefined],
+        ['a string', 200, '"Deleted"'],
+      ])('when the body has %s', async (_, status, body) => {
+        mynock.delete(`/feed/6`).reply(status, body);
+        expect(
+          await listAfterDelete(FeedResource, feed, { id: '6' }),
+        ).toMatchObject([{ id: '5' }]);
+      });
+
+      it.each([
+        ['only a message', 200, message],
+        ['nothing', 204, undefined],
+      ])(
+        'when the body has %s and pk() falls back to the args',
+        async (_, status, body) => {
+          const byArgs = (Base: typeof Item) =>
+            class extends Base {
+              pk(_parent?: any, _key?: string, args?: readonly any[]) {
+                return this.id ?? args?.[0]?.id;
+              }
+            };
+          class PostByArgs extends byArgs(Post) {}
+          class LinkByArgs extends byArgs(Link) {}
+          const ArgsResource = resource({
+            path: FeedResource.delete.path,
+            schema: new Union({ post: PostByArgs, link: LinkByArgs }, 'type'),
+          });
+          mynock.delete(`/feed/6`).reply(status, body);
+          expect(
+            await listAfterDelete(ArgsResource, feed, { id: '6' }),
+          ).toMatchObject([{ id: '5' }]);
+        },
+      );
+
+      describe("not by a parent's id that only some types take from the url", () => {
+        class PostByArgs extends Post {
+          pk(_parent?: any, _key?: string, args?: readonly any[]) {
+            return this.id ?? args?.[0]?.id;
+          }
+        }
+        class Reply extends Entity {
+          entryId = '';
+          type = '';
+
+          pk() {
+            return this.entryId;
+          }
+        }
+        const list = [
+          { id: '8', type: 'post' },
+          { id: '5', type: 'post' },
+          { entryId: '6', type: 'reply' },
+        ];
+
+        it.each([
+          ['only a message', 'the response', 200, message, Post],
+          ['only a message', 'the args too', 200, message, PostByArgs],
+          ['nothing', 'the args too', 204, undefined, PostByArgs],
+        ])(
+          'when the body has %s and pk() reads %s',
+          async (_, __, status, body, post) => {
+            const EntryResource = resource({
+              path: 'http\\://test.com/posts/:id/entries/:entryId',
+              schema: new Union({ post, reply: Reply }, 'type'),
+            });
+            mynock.delete(`/posts/8/entries/5`).reply(status, body);
+            expect(
+              await listAfterDelete(
+                EntryResource,
+                list,
+                { id: '8', entryId: '5' },
+                { id: '8' },
+              ),
+            ).toMatchObject(list);
+          },
+        );
+      });
+
+      it.each([true, false])(
+        "not by a parent's id when process() rejects another item id (optimistic: %p)",
+        async optimistic => {
+          const uuid = (end: number) =>
+            `123e4567-e89b-42d3-a456-42661417400${end}`;
+          class StrictPost extends Post {
+            static process(value: any): any {
+              if ('entryId' in value && !/^.{14}4.{21}$/.test(value.entryId))
+                throw new Error('not a v4 UUID');
+              return { ...value };
+            }
+          }
+          class Reply extends Entity {
+            entryId = '';
+            type = '';
+
+            pk() {
+              return this.entryId;
+            }
+          }
+          const EntryResource = resource({
+            path: 'http\\://test.com/posts/:id/entries/:entryId',
+            schema: new Union({ post: StrictPost, reply: Reply }, 'type'),
+            optimistic,
+          });
+          const list = [
+            { id: uuid(1), type: 'post' },
+            { id: uuid(2), type: 'post' },
+            { entryId: uuid(3), type: 'reply' },
+          ];
+          const params = { id: uuid(1), entryId: uuid(2) };
+          mynock.delete(`/posts/${uuid(1)}/entries/${uuid(2)}`).reply(204);
+          expect(
+            await listAfterDelete(EntryResource, list, params, {
+              id: uuid(1),
+            }),
+          ).toMatchObject(list);
+          if (optimistic)
+            expect(
+              (EntryResource.delete as any).getOptimisticResponse({}, params),
+            ).toEqual({});
+        },
+      );
+
+      it('by the url when another type needs more than the url has', async () => {
+        class Reading extends Item {
+          sensor = '';
+
+          pk() {
+            return this.sensor && `${this.sensor},${this.id}`;
+          }
+        }
+        const SensorFeedResource = resource({
+          path: 'http\\://test.com/feed/:id',
+          schema: new Union({ post: Post, reading: Reading }, 'type'),
+        });
+        const list = [
+          { id: '5', type: 'post' },
+          { id: '5', sensor: 'a', type: 'reading' },
+        ];
+        mynock.delete(`/feed/5`).reply(200, message);
+        expect(
+          await listAfterDelete(SensorFeedResource, list, { id: '5' }),
+        ).toMatchObject([list[1]]);
+      });
+
+      it.each([
+        ['nothing', 204, undefined],
+        ['the pk without the type', 200, { id: '5' }],
+      ])(
+        'by the type in the url when the body has %s',
+        async (_, status, body) => {
+          const TypedResource = resource({
+            path: 'http\\://test.com/feed/:type/:id',
+            schema: new Union({ post: Post, link: Link }, (value: any) =>
+              value.type.toLowerCase(),
+            ),
+          });
+          mynock.delete(`/feed/LINK/5`).reply(status, body);
+          expect(
+            await listAfterDelete(
+              {
+                getList: FeedResource.getList,
+                delete: TypedResource.delete,
+              },
+              [feed[0], { id: '5', type: 'link' }],
+              { type: 'LINK', id: '5' },
+            ),
+          ).toMatchObject([feed[0]]);
+        },
+      );
+    });
+  });
+
+  // `userId` is in the params, and would make the item Personal
+  describe('delete does not let params pick the entity type', () => {
+    class Shared extends Entity {
+      id = '';
+    }
+    class Personal extends Shared {
+      userId = '';
+    }
+    const types = { shared: Shared, personal: Personal };
+    const classify = (item: any) => (item.userId ? 'personal' : 'shared');
+    const unionPath = 'http\\://test.com/users/:userId/items/:id' as const;
+    const UnionResource = resource({
+      path: unionPath,
+      schema: new Union(types, classify),
+    });
+
+    it.each([
+      ['a Union', UnionResource],
+      [
+        'a Union with process()',
+        resource({
+          path: unionPath,
+          schema: Object.assign(new Union(types, classify), {
+            process: (value: unknown) => value,
+          }),
+        }),
+      ],
+      [
+        'an overridden polymorphic schema',
+        resource({ path: unionPath, schema: Shared }).extend({
+          delete: { schema: new schema.Invalidate(types, classify) },
+        }),
+      ],
+    ])('of %s', async (_, { delete: del }) => {
+      mynock.delete(`/users/8/items/5`).reply(200, { id: '5' });
+      expect(
+        await listAfterDelete(
+          { getList: UnionResource.getList, delete: del },
+          [{ id: '5' }, { id: '5', userId: '8' }],
+          { userId: '8', id: '5' },
+          { userId: '8' },
+        ),
+      ).toEqual([Personal.fromJS({ id: '5', userId: '8' })]);
+    });
+
+    it.each([
+      ['nothing', 204, undefined],
+      ['only a message', 200, { message: 'Deleted' }],
+    ])(
+      'unless pk() took the pk from the params, when the body has %s',
+      async (_, status, body) => {
+        class SharedByArgs extends Entity {
+          id?: string = undefined;
+          tenant?: string = undefined;
+
+          pk(_parent?: any, _key?: string, args?: readonly any[]) {
+            return `${this.tenant ?? args?.[0]?.tenant},${this.id ?? args?.[0]?.id}`;
+          }
+        }
+        class PersonalByArgs extends SharedByArgs {
+          userId = '';
+        }
+        const ArgsResource = resource({
+          path: 'http\\://test.com/:tenant/users/:userId/items/:id',
+          schema: new Union(
+            { shared: SharedByArgs, personal: PersonalByArgs },
+            classify,
+          ),
+        });
+        const params = { tenant: 'acme', userId: '8', id: '5' };
+        mynock.delete(`/acme/users/8/items/5`).reply(status, body);
+        expect(
+          await listAfterDelete(
+            ArgsResource,
+            [{ tenant: 'acme', id: '5' }, params],
+            params,
+            { tenant: 'acme', userId: '8' },
+          ),
+        ).toEqual([SharedByArgs.fromJS({ tenant: 'acme', id: '5' })]);
+      },
+    );
+
+    it.each([
+      [
+        'needs the params',
+        'id',
+        (item: any, params: any) =>
+          params?.tenant && item.id ? `${params.tenant},${item.id}` : undefined,
+      ],
+      [
+        'falls back to the params',
+        'id',
+        (item: any, params: any) => item.id || params?.id,
+      ],
+      [
+        'falls back to a param with another name',
+        'itemId',
+        (item: any, params: any) => item.id || params?.itemId,
+      ],
+      [
+        'needs one param and falls back to another',
+        'id',
+        (item: any, params: any) => {
+          const id = item.id || params?.id;
+          return params?.tenant && id ? `${params.tenant},${id}` : undefined;
+        },
+      ],
+    ])('when pk() %s', async (_, idParam, getPk) => {
+      class SharedByArgs extends Shared {
+        pk(_parent?: any, _key?: string, args?: readonly any[]) {
+          return getPk(this, args?.[0]);
+        }
+      }
+      class PersonalByArgs extends SharedByArgs {
+        userId = '';
+      }
+      const ArgsResource = resource({
+        path: `http\\://test.com/:tenant/users/:userId/items/:${idParam}`,
+        schema: new Union(
+          { shared: SharedByArgs, personal: PersonalByArgs },
+          classify,
+        ),
+      });
+      // the server may repeat some of the params
+      for (const body of [{ id: '5' }, { id: '5', tenant: 'acme' }]) {
+        mynock.delete(`/acme/users/8/items/5`).reply(200, body);
+        expect(
+          await listAfterDelete(
+            ArgsResource,
+            [{ id: '5' }, { id: '5', userId: '8' }],
+            { tenant: 'acme', userId: '8', [idParam]: '5' },
+            { tenant: 'acme', userId: '8' },
+          ),
+        ).toEqual([PersonalByArgs.fromJS({ id: '5', userId: '8' })]);
+      }
+    });
+
+    it.each([
+      ['no', { message: 'Deleted' }],
+      ['a null', { id: null }],
+    ])(
+      'unless the body has %s pk, so it describes no entity',
+      async (_, body) => {
+        mynock.delete(`/users/8/items/5`).reply(200, JSON.stringify(body));
+        expect(
+          await listAfterDelete(
+            UnionResource,
+            [{ id: '5', userId: '8' }, { id: '6' }],
+            { userId: '8', id: '5' },
+            { userId: '8' },
+          ),
+        ).toEqual([Shared.fromJS({ id: '6' })]);
+      },
+    );
   });
 
   it('UserResource.get should work', async () => {
