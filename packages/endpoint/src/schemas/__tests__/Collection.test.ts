@@ -1520,7 +1520,7 @@ describe(`${schema.Collection.name} normalization`, () => {
           `not added to any [Capped-${method}] list`,
         );
         expect(warnSpy.mock.calls[0][0]).toContain(
-          "nonFilterArgumentKeys: ['limit', 'skip']",
+          "nonFilterArgumentKeys, like ['limit', 'skip']",
         );
       },
     );
@@ -1531,7 +1531,7 @@ describe(`${schema.Collection.name} normalization`, () => {
       expect(create(list.push, [{}])).toEqual([1]);
       expect(warnSpy.mock.calls[0][0]).toContain("fetched with 'limit', which");
       expect(warnSpy.mock.calls[0][0]).toContain(
-        "nonFilterArgumentKeys: ['limit', 'orderBy']",
+        "nonFilterArgumentKeys, like ['limit', 'orderBy']",
       );
 
       const suggested = setup('SortedSuggested', storedArgs, {
@@ -1597,6 +1597,46 @@ describe(`${schema.Collection.name} normalization`, () => {
         ),
       };
       normalize(list.push, { id: '2', type: 'bug' }, [{}], state);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('should store the item without warning when the arg is a getter', () => {
+      class Product extends IDEntity {
+        details = undefined as any;
+        get category() {
+          return this.details.category;
+        }
+
+        static key = 'GetterProduct';
+      }
+      const list = new Collection([Product]);
+      const state = {
+        ...initialState,
+        ...normalize(list, [], [{ category: 1 }], initialState),
+      };
+      const { entities } = normalize(
+        list.push,
+        { id: '1', details: { category: 1 } },
+        [{}],
+        state,
+      );
+      expect(entities.GetterProduct?.['1']).toBeDefined();
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('should warn once for the same args stored in another order', () => {
+      const lists = [{ limit: 5 }, { skip: 0 }];
+      const { list, create } = setup('Reordered', lists);
+      create(list.push, [{}]);
+      const reversed = setup('Reordered', [...lists].reverse());
+      reversed.create(reversed.list.push, [{}]);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not warn when nothing is created', () => {
+      const { list, create } = setup('Empty', [{ limit: 5 }]);
+      expect(create(list.push, [{}], [])).toEqual([1]);
+      expect(create(list.push, [{}], [null])).toEqual([1]);
       expect(warnSpy).not.toHaveBeenCalled();
     });
 

@@ -335,8 +335,8 @@ const getItems = new RestEndpoint({
 });
 ```
 
-New items then join the stored list of _every_ `skip` and `limit`, so do this when the app shows one capped list. In
-numbered pages, a new item shifts every page: refetch them with [Controller.expireAll()](https://dataclient.io/docs/api/Controller#expireAll) instead. To append
+New items then join the stored list of _every_ `skip` and `limit`, so do this when the app shows one capped list, which can
+then grow past `limit` until its next fetch. In numbered pages, a new item shifts every page: refetch them with [Controller.expireAll()](https://dataclient.io/docs/api/Controller#expireAll) instead. To append
 pages to one list, use [paginationField](https://dataclient.io/rest/api/RestEndpoint#paginationfield).
 
 By default, arguments that start with `order` are non-filter. This option replaces that default, so include them if the

@@ -422,17 +422,20 @@ function normalizeCreate(
   const targetCollection =
     deletedRefs.length ? CreateDropper(this, deletedRefs) : this;
   const entities = delegate.getEntities(this.key);
+  let joined = false;
   if (entities)
     for (const collectionKey of entities.keys()) {
       if (!filterCollections(JSON.parse(collectionKey))) continue;
+      if (process.env.NODE_ENV !== 'production') joined = true;
       delegate.mergeEntity(targetCollection, collectionKey, normalizedValue);
     }
   if (
     process.env.NODE_ENV !== 'production' &&
+    !joined &&
     entities &&
     this.mergeWithStore !== removeWithStore
   )
-    warnIfJoinedNone(this, entities.keys(), filterCollections, args, input);
+    warnJoinedNone(this, entities.keys(), filterCollections, args, input);
   return normalizedValue as any;
 }
 
@@ -445,7 +448,7 @@ const warnedJoinedNone = /* @__PURE__ */ new Set<string>();
  * they are no field of the item. Any other mismatch means the item belongs elsewhere.
  * Warns once per set of args, as optimistic creates normalize again on every store change.
  */
-function warnIfJoinedNone(
+function warnJoinedNone(
   collection: CollectionSchema<any, any>,
   collectionKeys: Iterable<string>,
   filterCollections: (collectionKey: Record<string, string>) => boolean,
@@ -458,26 +461,29 @@ function warnIfJoinedNone(
     (CollectionSchema.prototype as any).createCollectionFilter
   )
     return;
-  const storedLists: Record<string, string>[] = Array.from(
-    collectionKeys,
-    collectionKey => JSON.parse(collectionKey),
-  );
-  if (storedLists.some(storedArgs => filterCollections(storedArgs))) return;
+  const items = Object.values(input).filter(item => item != null);
+  if (!items.length) return;
 
   const { schema: members, isSingleSchema } = collection.schema;
   const memberSchemas: any[] =
     isSingleSchema ? [members] : Object.values(members);
-  const knownValues = [
-    args[0],
-    args[1],
+  const withFields = [
     ...memberSchemas.map(schema => schema.defaults),
-    ...Object.values(input),
+    ...items,
   ];
   const isIgnored = (key: string): boolean =>
     (collection as any).nonFilterArgumentKeys(key);
   const isKnown = (key: string) =>
-    isIgnored(key) || knownValues.some(values => values?.[key] !== undefined);
+    isIgnored(key) ||
+    args[0]?.[key] !== undefined ||
+    args[1]?.[key] !== undefined ||
+    // `in`, as reading a getter can throw on the empty defaults
+    withFields.some(fields => Object(fields) === fields && key in fields);
 
+  const storedLists: Record<string, string>[] = Array.from(
+    collectionKeys,
+    collectionKey => JSON.parse(collectionKey),
+  );
   const unknown = new Set<string>();
   for (const storedArgs of storedLists) {
     const listUnknown = Object.keys(storedArgs).filter(key => !isKnown(key));
@@ -490,7 +496,7 @@ function warnIfJoinedNone(
 
   const quote = (keys: Iterable<string>) =>
     Array.from(keys, key => `'${key}'`).join(', ');
-  const names = quote(unknown);
+  const names = quote([...unknown].sort());
   const warningId = `${collection.key} ${names}`;
   if (warnedJoinedNone.has(warningId)) return;
   warnedJoinedNone.add(warningId);
@@ -503,8 +509,8 @@ function warnIfJoinedNone(
     `A created item was not added to any ${collection.key} list.
 The stored lists were fetched with ${names}, which neither the create request nor the item has.
 
-If these only limit or sort the list, set nonFilterArgumentKeys: [${quote(nonFilterKeys)}]
-If they choose which items the list holds, send them with the create, or refetch with controller.expireAll()
+If these only limit or sort the list, add them to nonFilterArgumentKeys, like [${quote(nonFilterKeys)}]
+If they choose which items the list holds, send them with the create, or refetch with controller.expireAll(getList)
 https://dataclient.io/rest/api/Collection#nonFilterArgumentKeys
 
 This warning will not show in production.`,
