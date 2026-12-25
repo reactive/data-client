@@ -862,7 +862,7 @@ describe('resource()', () => {
       it('when the body has the pk, which process() needs', async () => {
         class StrictComment extends Comment {
           static process(value: any): any {
-            return { ...value, commentId: value.commentId.toString() };
+            return { ...value, commentId: `${BigInt(value.commentId)}` };
           }
         }
         const StrictResource = resource({
@@ -944,7 +944,7 @@ describe('resource()', () => {
           { id: '8', commentId: '5', tenant: 'acme' },
           { id: '8', tenant: 'acme' },
         ),
-      ).toMatchObject(left.map(id => ({ id })));
+      ).toMatchObject(left.map(id => ({ id, tenant: 'acme' })));
     });
 
     it('when only the query has the pk', async () => {
