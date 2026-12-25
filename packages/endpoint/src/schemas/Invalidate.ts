@@ -114,17 +114,17 @@ export default class Invalidate<
     key: string | undefined,
     delegate: INormalizeDelegate,
   ): { type: string; pk: string } | undefined {
-    const pkOfType = (type: string, args: readonly any[]) =>
+    const pkOfType = (type: string, value: any, args: readonly any[]) =>
       pkGiven(
         this.schema[type],
         // process() may change its input, which other types have still to read
-        typeof input === 'object' ? { ...input } : input,
+        typeof value === 'object' ? { ...value } : value,
         parent,
         key,
         args,
       );
     const candidates = Object.keys(this.schema)
-      .map(type => ({ type, pk: pkOfType(type, delegate.args) }))
+      .map(type => ({ type, pk: pkOfType(type, input, delegate.args) }))
       .filter(({ pk }) => !isMissing(pk));
     const stored = candidates.filter(({ type, pk }) => {
       const entity = delegate.getEntity(this.schema[type].key, pk);
@@ -138,10 +138,13 @@ https://dataclient.io/rest/api/Invalidate#with-union-schema`,
       );
     }
     const [found] = stored;
+    // nothing to invalidate
     if (candidates.length && !found) return undefined;
-    // the args can name another entity, like the parent of the one to invalidate
-    if (found && !needsArgs(() => pkOfType(found.type, []), found.pk))
-      return found;
+    // a pk that is only from the args can be another entity's, like the parent of the one to invalidate
+    const isGiven = ({ type, pk }: { type: string; pk: string }) =>
+      attempt(() => pkOfType(type, input, [])) === pk ||
+      attempt(() => pkOfType(type, {}, delegate.args)) !== pk;
+    if (found && isGiven(found)) return found;
     if (process.env.NODE_ENV !== 'production') {
       throw missingPkError(Object.keys(this.schema).join(' | '), input);
     }
@@ -195,11 +198,12 @@ const pkGiven = (
     pkOf(entity, input, parent, key, args)
   : `${input}`;
 
-function needsArgs(pkWithoutArgs: () => string, pk: string): boolean {
+/** undefined when pk() or process() can't do without what was left out */
+function attempt(getPk: () => string): string | undefined {
   try {
-    return pkWithoutArgs() !== pk;
+    return getPk();
   } catch {
-    return true;
+    return undefined;
   }
 }
 

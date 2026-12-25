@@ -256,46 +256,56 @@ describe(`${schema.Invalidate.name} normalization`, () => {
       });
 
       describe('and pk() reads the args', () => {
-        const byArgs = (getPk: (args: any) => string | undefined) =>
+        class Link extends IDEntity {}
+        const setup = (getPk: (post: any, args: any) => string) => {
           class Post extends IDEntity {
             pk(_parent?: any, _key?: string, args?: readonly any[]) {
-              return `${getPk(args)}`;
+              return getPk(this, args);
             }
+          }
+          const args = [{ id: '8', tenant: 'acme' }];
+          return {
+            posts: normalize(Post, { id: '5' }, args),
+            invalidate: (state: any) =>
+              normalize(
+                new Invalidate({ post: Post, link: Link }, 'type'),
+                { id: '5' },
+                args,
+                state,
+              ),
           };
-        const invalidate = (
-          Post: ReturnType<typeof byArgs>,
-          Link: typeof IDEntity,
-          state: any,
-        ) =>
-          normalize(
-            new Invalidate({ post: Post, link: Link }, 'type'),
-            { id: '5' },
-            [{ id: '8' }],
-            state,
-          );
-        class Link extends IDEntity {}
+        };
 
         test.each([
-          ['optionally', (args: any) => args[0]?.id],
-          ['always', (args: any) => args[0].id],
-        ])('does not take the pk from them, when read %s', (_, getPk) => {
-          const Post = byArgs(getPk);
-          const posts = normalize(Post, { id: '8' }, [{ id: '8' }]);
-          expect(() => invalidate(Post, Link, posts)).toThrow(
-            'Missing usable primary key',
-          );
+          ['optionally', (_: any, args: any) => `${args[0]?.id}`],
+          ['always', (_: any, args: any) => args[0].id],
+        ])('does not take all of the pk from them, read %s', (_, getPk) => {
+          const { posts, invalidate } = setup(getPk);
+          expect(() => invalidate(posts)).toThrow('Missing usable primary key');
+          // still counts, as it could be the one that was meant
+          expect(() =>
+            invalidate(normalize(Link, { id: '5' }, [], posts)),
+          ).toThrow('post, link all have this pk');
+
           const env = jest.replaceProperty(process, 'env', {
             ...process.env,
             NODE_ENV: 'production',
           });
-          expect(invalidate(Post, Link, posts).entities).toEqual(
-            posts.entities,
+          try {
+            expect(invalidate(posts).entities).toEqual(posts.entities);
+          } finally {
+            env.restore();
+          }
+        });
+
+        test('takes part of the pk from them', () => {
+          const { posts, invalidate } = setup(
+            (post, args) => `${args[0].tenant},${post.id}`,
           );
-          env.restore();
-          const links = normalize(Link, { id: '5' }, [], posts);
-          expect(() => invalidate(Post, Link, links)).toThrow(
-            'post, link all have this pk',
-          );
+          expect(invalidate(posts).result).toEqual({
+            id: 'acme,5',
+            schema: 'post',
+          });
         });
       });
 
