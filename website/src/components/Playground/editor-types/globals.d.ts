@@ -1555,7 +1555,7 @@ type Untyped = symbol;
 /** Schemas among an object's members. Others, like `count: 0`, are only defaults.
  * `unknown` has its own check because it extends Schema when `strict` is off. */
 type SchemaMembers<S> = {
-    [K in keyof S]: 0 extends 1 & S[K] ? Untyped : unknown extends S[K] ? never : S[K] extends Schema ? S[K] : never;
+    [K in keyof S]: 0 extends 1 & S[K] ? Untyped : unknown extends S[K] ? never : S[K] extends Schema | undefined ? S[K] : never;
 }[keyof S];
 /** Replaces each wrapper in a union with the schemas inside it; Collections stay */
 type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends Object$1<infer T> ? SchemaMembers<T> : S extends {
@@ -1568,12 +1568,13 @@ type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends Object$1<inf
 /** Collections in a schema, up to eight wrappers deep.
  *
  * A union when there are several, as types can't tell which key comes first.
+ * Optional and nullable ones count, as they are used when present.
  * `never` when there are none, or `any` if an `any` member could hold one.
  * Levels are written out because recursion never ends on self-referencing types.
  */
 type ExtractCollection<S extends Schema | undefined> = Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<S>>>>>>>> extends (infer C) ? [
     Extract<C, CollectionLike>
-] extends [never] ? Untyped extends C ? any : never : Extract<C, CollectionLike> : never;
+] extends [never] ? Untyped extends Extract<C, Untyped> ? any : never : Extract<C, CollectionLike> : never;
 
 type CleanKey<S extends string> = S extends `"${string}"` ? S extends `"${infer K}"` ? K : S : S;
 type KeyName<K extends string> = K extends `*${string}` | `${string}}` ? CleanKey<K extends `*${infer N}}` ? N : K extends `*${infer N}` ? N : K extends `${infer N}}` ? N : K> : CleanKey<K>;
@@ -1763,7 +1764,9 @@ interface RestInstance<F extends FetchFunction = FetchFunction, S extends Schema
     /** Create new item(s) (POST) and `Object.assign` merge
      * @see https://dataclient.io/rest/api/RestEndpoint#assign
      */
-    assign: AddEndpoint<F, ExtractCollection<S>, Omit<O, 'body' | 'method'> & {
+    assign: AddEndpoint<F, Exclude<ExtractCollection<S>, {
+        assign: never;
+    }>, Omit<O, 'body' | 'method'> & {
         body: Record<string, OptionsToAdderBodyArgument<O, ExtractCollection<S>['assign']>> | FormData;
     }>;
     /** Remove item(s) (PATCH) from collection

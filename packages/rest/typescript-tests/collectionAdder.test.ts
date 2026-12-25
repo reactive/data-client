@@ -401,18 +401,23 @@ export function wrappedListMetadata() {
   });
   expectType<typeof data.push>()(deepest.push.schema, true);
 
-  // the list may be missing, so there may be nothing to push to
   const optionalList = new RestEndpoint({
     path: '/todos',
-    schema: {} as { data?: typeof data; count?: number },
+    schema: { data } as { data?: typeof data; count?: number },
   });
-  expectType<never>()(optionalList.push.schema, true);
+  expectType<typeof data.push>()(optionalList.push.schema, true);
 
   const noList = new RestEndpoint({
     path: '/todos/first',
     schema: { first: Todo, page, node, payload: null as unknown },
   });
   expectType<never>()(noList.push.schema, true);
+
+  const emptyMember = new RestEndpoint({
+    path: '/todos/first',
+    schema: { a: { b: { c: { d: { e: { f: { g: { h: {} as {} } } } } } } } },
+  });
+  expectType<never>()(emptyMember.push.schema, true);
 }
 
 // helpers exported from a package keep the wrapped schema's type
@@ -438,6 +443,23 @@ export function severalLists() {
     schema: { data, meta: { groups, total: 0 } },
   });
   expectType<typeof data.push | typeof groups.push>()(getAll.push.schema, true);
+
+  const getOptional = new RestEndpoint({
+    path: '/all',
+    schema: { data, groups } as { data?: typeof data; groups: typeof groups },
+  });
+  expectType<typeof data.push | typeof groups.push>()(
+    getOptional.push.schema,
+    true,
+  );
+
+  // only byId supports assign
+  const byId = new Collection(new schema.Values(Todo));
+  const getMixed = new RestEndpoint({
+    path: '/all',
+    schema: { byId, meta: { groups, total: 0 } },
+  });
+  expectType<typeof byId>()(getMixed.assign.schema, true);
 }
 
 // any endpoint may have a list

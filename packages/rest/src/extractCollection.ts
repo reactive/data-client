@@ -37,7 +37,7 @@ type Untyped = symbol;
 type SchemaMembers<S> = {
   [K in keyof S]: 0 extends 1 & S[K] ? Untyped
   : unknown extends S[K] ? never
-  : S[K] extends Schema ? S[K]
+  : S[K] extends Schema | undefined ? S[K]
   : never;
 }[keyof S];
 
@@ -57,6 +57,7 @@ type Unwrap<S> =
 /** Collections in a schema, up to eight wrappers deep.
  *
  * A union when there are several, as types can't tell which key comes first.
+ * Optional and nullable ones count, as they are used when present.
  * `never` when there are none, or `any` if an `any` member could hold one.
  * Levels are written out because recursion never ends on self-referencing types.
  */
@@ -66,7 +67,7 @@ export type ExtractCollection<S extends Schema | undefined> =
     infer C
   ) ?
     [Extract<C, CollectionLike>] extends [never] ?
-      Untyped extends C ?
+      Untyped extends Extract<C, Untyped> ?
         any
       : never
     : Extract<C, CollectionLike>

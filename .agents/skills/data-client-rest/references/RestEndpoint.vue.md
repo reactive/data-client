@@ -1161,6 +1161,9 @@ When a schema contains several Collections, each accessor uses the first one tha
 looking inside each member before the next. For example, [assign](#assign) skips Collections of arrays.
 Types can't tell which comes first, so they accept items of any of them.
 
+When the schema's type says a Collection is optional or `null`, types assume it is there. Check for it
+before using these accessors, as without a Collection the store is not updated.
+
 To add to another Collection, use its [push](https://dataclient.io/rest/api/Collection#push) as the schema of a new endpoint:
 
 ```ts
