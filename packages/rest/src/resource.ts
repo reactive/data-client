@@ -155,15 +155,11 @@ This warning will not show in production.`,
             res,
             params,
           );
-        const isEmpty = !res || !Object.keys(res).length;
-        if (this.schema instanceof Invalidate)
-          return fillDeletedPk(
-            this.schema,
-            this.path,
-            isEmpty ? {} : res,
-            params,
-          );
-        return isEmpty ? params : res;
+        return deletedItem(
+          this,
+          res && Object.keys(res).length ? res : undefined,
+          params,
+        );
       },
       getOptimisticResponse: optimistic ? (optimisticDelete as any) : undefined,
     }),
@@ -227,8 +223,22 @@ function optimisticPartial(schema: Queryable) {
     };
   };
 }
-function optimisticDelete(snap: SnapshotInterface, params: any) {
-  return params;
+function optimisticDelete(
+  this: RestInstanceBase,
+  snap: SnapshotInterface,
+  params: any,
+) {
+  return deletedItem(this, undefined, params);
+}
+/** What identifies the item a delete removes; `response` is undefined when it says nothing */
+function deletedItem(
+  { schema, path }: RestInstanceBase,
+  response: any,
+  params: any,
+) {
+  return schema instanceof Invalidate ?
+      fillDeletedPk(schema, path, response ?? {}, params)
+    : (response ?? params);
 }
 function ensurePojo(body: any) {
   return body instanceof FormData ?

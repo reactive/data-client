@@ -636,12 +636,12 @@ import { PostResource } from './Resource';
 PostResource.delete({ group: 'react', id: '1' });
 ```
 
-|  Field  | Value                                                               |
-| :-----: | ------------------------------------------------------------------- |
-|  method | 'DELETE'                                                            |
-|   path  | [path](#path)                                                       |
-|  schema | [new Invalidate(schema)](https://dataclient.io/rest/api/Invalidate) |
-| process | adds the [url params the response leaves out](#delete-response)     |
+|  Field  | Value                                                                        |
+| :-----: | ---------------------------------------------------------------------------- |
+|  method | 'DELETE'                                                                     |
+|   path  | [path](#path)                                                                |
+|  schema | [new Invalidate(schema)](https://dataclient.io/rest/api/Invalidate)          |
+| process | adds the [url params the response leaves out](./resource.vue.md#delete-response) |
 
 Commonly used with [Controller.fetch](https://dataclient.io/vue/api/Controller#fetch)
 

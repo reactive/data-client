@@ -739,10 +739,19 @@ declare class Invalidate<E extends ProcessableEntity | Record<string, Processabl
      */
     constructor(entity: E, schemaAttribute?: E extends HoistablePolymorphic ? undefined : E extends Record<string, ProcessableEntity> ? string | ((input: any, parent: any, key: any) => string) : undefined);
     get key(): string;
+    /** Lets `new Invalidate(Post)` take a pk by itself, like `'5'` */
+    readonly acceptsPrimitives = true;
     normalize(input: any, parent: any, key: string | undefined, delegate: INormalizeDelegate): string | {
         id: string;
         schema: string;
     };
+    /** What `schemaAttribute` gives, or undefined when `input` doesn't say its type */
+    private typeOf;
+    /** The type whose entity is in the store, for input that doesn't say its type.
+     *
+     * undefined when none is, as there is then nothing to invalidate.
+     */
+    private findStoredType;
     queryKey(_args: any, _unvisit: unknown, _delegate: unknown): undefined;
     denormalize(id: string | {
         id: string;

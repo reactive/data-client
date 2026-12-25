@@ -120,7 +120,7 @@ All its mutations then use these default optimistic responses:
 | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
 | `update`, `getList.push`, `getList.unshift`, `getList.assign`, `getList.remove`, `getList.move` | The URL params merged with the body (`FormData` becomes an object) |
 | `partialUpdate`                                                                                 | The cached entity with the body merged in                          |
-| `delete`                                                                                        | The params, which remove the entity                                |
+| `delete`                                                                                        | The params, when they [hold the pk](./resource.vue.md#delete-response) |
 
 A create (push/unshift) body usually has no `id` to compute a pk from. So
 Data Client creates a random `pk`.

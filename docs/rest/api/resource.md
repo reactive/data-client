@@ -14,6 +14,7 @@ import StackBlitz from '@site/src/components/StackBlitz';
 import EndpointPlayground from '@site/src/components/HTTP/EndpointPlayground';
 import { groupPostFixtures } from '@site/src/fixtures/group-posts';
 import TypeScriptEditor from '@site/src/components/TypeScriptEditor';
+import DeleteProcess from './\_DeleteProcess.mdx';
 import CollectionLists from '@site/src/components/CollectionLists';
 import MethodInfo from '@site/src/components/MethodInfo';
 
@@ -761,7 +762,7 @@ PostResource.delete({ group: 'react', id: '1' });
 | method  | 'DELETE'                                         |
 |  path   | [path](#path)                                    |
 | schema  | [new Invalidate(schema)](./Invalidate.md) |
-| process | adds the [url params the response leaves out](#delete-response) |
+| process | <DeleteProcess />                                |
 
 </MethodInfo>
 

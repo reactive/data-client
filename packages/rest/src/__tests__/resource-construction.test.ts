@@ -805,6 +805,37 @@ describe('resource()', () => {
       });
     });
 
+    it("not by a parent's id in the url, when optimistic", async () => {
+      const PhotoResource = resource({
+        path: 'http\\://test.com/albums/:id/photos/:name',
+        schema: Item,
+        optimistic: true,
+      });
+      mynock.delete(`/albums/6/photos/beach`).delay(50).reply(200, { id: '5' });
+      const { result, controller } = renderDataClient(
+        () => useSuspense(PhotoResource.getList, { id: '6' }),
+        {
+          initialFixtures: [
+            {
+              endpoint: PhotoResource.getList,
+              args: [{ id: '6' }],
+              response: items,
+            },
+          ],
+        },
+      );
+      let response: any;
+      act(() => {
+        response = controller.fetch(PhotoResource.delete, {
+          id: '6',
+          name: 'beach',
+        });
+      });
+      expect(result.current).toMatchObject(items);
+      await act(() => response);
+      expect(result.current).toMatchObject([{ id: '6' }]);
+    });
+
     describe('of a Union', () => {
       class Post extends Item {}
       class Link extends Item {}

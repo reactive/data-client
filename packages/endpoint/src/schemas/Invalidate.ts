@@ -66,22 +66,17 @@ export default class Invalidate<
     // like an Entity's, a falsy pk is "no reference"
     if (!input) return input;
 
-    const args = delegate.args;
-    const isPk = typeof input !== 'object';
-    const pkFor = (entity: any): string =>
-      isPk ? `${input}` : pkOf(entity, input, parent, key, args);
-
     let type: string | undefined;
     let entitySchema = this.schema;
     if (!this.isSingleSchema) {
       type =
         this.typeOf(input, parent, key) ??
-        this.findStoredType(pkFor, input, delegate);
+        this.findStoredType(input, parent, key, delegate);
       entitySchema = type === undefined ? undefined : this.schema[type];
     }
     if (!entitySchema) return input;
 
-    const pk = pkFor(entitySchema);
+    const pk = pkGiven(entitySchema, input, parent, key, delegate.args);
     if (process.env.NODE_ENV !== 'production' && isMissing(pk)) {
       throw missingPkError(entitySchema.key, input);
     }
@@ -105,31 +100,29 @@ export default class Invalidate<
    * undefined when none is, as there is then nothing to invalidate.
    */
   private findStoredType(
-    pkFor: (entity: any) => string,
     input: any,
+    parent: any,
+    key: string | undefined,
     delegate: INormalizeDelegate,
   ): string | undefined {
+    const pkFor = (type: string) =>
+      pkGiven(this.schema[type], input, parent, key, delegate.args);
     const types = Object.keys(this.schema);
     if (
       process.env.NODE_ENV !== 'production' &&
-      types.every(type => isMissing(pkFor(this.schema[type])))
+      types.every(type => isMissing(pkFor(type)))
     ) {
       throw missingPkError(types.join(' | '), input);
     }
     const stored = types.filter(type => {
-      const entity = this.schema[type];
-      const value = delegate.getEntity(entity.key, pkFor(entity));
+      const value = delegate.getEntity(this.schema[type].key, pkFor(type));
       return value && value !== delegate.INVALID;
     });
     // guessing could remove an item that still exists
     if (stored.length > 1) {
       throw new Error(
-        `Invalidate cannot tell which type to invalidate: ${stored.join(', ')} all have this pk in the store.
-
-  Include what the Union's schemaAttribute reads, for example with process().
-  https://dataclient.io/rest/api/Invalidate#polymorphic-types
-
-  Value: ${JSON.stringify(input, null, 2)}`,
+        `Invalidate can't tell which type to invalidate: ${stored.join(', ')} all have this pk in the store.
+https://dataclient.io/rest/api/Invalidate#with-union-schema`,
       );
     }
     return stored[0];
@@ -169,6 +162,18 @@ export default class Invalidate<
     return {} as any;
   }
 }
+
+/** Input is an object to compute the pk from, or the pk itself */
+const pkGiven = (
+  entity: any,
+  input: any,
+  parent: any,
+  key: string | undefined,
+  args: readonly any[],
+) =>
+  typeof input === 'object' ?
+    pkOf(entity, input, parent, key, args)
+  : `${input}`;
 
 const isMissing = (pk: string) => pk === '' || pk === 'undefined';
 
