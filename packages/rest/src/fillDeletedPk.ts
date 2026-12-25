@@ -22,17 +22,19 @@ export function fillDeletedPk(
   const type = tryType(invalidate, filled);
   const bodyType = tryType(invalidate, body);
   // a response with a pk also decides which type of a Union was deleted.
-  // Only its own members count: pk() might read the params, or work with no members at all.
-  if (bodyType && bodyType !== type) {
-    const bodyPk = tryPk(bodyType, body, {});
-    if (bodyPk !== undefined && bodyPk !== tryPk(bodyType, {}, {})) return body;
-  }
+  // Its own members must matter to the pk, as pk() can also read the params (instead of
+  // `value`, or when `value` lacks a member), or work with no members at all.
+  const bodyHasPk = [params, {}].some(args => {
+    const pk = tryPk(bodyType, body, args);
+    return pk !== undefined && pk !== tryPk(bodyType, {}, args);
+  });
+  if (bodyHasPk && bodyType !== type) return body;
 
   // the last path param sent names the item; those before it name its parents
   const sentNames = [...getUrlTokens(path)].filter(
     name => params?.[name] != null,
   );
-  const itemName = sentNames.slice(-1);
+  const itemNames = sentNames.slice(-1);
   const parentNames = sentNames.slice(0, -1);
   const pkWithout = (entity: any, names: string[]) =>
     tryPk(entity, omit(filled, names), omit(params, names));
@@ -40,6 +42,7 @@ export function fillDeletedPk(
   // Invalidate looks for all types in the store when it isn't known
   const possibleTypes: any[] =
     type ? [type] : Object.values((invalidate as any).schema);
+  // an empty response says nothing about the item, so the params are all there is
   const paramsHelp =
     !Object.keys(body).length ||
     possibleTypes.some(entity => {
@@ -55,7 +58,7 @@ export function fillDeletedPk(
     const pk = tryPk(entity, filled, params);
     return (
       pk !== pkWithout(entity, parentNames) &&
-      pk === pkWithout(entity, itemName)
+      pk === pkWithout(entity, itemNames)
     );
   });
   return paramsHelp && !usesParentPk ? filled : body;

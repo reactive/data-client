@@ -1142,6 +1142,43 @@ describe('resource()', () => {
       },
     );
 
+    it.each([
+      [
+        'needs the params',
+        (item: any, params: any) =>
+          params?.tenant && item.id ? `${params.tenant},${item.id}` : undefined,
+      ],
+      [
+        'falls back to the params',
+        (item: any, params: any) => item.id || params?.id,
+      ],
+    ])('when pk() %s', async (_, getPk) => {
+      class SharedByArgs extends Shared {
+        pk(_parent?: any, _key?: string, args?: readonly any[]) {
+          return getPk(this, args?.[0]);
+        }
+      }
+      class PersonalByArgs extends SharedByArgs {
+        userId = '';
+      }
+      const ArgsResource = resource({
+        path: 'http\\://test.com/:tenant/users/:userId/items/:id',
+        schema: new Union(
+          { shared: SharedByArgs, personal: PersonalByArgs },
+          classify,
+        ),
+      });
+      mynock.delete(`/acme/users/8/items/5`).reply(200, { id: '5' });
+      expect(
+        await listAfterDelete(
+          ArgsResource,
+          [{ id: '5' }, { id: '5', userId: '8' }],
+          { tenant: 'acme', userId: '8', id: '5' },
+          { tenant: 'acme', userId: '8' },
+        ),
+      ).toEqual([PersonalByArgs.fromJS({ id: '5', userId: '8' })]);
+    });
+
     it('unless the body has no pk, so it describes no entity', async () => {
       mynock.delete(`/users/8/items/5`).reply(200, { message: 'Deleted' });
       expect(
