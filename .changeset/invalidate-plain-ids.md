@@ -25,4 +25,4 @@ const deleteItem = new RestEndpoint({
 // whichever of Post 7 and Link 7 is in the store is now invalidated
 ```
 
-If several types in a `Union` have an entity with that id in the store, none are invalidated. The delete is stored as failed, and development logs the error.
+If several types in a `Union` have an entity with that pk in the store, none are invalidated. The delete is stored as failed, and development logs the error.

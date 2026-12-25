@@ -21,40 +21,38 @@ export function fillDeletedPk(
 
   const type = tryType(invalidate, filled);
   const bodyType = tryType(invalidate, body);
-  // a response with a pk also decides which type of a Union was deleted
-  if (bodyType && bodyType !== type && tryPk(bodyType, body, params))
-    return body;
+  // a response with a pk also decides which type of a Union was deleted;
+  // without the params, as pk() could take it from them instead
+  if (bodyType && bodyType !== type && tryPk(bodyType, body, {})) return body;
 
-  // the last param sent names the item; those before it name its parents
-  const parents = [...getUrlTokens(path)]
-    .filter(name => params?.[name] != null)
-    .slice(0, -1);
-  const parentParams = { ...params };
-  const filledByParents = { ...filled };
-  for (const name in params) {
-    if (parents.includes(name)) continue;
-    delete parentParams[name];
-    delete filledByParents[name];
-  }
+  // the last path param sent names the item; those before it name its parents
+  const parents = [...getUrlTokens(path)].filter(
+    name => params?.[name] != null,
+  );
+  const last = parents.splice(-1);
+  const pkWithout = (entity: any, names: string[]) =>
+    tryPk(entity, omit(filled, names), omit(params, names));
 
   // Invalidate looks for all types in the store when it isn't known
-  const types: any[] =
+  const possibleTypes: any[] =
     type ? [type] : Object.values((invalidate as any).schema);
-  const possibleTypes = types.filter(
-    entity => tryPk(entity, filled, params) !== undefined,
-  );
   const paramsAddPk =
     bodyType !== type ||
     possibleTypes.some(
       entity => tryPk(entity, body, params) !== tryPk(entity, filled, params),
     );
   // in /users/:id/avatars/:name, `id` is the user's, so it can't be the avatar's pk
-  const paramsNameItem = possibleTypes.every(
-    entity =>
-      tryPk(entity, filled, params) !==
-      tryPk(entity, filledByParents, parentParams),
-  );
-  return paramsAddPk && paramsNameItem ? filled : body;
+  const usesParentPk = possibleTypes.some(entity => {
+    const pk = tryPk(entity, filled, params);
+    return pk === pkWithout(entity, last) && pk !== pkWithout(entity, parents);
+  });
+  return paramsAddPk && !usesParentPk ? filled : body;
+}
+
+function omit(from: any, names: string[]) {
+  const rest = { ...from };
+  for (const name of names) delete rest[name];
+  return rest;
 }
 
 /** undefined when `value` doesn't say its type, or lacks what schemaAttribute() needs */

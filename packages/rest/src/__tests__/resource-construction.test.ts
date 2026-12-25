@@ -837,6 +837,62 @@ describe('resource()', () => {
       });
     });
 
+    it("not by a parent's id in the url, when the pk also has a query param", async () => {
+      class TenantComment extends Item {
+        tenant = '';
+
+        pk() {
+          return `${this.tenant},${this.id}`;
+        }
+      }
+      const TenantResource = resource({
+        path: 'http\\://test.com/posts/:id/comments/:commentId',
+        searchParams: {} as { tenant: string },
+        schema: TenantComment,
+      });
+      const list = [
+        { id: '8', tenant: 'acme' },
+        { id: '5', tenant: 'acme' },
+      ];
+      mynock
+        .delete(`/posts/8/comments/5`)
+        .query({ tenant: 'acme' })
+        .reply(200, message);
+      const del = TenantResource.delete.extend({
+        searchParams: {} as { tenant: string },
+      });
+      expect(
+        await listAfterDelete(
+          { getList: TenantResource.getList, delete: del },
+          list,
+          { id: '8', commentId: '5', tenant: 'acme' },
+          { id: '8', tenant: 'acme' },
+        ),
+      ).toMatchObject(list);
+    });
+
+    it('when only the query has the pk', async () => {
+      const ItemResource = resource({
+        path: 'http\\://test.com/orgs/:org/items/:id',
+        schema: Item,
+      });
+      mynock.delete(`/orgs/1/items`).query({ id: '5' }).reply(200, message);
+      expect(
+        await listAfterDelete(
+          {
+            getList: ItemResource.getList,
+            delete: ItemResource.delete.extend({
+              path: 'http\\://test.com/orgs/:org/items',
+              searchParams: {} as { id: string },
+            }),
+          },
+          items,
+          { org: '1', id: '5' },
+          { org: '1' },
+        ),
+      ).toMatchObject([{ id: '6' }]);
+    });
+
     it("not by a parent's id in the url, when optimistic", async () => {
       const PhotoResource = resource({
         path: 'http\\://test.com/albums/:id/photos/:name',
@@ -1014,6 +1070,33 @@ describe('resource()', () => {
           { userId: '8' },
         ),
       ).toEqual([Personal.fromJS({ id: '5', userId: '8' })]);
+    });
+
+    it('unless pk() took the pk from the params', async () => {
+      class SharedByArgs extends Shared {
+        pk(_parent?: any, _key?: string, args?: readonly any[]) {
+          return this.id || args?.[0]?.id;
+        }
+      }
+      class PersonalByArgs extends SharedByArgs {
+        userId = '';
+      }
+      const ArgsResource = resource({
+        path: unionPath,
+        schema: new Union(
+          { shared: SharedByArgs, personal: PersonalByArgs },
+          classify,
+        ),
+      });
+      mynock.delete(`/users/8/items/5`).reply(204);
+      expect(
+        await listAfterDelete(
+          ArgsResource,
+          [{ id: '5' }, { id: '5', userId: '8' }],
+          { userId: '8', id: '5' },
+          { userId: '8' },
+        ),
+      ).toEqual([SharedByArgs.fromJS({ id: '5' })]);
     });
 
     it('unless the body has no pk, so it describes no entity', async () => {
