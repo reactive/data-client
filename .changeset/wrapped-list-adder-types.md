@@ -22,4 +22,5 @@ const createItem = getItems.unshift.extend({
 });
 ```
 
-These endpoints now type bodies and results from the list's items, as unwrapped lists do.
+These endpoints now type bodies and results from the list's items, as unwrapped lists do. Code
+that relied on the `any` result can get new type errors where it doesn't match the item.
