@@ -25,12 +25,11 @@ export function fillDeletedPk(
   // the pk would differ without its members. pk() can read the params too, so it's also
   // tried without each one, as a param with the same value would hide the difference.
   const bodyHasPk = () =>
-    [params, ...Object.keys(params).map(name => omit(params, [name]))].some(
-      args => {
-        const pk = tryPk(bodyType, body, args);
-        return pk !== undefined && pk !== tryPk(bodyType, {}, args);
-      },
-    );
+    [undefined, ...Object.keys(params)].some(name => {
+      const args = name ? omit(params, [name]) : params;
+      const pk = tryPk(bodyType, body, args);
+      return pk !== undefined && pk !== tryPk(bodyType, {}, args);
+    });
   if (bodyType && bodyType !== type && bodyHasPk()) return body;
 
   // the last path param sent names the item; those before it name its parents

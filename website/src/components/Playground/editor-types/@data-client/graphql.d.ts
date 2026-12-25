@@ -745,13 +745,11 @@ declare class Invalidate<E extends ProcessableEntity | Record<string, Processabl
     };
     /** What `schemaAttribute` gives, or undefined when `input` doesn't say its type */
     private typeOf;
-    /** undefined when `schemaAttribute` needs an object, or its parent */
-    private tryTypeOf;
-    /** The type whose entity is in the store, for input that doesn't say its type.
+    /** The entity in the store with the pk of `input`, which doesn't say its type.
      *
-     * undefined when none is, as there is then nothing to invalidate.
+     * undefined when there is none, as there is then nothing to invalidate.
      */
-    private findStoredType;
+    private findStored;
     queryKey(_args: any, _unvisit: unknown, _delegate: unknown): undefined;
     denormalize(id: string | {
         id: string;

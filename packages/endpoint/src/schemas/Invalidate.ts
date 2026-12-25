@@ -67,16 +67,19 @@ export default class Invalidate<
     if (!input || input === true) return input;
 
     let type: string | undefined;
-    let entitySchema = this.schema;
+    let pk: string | undefined;
     if (!this.isSingleSchema) {
-      type =
-        this.typeOf(input, parent, key) ??
-        this.findStoredType(input, parent, key, delegate);
-      entitySchema = type === undefined ? undefined : this.schema[type];
+      type = this.typeOf(input, parent, key);
+      if (type === undefined) {
+        const stored = this.findStored(input, parent, key, delegate);
+        if (!stored) return input;
+        ({ type, pk } = stored);
+      }
     }
+    const entitySchema = type === undefined ? this.schema : this.schema[type];
     if (!entitySchema) return input;
 
-    const pk = pkGiven(entitySchema, input, parent, key, delegate.args);
+    pk ??= pkGiven(entitySchema, input, parent, key, delegate.args);
     if (process.env.NODE_ENV !== 'production' && isMissing(pk)) {
       throw missingPkError(entitySchema.key, input);
     }
@@ -92,14 +95,8 @@ export default class Invalidate<
   private typeOf(input: any, parent?: any, key?: any): string | undefined {
     if (typeof input === 'object')
       return this.getSchemaAttribute(input, parent, key) ?? undefined;
-    // A pk by itself has no members, but its parent might say its type.
-    // The same answer without the parent is only a function's default.
-    const type = this.tryTypeOf(input, parent, key);
-    return type === this.tryTypeOf(input) ? undefined : type;
-  }
-
-  /** undefined when `schemaAttribute` needs an object, or its parent */
-  private tryTypeOf(input: any, parent?: any, key?: any): string | undefined {
+    // a pk by itself has no members to say its type, but the object it is in might
+    if (key === undefined) return undefined;
     try {
       return this.getSchemaAttribute(input, parent, key) ?? undefined;
     } catch {
@@ -107,28 +104,30 @@ export default class Invalidate<
     }
   }
 
-  /** The type whose entity is in the store, for input that doesn't say its type.
+  /** The entity in the store with the pk of `input`, which doesn't say its type.
    *
-   * undefined when none is, as there is then nothing to invalidate.
+   * undefined when there is none, as there is then nothing to invalidate.
    */
-  private findStoredType(
+  private findStored(
     input: any,
     parent: any,
     key: string | undefined,
     delegate: INormalizeDelegate,
-  ): string | undefined {
+  ): { type: string; pk: string } | undefined {
+    const pkOfType = (type: string, args: readonly any[]) =>
+      pkGiven(
+        this.schema[type],
+        // process() may change its input, which other types have still to read
+        typeof input === 'object' ? { ...input } : input,
+        parent,
+        key,
+        args,
+      );
     const candidates = Object.keys(this.schema)
-      .map(type => ({
-        type,
-        entityKey: this.schema[type].key,
-        pk: pkGiven(this.schema[type], input, parent, key, delegate.args),
-      }))
+      .map(type => ({ type, pk: pkOfType(type, delegate.args) }))
       .filter(({ pk }) => !isMissing(pk));
-    if (process.env.NODE_ENV !== 'production' && !candidates.length) {
-      throw missingPkError(Object.keys(this.schema).join(' | '), input);
-    }
-    const stored = candidates.filter(({ entityKey, pk }) => {
-      const entity = delegate.getEntity(entityKey, pk);
+    const stored = candidates.filter(({ type, pk }) => {
+      const entity = delegate.getEntity(this.schema[type].key, pk);
       return entity && entity !== delegate.INVALID;
     });
     // guessing could remove an item that still exists
@@ -138,7 +137,15 @@ export default class Invalidate<
 https://dataclient.io/rest/api/Invalidate#with-union-schema`,
       );
     }
-    return stored[0]?.type;
+    const [found] = stored;
+    if (candidates.length && !found) return undefined;
+    // the args can name another entity, like the parent of the one to invalidate
+    if (found && !needsArgs(() => pkOfType(found.type, []), found.pk))
+      return found;
+    if (process.env.NODE_ENV !== 'production') {
+      throw missingPkError(Object.keys(this.schema).join(' | '), input);
+    }
+    return undefined;
   }
 
   queryKey(_args: any, _unvisit: unknown, _delegate: unknown): undefined {
@@ -187,6 +194,14 @@ const pkGiven = (
   typeof input === 'object' ?
     pkOf(entity, input, parent, key, args)
   : `${input}`;
+
+function needsArgs(pkWithoutArgs: () => string, pk: string): boolean {
+  try {
+    return pkWithoutArgs() !== pk;
+  } catch {
+    return true;
+  }
+}
 
 const isMissing = (pk: string) => pk === '' || pk === 'undefined';
 

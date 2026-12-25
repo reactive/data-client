@@ -211,7 +211,7 @@ describe(`${schema.Invalidate.name} normalization`, () => {
           {
             id: new Invalidate(
               { users: User, groups: Group },
-              (_input: any, parent: any) => parent.type,
+              (_input: any, parent: any) => parent?.type ?? 'users',
             ),
           },
           { id: '3', type: 'users' },
@@ -226,20 +226,106 @@ describe(`${schema.Invalidate.name} normalization`, () => {
         expect(entities.Group?.['3']).toMatchObject({ id: '3' });
       });
 
-      test.each([
-        ["can't read a pk", (input: any) => input.type.toLowerCase()],
-        [
-          'has a default',
-          (input: any) => (input.type === 'users' ? 'users' : 'groups'),
-        ],
-      ])('looks in the store when the type function %s', (_, getType) => {
+      test('looks in the store for a bare pk, whatever the type function defaults to', () => {
         const { result } = normalize(
-          [new Invalidate({ users: User, groups: Group }, getType)],
+          [
+            new Invalidate({ users: User, groups: Group }, (input: any) =>
+              input.type === 'users' ? 'users' : 'groups',
+            ),
+          ],
           ['1'],
           [],
           store(users),
         );
         expect(result).toEqual([{ id: '1', schema: 'users' }]);
+      });
+
+      test("looks in the store when the type function can't read a pk", () => {
+        const { result } = normalize(
+          {
+            removed: new Invalidate(
+              { users: User, groups: Group },
+              (input: any) => input.type.toLowerCase(),
+            ),
+          },
+          { removed: '1' },
+          [],
+          store(users),
+        );
+        expect(result).toEqual({ removed: { id: '1', schema: 'users' } });
+      });
+
+      describe('and pk() reads the args', () => {
+        const byArgs = (getPk: (args: any) => string | undefined) =>
+          class Post extends IDEntity {
+            pk(_parent?: any, _key?: string, args?: readonly any[]) {
+              return `${getPk(args)}`;
+            }
+          };
+        const invalidate = (
+          Post: ReturnType<typeof byArgs>,
+          Link: typeof IDEntity,
+          state: any,
+        ) =>
+          normalize(
+            new Invalidate({ post: Post, link: Link }, 'type'),
+            { id: '5' },
+            [{ id: '8' }],
+            state,
+          );
+        class Link extends IDEntity {}
+
+        test.each([
+          ['optionally', (args: any) => args[0]?.id],
+          ['always', (args: any) => args[0].id],
+        ])('does not take the pk from them, when read %s', (_, getPk) => {
+          const Post = byArgs(getPk);
+          const posts = normalize(Post, { id: '8' }, [{ id: '8' }]);
+          expect(() => invalidate(Post, Link, posts)).toThrow(
+            'Missing usable primary key',
+          );
+          const env = jest.replaceProperty(process, 'env', {
+            ...process.env,
+            NODE_ENV: 'production',
+          });
+          expect(invalidate(Post, Link, posts).entities).toEqual(
+            posts.entities,
+          );
+          env.restore();
+          const links = normalize(Link, { id: '5' }, [], posts);
+          expect(() => invalidate(Post, Link, links)).toThrow(
+            'post, link all have this pk',
+          );
+        });
+      });
+
+      describe('and a process() changes it in place', () => {
+        class Mongo extends IDEntity {
+          static process(value: any): any {
+            value.id = value._id;
+            delete value._id;
+            return value;
+          }
+        }
+        class Link extends IDEntity {}
+
+        test.each([
+          ['first', { mongo: Mongo, link: Link }],
+          ['last', { link: Link, mongo: Mongo }],
+        ])('gives each type the same input, with it %s', (_, types) => {
+          const invalidate = new Invalidate(types, 'type');
+          const links = normalize(Link, { id: '5' });
+          expect(
+            normalize(invalidate, { _id: '5' }, [], links).entities,
+          ).toEqual(links.entities);
+          const mongos = normalize(Mongo, { _id: '5' });
+          expect(normalize(invalidate, { _id: '5' }, [], mongos)).toMatchObject(
+            {
+              result: { id: '5', schema: 'mongo' },
+              entities: { Mongo: { 5: expect.any(Symbol) } },
+            },
+          );
+        });
       });
 
       test('returns input when no entity is stored', () => {

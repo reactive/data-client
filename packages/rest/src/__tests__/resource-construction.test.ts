@@ -1001,7 +1001,12 @@ describe('resource()', () => {
         ).toMatchObject([{ id: '5' }]);
       });
 
-      it("not by a parent's id that only some types take from the url", async () => {
+      describe("not by a parent's id that only some types take from the url", () => {
+        class PostByArgs extends Post {
+          pk(_parent?: any, _key?: string, args?: readonly any[]) {
+            return this.id ?? args?.[0]?.id;
+          }
+        }
         class Reply extends Entity {
           entryId = '';
           type = '';
@@ -1010,24 +1015,34 @@ describe('resource()', () => {
             return this.entryId;
           }
         }
-        const EntryResource = resource({
-          path: 'http\\://test.com/posts/:id/entries/:entryId',
-          schema: new Union({ post: Post, reply: Reply }, 'type'),
-        });
         const list = [
           { id: '8', type: 'post' },
           { id: '5', type: 'post' },
           { entryId: '6', type: 'reply' },
         ];
-        mynock.delete(`/posts/8/entries/5`).reply(200, message);
-        expect(
-          await listAfterDelete(
-            EntryResource,
-            list,
-            { id: '8', entryId: '5' },
-            { id: '8' },
-          ),
-        ).toMatchObject(list);
+
+        it.each([
+          ['only a message', 'the response', 200, message, Post],
+          ['only a message', 'the args too', 200, message, PostByArgs],
+          ['nothing', 'the args too', 204, undefined, PostByArgs],
+        ])(
+          'when the body has %s and pk() reads %s',
+          async (_, __, status, body, post) => {
+            const EntryResource = resource({
+              path: 'http\\://test.com/posts/:id/entries/:entryId',
+              schema: new Union({ post, reply: Reply }, 'type'),
+            });
+            mynock.delete(`/posts/8/entries/5`).reply(status, body);
+            expect(
+              await listAfterDelete(
+                EntryResource,
+                list,
+                { id: '8', entryId: '5' },
+                { id: '8' },
+              ),
+            ).toMatchObject(list);
+          },
+        );
       });
 
       it('by the url when another type needs more than the url has', async () => {
