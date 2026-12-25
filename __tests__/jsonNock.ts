@@ -7,3 +7,8 @@ export function jsonNock(options?: nock.Options) {
     'Content-Type': 'application/json',
   });
 }
+
+/** `jsonNock()` whose routes all persist, and that answers CORS preflights */
+export function persistentJsonNock() {
+  return jsonNock().persist().options(/.*/).reply(200);
+}

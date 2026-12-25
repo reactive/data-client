@@ -4,7 +4,7 @@ import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
 import { render, act } from '@testing-library/react';
 import { articlesPages, createPayload, payload } from '__tests__/fixtures';
 import { CoolerArticleResource, PaginatedArticleResource } from '__tests__/new';
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 import React, { Suspense, useContext, useEffect } from 'react';
 
@@ -69,7 +69,7 @@ function testDataClient(
 let mynock: nock.Scope;
 
 beforeAll(() => {
-  jsonNock().persist().options(/.*/).reply(200);
+  persistentJsonNock();
   mynock = jsonNock();
 });
 
@@ -305,10 +305,7 @@ describe('useController().getState', () => {
     let mynock: nock.Scope;
 
     beforeEach(() => {
-      jsonNock()
-        .persist()
-        .options(/.*/)
-        .reply(200)
+      persistentJsonNock()
         .get(`/article-cooler/${payload.id}`)
         .reply(200, payload)
         .post(`/article-cooler`)

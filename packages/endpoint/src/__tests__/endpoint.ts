@@ -1,4 +1,4 @@
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 
 import type { default as TEndpoint } from '../endpoint';
@@ -38,10 +38,7 @@ describe.each([true, false])(`Endpoint (CSP %s)`, mockCSP => {
     >;
 
   beforeAll(() => {
-    jsonNock()
-      .persist()
-      .options(/.*/)
-      .reply(200)
+    persistentJsonNock()
       .get(`/users/${payload.id}`)
       .reply(200, payload)
       .get(`/users/`)

@@ -2,12 +2,10 @@
 import { Endpoint } from '@data-client/endpoint';
 import React, { Suspense } from 'react';
 import * as ReactDOMServer from 'react-dom/server';
-import { reactMajor } from '__tests__/reactVersion';
+import { legacyReact } from '__tests__/reactVersion';
 
 import { useSuspense } from '../../hooks';
 import DataProvider from '../DataProvider';
-
-const legacyReact = reactMajor === 16 || reactMajor === 17;
 
 describe('<DataProvider />', () => {
   let warnspy: jest.Spied<any>;

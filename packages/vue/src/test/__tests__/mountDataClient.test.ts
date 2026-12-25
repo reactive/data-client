@@ -1,5 +1,6 @@
 import { NetworkManager } from '@data-client/core';
 import { defineComponent, h, computed, watch, reactive, nextTick } from 'vue';
+import { payload } from '__tests__/fixtures';
 
 import { CoolerArticleResource } from '../../../../../__tests__/new';
 import { mountDataClient } from '../mountDataClient';
@@ -12,13 +13,6 @@ describe('mountDataClient', () => {
   afterEach(() => {
     infoSpy.mockRestore();
   });
-
-  const payload = {
-    id: 5,
-    title: 'hi ho',
-    content: 'whatever',
-    tags: ['a', 'best', 'react'],
-  };
 
   describe('basic behaviors', () => {
     it('should render a component', () => {

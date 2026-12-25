@@ -1,7 +1,7 @@
 import { useController, useSuspense } from '@data-client/react';
 import { CacheProvider } from '@data-client/react';
 import { CoolerArticleResource, CoolerArticle, User } from '__tests__/new';
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
@@ -17,7 +17,7 @@ silenceErrorEvents();
 
 describe('hookifyResource()', () => {
   beforeAll(() => {
-    jsonNock().persist().options(/.*/).reply(200);
+    persistentJsonNock();
   });
 
   afterAll(() => {

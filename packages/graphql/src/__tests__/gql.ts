@@ -1,5 +1,5 @@
 import { schema } from '@data-client/endpoint';
-import { jsonNock } from '__tests__/jsonNock';
+import { persistentJsonNock } from '__tests__/jsonNock';
 import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
@@ -10,7 +10,7 @@ silenceErrorEvents();
 
 describe('GQLEntity', () => {
   beforeAll(() => {
-    jsonNock().persist().options(/.*/).reply(200);
+    persistentJsonNock();
   });
 
   afterAll(() => {

@@ -1,6 +1,7 @@
 import { VueWrapper } from '@vue/test-utils';
 import { computed, defineComponent, h, nextTick, reactive } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
+import { payload } from '__tests__/fixtures';
 
 // Endpoints/entities from React subscriptions test
 import { PollingArticleResource } from '../../../../__tests__/new';
@@ -27,13 +28,6 @@ describe('vue useSubscription()', () => {
       // Don't use setTimeout with fake timers
     }
   }
-
-  const payload = {
-    id: 5,
-    title: 'hi ho',
-    content: 'whatever',
-    tags: ['a', 'best', 'react'],
-  };
 
   let infoSpy: jest.SpyInstance;
   beforeEach(() => {

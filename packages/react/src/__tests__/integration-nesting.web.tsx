@@ -6,7 +6,7 @@ import {
   CoauthoredArticleResource,
   UserResource,
 } from '__tests__/new';
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
@@ -25,10 +25,7 @@ describe.each([
   let mynock: nock.Scope;
 
   beforeEach(() => {
-    jsonNock()
-      .persist()
-      .options(/.*/)
-      .reply(200)
+    persistentJsonNock()
       .get(`/article-cooler/${coAuthored.id}`)
       .reply(200, coAuthored)
       .delete(`/article-cooler/${coAuthored.id}`)

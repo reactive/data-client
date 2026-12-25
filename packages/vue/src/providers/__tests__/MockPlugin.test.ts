@@ -15,6 +15,7 @@ import {
 } from '@jest/globals';
 import { mount } from '@vue/test-utils';
 import { defineComponent, h, inject, shallowRef } from 'vue';
+import { payload, payload2 } from '__tests__/fixtures';
 
 import { CoolerArticleResource } from '../../../../../__tests__/new';
 import useQuery from '../../consumers/useQuery';
@@ -36,13 +37,6 @@ describe('MockPlugin', () => {
   });
 
   it('should install plugin with fixtures', () => {
-    const payload = {
-      id: 5,
-      title: 'hi ho',
-      content: 'whatever',
-      tags: ['a', 'best', 'react'],
-    };
-
     const TestComponent = defineComponent({
       name: 'TestComponent',
       setup() {
@@ -86,13 +80,6 @@ describe('MockPlugin', () => {
   });
 
   it('should provide mocked controller that intercepts fetch requests', async () => {
-    const payload = {
-      id: 5,
-      title: 'hi ho',
-      content: 'whatever',
-      tags: ['a', 'best', 'react'],
-    };
-
     const TestComponent = defineComponent({
       name: 'TestComponent',
       setup() {
@@ -138,20 +125,6 @@ describe('MockPlugin', () => {
   });
 
   it('should work with multiple fixtures', async () => {
-    const payload1 = {
-      id: 5,
-      title: 'hi ho',
-      content: 'whatever',
-      tags: ['a', 'best', 'react'],
-    };
-
-    const payload2 = {
-      id: 6,
-      title: 'next',
-      content: 'my best content yet',
-      tags: ['b'],
-    };
-
     const TestComponent = defineComponent({
       name: 'TestComponent',
       setup() {
@@ -169,8 +142,8 @@ describe('MockPlugin', () => {
               fixtures: [
                 {
                   endpoint: CoolerArticleResource.get,
-                  args: [{ id: payload1.id }],
-                  response: payload1,
+                  args: [{ id: payload.id }],
+                  response: payload,
                 },
                 {
                   endpoint: CoolerArticleResource.get,
@@ -188,12 +161,12 @@ describe('MockPlugin', () => {
 
     // Fetch first fixture
     const result1 = await controller.fetch(CoolerArticleResource.get, {
-      id: payload1.id,
+      id: payload.id,
     });
-    expect(result1.id).toBe(payload1.id);
-    expect(result1.title).toBe(payload1.title);
-    expect(result1.content).toBe(payload1.content);
-    expect(result1.tags).toEqual(payload1.tags);
+    expect(result1.id).toBe(payload.id);
+    expect(result1.title).toBe(payload.title);
+    expect(result1.content).toBe(payload.content);
+    expect(result1.tags).toEqual(payload.tags);
 
     // Fetch second fixture
     const result2 = await controller.fetch(CoolerArticleResource.get, {
@@ -482,13 +455,6 @@ describe('MockPlugin', () => {
   });
 
   it('should maintain mocked controller across multiple components', () => {
-    const payload = {
-      id: 5,
-      title: 'hi ho',
-      content: 'whatever',
-      tags: ['a', 'best', 'react'],
-    };
-
     const controllers: any[] = [];
 
     const createTestComponent = (name: string) =>
@@ -544,13 +510,6 @@ describe('MockPlugin', () => {
   });
 
   it('should update globalProperties.$dataClient with mocked controller', () => {
-    const payload = {
-      id: 5,
-      title: 'hi ho',
-      content: 'whatever',
-      tags: ['a', 'best', 'react'],
-    };
-
     const TestComponent = defineComponent({
       name: 'TestComponent',
       setup() {

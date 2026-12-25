@@ -11,7 +11,7 @@ import {
   dataPaginatedFirstPage,
   dataPaginatedSecondPage,
 } from '__tests__/fixtures';
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 
 import { makeRenderDataClient } from '../../../test';
@@ -82,10 +82,7 @@ describe('resource()', () => {
   let mynock: nock.Scope;
 
   beforeEach(() => {
-    jsonNock()
-      .persist()
-      .options(/.*/)
-      .reply(200)
+    persistentJsonNock()
       .get(`/article-cooler/${payload.id}`)
       .reply(200, payload)
       .delete(`/article-cooler/${payload.id}`)

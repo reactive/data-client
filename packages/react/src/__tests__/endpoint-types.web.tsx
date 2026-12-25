@@ -2,7 +2,7 @@ import { CacheProvider } from '@data-client/react';
 import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
 import { payload, createPayload, users, nested } from '__tests__/fixtures';
 import { TypedArticleResource } from '__tests__/new';
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
@@ -20,10 +20,7 @@ describe('endpoint types', () => {
     let mynock: nock.Scope;
 
     beforeEach(() => {
-      jsonNock()
-        .persist()
-        .options(/.*/)
-        .reply(200)
+      persistentJsonNock()
         .get(`/article-cooler/${payload.id}`)
         .reply(200, payload)
         .delete(`/article-cooler/${payload.id}`)

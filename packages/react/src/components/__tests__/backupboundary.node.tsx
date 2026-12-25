@@ -1,11 +1,9 @@
 import React from 'react';
 import { renderToString } from 'react-dom/server';
-import { reactMajor } from '__tests__/reactVersion';
+import { legacyReact } from '__tests__/reactVersion';
 
 import BackupLoading from '../BackupLoading';
 import UniversalSuspense from '../UniversalSuspense';
-
-const legacyReact = reactMajor === 16 || reactMajor === 17;
 
 describe('<BackupBoundary />', () => {
   let warnspy: jest.Spied<any>;

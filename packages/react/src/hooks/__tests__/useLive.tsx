@@ -7,7 +7,7 @@ import {
   Article,
 } from '__tests__/new';
 import { reactMajor } from '__tests__/reactVersion';
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
@@ -68,7 +68,7 @@ describe.each([
   });
 
   beforeEach(() => {
-    jsonNock().persist().options(/.*/).reply(200);
+    persistentJsonNock();
     jsonNock()
       .get(`/article-cooler/${articlePayload.id}`)
       .reply(200, articlePayload)

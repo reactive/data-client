@@ -8,7 +8,7 @@ import { CacheProvider } from '@data-client/react';
 import { render } from '@testing-library/react';
 import { users, payload } from '__tests__/fixtures';
 import { CoolerArticleResource, StaticArticleResource } from '__tests__/new';
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 import React, { Suspense } from 'react';
 
@@ -69,7 +69,7 @@ function testDataClient<T>(
 let mynock: nock.Scope;
 
 beforeAll(() => {
-  jsonNock().persist().options(/.*/).reply(200);
+  persistentJsonNock();
   mynock = jsonNock();
 });
 

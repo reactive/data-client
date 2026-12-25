@@ -1,5 +1,5 @@
 import { Endpoint } from '@data-client/endpoint';
-import { jsonNock } from '__tests__/jsonNock';
+import { persistentJsonNock } from '__tests__/jsonNock';
 import { nested, payload, payload2 } from '__tests__/fixtures';
 import nock from 'nock';
 import { computed, nextTick, reactive } from 'vue';
@@ -30,10 +30,7 @@ describe('vue useDLE()', () => {
   let infoSpy: jest.SpyInstance;
   beforeAll(() => {
     infoSpy = jest.spyOn(console, 'info').mockImplementation(() => {});
-    jsonNock()
-      .persist()
-      .options(/.*/)
-      .reply(200)
+    persistentJsonNock()
       .get(`/article-cooler/${payload.id}`)
       .reply(200, payload)
       .get(`/article-cooler/${payload2.id}`)

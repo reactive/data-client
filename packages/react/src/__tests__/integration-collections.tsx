@@ -22,7 +22,7 @@ import {
   FirstUnion,
   SecondUnion,
 } from '__tests__/new';
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 import qs from 'qs';
 
@@ -491,10 +491,7 @@ describe.each([
       let mynock: nock.Scope;
 
       beforeEach(() => {
-        jsonNock()
-          .persist()
-          .options(/.*/)
-          .reply(200)
+        persistentJsonNock()
           .get(`/users/1`)
           .reply(200, {
             id: '1',

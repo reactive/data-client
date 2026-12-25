@@ -38,7 +38,7 @@ import {
   CoolerArticleDetail,
 } from '__tests__/new';
 import { reactMajor } from '__tests__/reactVersion';
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import { createEntityMeta } from '__tests__/utils';
 import nock from 'nock';
 import { use } from 'react';
@@ -312,10 +312,7 @@ describeIf19.each([['DataProvider', DataProvider]] as const)(
     let mynock: nock.Scope;
 
     beforeEach(() => {
-      jsonNock()
-        .persist()
-        .options(/.*/)
-        .reply(200)
+      persistentJsonNock()
         .get(`/article-cooler/${payload.id}`)
         .reply(200, payload)
         .get(`/article-time/${payload.id}`)

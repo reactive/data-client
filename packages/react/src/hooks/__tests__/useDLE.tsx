@@ -9,7 +9,7 @@ import {
   PaginatedArticleResource,
   TypedArticleResource,
 } from '__tests__/new';
-import { jsonNock } from '__tests__/jsonNock';
+import { persistentJsonNock } from '__tests__/jsonNock';
 import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
@@ -21,10 +21,7 @@ describe('useDLE()', () => {
   let renderDataClient: ReturnType<typeof makeRenderDataClient>;
 
   beforeAll(() => {
-    jsonNock()
-      .persist()
-      .options(/.*/)
-      .reply(200)
+    persistentJsonNock()
       .get(`/article-cooler/${payload.id}`)
       .reply(200, payload)
       .get(`/article-cooler/${payload2.id}`)

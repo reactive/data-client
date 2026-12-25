@@ -11,7 +11,7 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { act, render } from '@testing-library/react-native';
 import { users, payload } from '__tests__/fixtures';
-import { jsonNock } from '__tests__/jsonNock';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import { expectOneFetchDispatched } from '__tests__/nativeDispatchFetch';
 import {
   CoolerArticle,
@@ -51,7 +51,7 @@ function testDataClient<T>(
 let mynock: nock.Scope;
 
 beforeAll(() => {
-  jsonNock().persist().options(/.*/).reply(200);
+  persistentJsonNock();
   mynock = jsonNock();
 });
 
