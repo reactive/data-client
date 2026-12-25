@@ -28,6 +28,6 @@ export const getItems = new BaseEndpoint({
 
 - For a field the Entity types differently, such as a date its `static schema` parses, use `implements Omit<ItemPublic, 'created_at'>, Record<keyof ItemPublic, unknown>`, which checks only that field's name.
 - Keep what a generated function does that its types don't show, such as a form-encoded body (pass `URLSearchParams`) or a response transform (dates, key case), using the overrides in the skill's Step 3.
-- An endpoint's `process()` replaces the one in `BaseEndpoint`. When `BaseEndpoint` has one, return `BaseEndpoint.prototype.process(value)` instead of `value`.
+- An endpoint's `process()` replaces the one in `BaseEndpoint`. When `BaseEndpoint` has one, take `(value, ...args)` and return `BaseEndpoint.prototype.process.call(this, value, ...args)` instead of `value`.
 - Never edit generated files.
 - When nothing in the repository calls the generated functions, configure the generator to emit only types plus any other output the app uses (mocks, validators), regenerate, and uninstall the HTTP library if it is now unused.
