@@ -716,6 +716,26 @@ describe('resource()', () => {
       ).toMatchObject([{ id: resolved.id === '5' ? '6' : '5' }]);
     });
 
+    it('when an optional param after it is left out', async () => {
+      const ItemResource = resource({
+        path: 'http\\://test.com/items/:id{/:revision}',
+        schema: Item,
+      });
+      mynock.delete(`/items/5`).reply(200, message);
+      expect(
+        await listAfterDelete(
+          {
+            getList: ItemResource.getList.extend({
+              path: 'http\\://test.com/items',
+            }),
+            delete: ItemResource.delete,
+          },
+          items,
+          { id: '5' },
+        ),
+      ).toMatchObject([{ id: '6' }]);
+    });
+
     it('when delete is extended with an equivalent schema', async () => {
       const ItemResource = resource({
         path: 'http\\://test.com/items/:id',
@@ -859,6 +879,32 @@ describe('resource()', () => {
           await listAfterDelete(FeedResource, feed, { id: '6' }),
         ).toMatchObject([{ id: '5' }]);
       });
+
+      it.each([
+        ['nothing', 204, undefined],
+        ['the pk without the type', 200, { id: '5' }],
+      ])(
+        'by the type in the url when the body has %s',
+        async (_, status, body) => {
+          const TypedResource = resource({
+            path: 'http\\://test.com/feed/:type/:id',
+            schema: new Union({ post: Post, link: Link }, (value: any) =>
+              value.type.toLowerCase(),
+            ),
+          });
+          mynock.delete(`/feed/LINK/5`).reply(status, body);
+          expect(
+            await listAfterDelete(
+              {
+                getList: FeedResource.getList,
+                delete: TypedResource.delete,
+              },
+              [feed[0], { id: '5', type: 'link' }],
+              { type: 'LINK', id: '5' },
+            ),
+          ).toMatchObject([feed[0]]);
+        },
+      );
     });
   });
 
@@ -905,6 +951,18 @@ describe('resource()', () => {
           { userId: '8' },
         ),
       ).toEqual([Personal.fromJS({ id: '5', userId: '8' })]);
+    });
+
+    it('unless the body has no pk, so it describes no entity', async () => {
+      mynock.delete(`/users/8/items/5`).reply(200, { message: 'Deleted' });
+      expect(
+        await listAfterDelete(
+          UnionResource,
+          [{ id: '5', userId: '8' }, { id: '6' }],
+          { userId: '8', id: '5' },
+          { userId: '8' },
+        ),
+      ).toEqual([Shared.fromJS({ id: '6' })]);
     });
   });
 

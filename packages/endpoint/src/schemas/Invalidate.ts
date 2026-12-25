@@ -105,27 +105,28 @@ export default class Invalidate<
     key: string | undefined,
     delegate: INormalizeDelegate,
   ): string | undefined {
-    const pkFor = (type: string) =>
-      pkGiven(this.schema[type], input, parent, key, delegate.args);
-    const types = Object.keys(this.schema);
-    if (
-      process.env.NODE_ENV !== 'production' &&
-      types.every(type => isMissing(pkFor(type)))
-    ) {
-      throw missingPkError(types.join(' | '), input);
+    const candidates = Object.keys(this.schema)
+      .map(type => ({
+        type,
+        key: this.schema[type].key,
+        pk: pkGiven(this.schema[type], input, parent, key, delegate.args),
+      }))
+      .filter(({ pk }) => !isMissing(pk));
+    if (process.env.NODE_ENV !== 'production' && !candidates.length) {
+      throw missingPkError(Object.keys(this.schema).join(' | '), input);
     }
-    const stored = types.filter(type => {
-      const value = delegate.getEntity(this.schema[type].key, pkFor(type));
-      return value && value !== delegate.INVALID;
+    const stored = candidates.filter(({ key, pk }) => {
+      const entity = delegate.getEntity(key, pk);
+      return entity && entity !== delegate.INVALID;
     });
     // guessing could remove an item that still exists
     if (stored.length > 1) {
       throw new Error(
-        `Invalidate can't tell which type to invalidate: ${stored.join(', ')} all have this pk in the store.
+        `Invalidate can't tell which type to invalidate: ${stored.map(({ type }) => type).join(', ')} all have this pk in the store.
 https://dataclient.io/rest/api/Invalidate#with-union-schema`,
       );
     }
-    return stored[0];
+    return stored[0]?.type;
   }
 
   queryKey(_args: any, _unvisit: unknown, _delegate: unknown): undefined {
