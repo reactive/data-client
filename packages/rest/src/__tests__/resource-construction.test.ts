@@ -1008,6 +1008,57 @@ describe('resource()', () => {
       },
     );
 
+    it('when the pk has a parent and an id that is only punctuation', async () => {
+      class Tag extends Entity {
+        group = '';
+        id = '';
+
+        pk() {
+          return `${this.group},${this.id}`;
+        }
+      }
+      const TagResource = resource({
+        path: 'http\\://test.com/groups/:group/tags/:id',
+        schema: Tag,
+      });
+      mynock.delete(`/groups/five/tags/_`).reply(204);
+      const group = 'five';
+      expect(
+        await listAfterDelete(
+          TagResource,
+          [
+            { group, id: '_' },
+            { group, id: '6' },
+          ],
+          { group, id: '_' },
+          { group },
+        ),
+      ).toMatchObject([{ id: '6' }]);
+    });
+
+    it("not by a parent's id, when process() only takes uppercase ids", async () => {
+      class Comment extends Item {
+        static process(value: any): any {
+          if (value.commentId && !/^[A-Z]+-\d+$/.test(value.commentId))
+            throw new Error('unknown id');
+          return { ...value };
+        }
+      }
+      const CommentResource = resource({
+        path: 'http\\://test.com/posts/:id/comments/:commentId',
+        schema: Comment,
+      });
+      mynock.delete(`/posts/6/comments/ABC-5`).reply(204);
+      expect(
+        await listAfterDelete(
+          CommentResource,
+          items,
+          { id: '6', commentId: 'ABC-5' },
+          { id: '6' },
+        ),
+      ).toMatchObject(items);
+    });
+
     it("when the body is empty and process() only takes the item's own id", async () => {
       class Member extends Entity {
         group = '';

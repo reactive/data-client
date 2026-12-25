@@ -82,9 +82,11 @@ function fill(body: any, params: any) {
  * as pk() can use just one: 5-title -> 4-sjskf */
 function otherId(id: any) {
   if (typeof id === 'number') return id + 1;
-  return `${id}`.replace(/[^\W_]|[^\0-\x7f]/g, char => {
+  // the last alternative is an id that is only punctuation
+  return `${id}`.replace(/[^\W_]|[^\0-\x7f]|^[\W_]+$/g, char => {
     const digit = parseInt(char, 36);
-    return isNaN(digit) ? 'a' : (digit ^ 1).toString(36);
+    const other = isNaN(digit) ? 'a' : (digit ^ 1).toString(36);
+    return char === char.toUpperCase() ? other.toUpperCase() : other;
   });
 }
 
