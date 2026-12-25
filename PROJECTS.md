@@ -80,7 +80,7 @@ The queue is `/mnt/project-files/work-queue.json`, shared by every session; chan
 
 - Add: a self-contained brief, its source (the review comment's URL, else the PR), waits and priority. Name each item (number and title) in your reply. Once a plan is approved, its author queues one item per unbuilt piece.
 - Take: the coordinator has no `queue` tool and only reads the file. It starts every ready item (`queued`, and each wait cleared: PR merged, item ended, an event's date reached or the event removed, decision removed), in the file's `order`, then priority, then age, naming the item in the brief.
-- Work: `get` your item. If it is not `queued` with every wait cleared, or marking it `running` with your thread fails or shows an open wait, stop and tell the coordinator before doing any of it. Once it is yours, check that its premise still holds.
+- Work: `get` your item. If it is not `queued` with every wait cleared, or marking it `running` with your thread fails, stop and tell the coordinator before doing any of it. Once it is yours, check that its premise still holds.
 - End: mark it `done` with the PR once that merges (work with no PR, such as an approved draft: once it is sent, with the link), or `dropped` with a reason. The PR names the item ("queue item N", never `#N`, which GitHub would link as an issue) and repeats its source, and says `Closes #N` only for a GitHub issue it ends.
 
 When a bug comes from an edge case, ask whether a weak abstraction allows it. If it may, have a Fable subagent load skill "clean-code" and look for a simpler design with stronger invariants that rules out that class of bug. Queue a good idea as a `high` item; its brief starts with a subagent's adversarial review of the plan.

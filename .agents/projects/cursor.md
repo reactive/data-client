@@ -14,7 +14,7 @@ these instead. With no equivalent, pause that step and tell the coordinator.
 | Skill "simplify" | the same review by hand |
 | Workflow tool | the fallback the step gives, as subagents |
 | Decision card | ask in your hand-off, with options and a recommendation |
-| `queue` tool | hand the item to the coordinator, who keeps the list in the shared files and marks each item running before starting a worker, then done or dropped from its report |
+| `queue` tool | hand the item to the coordinator, who keeps the list in the shared files and makes every change "Follow-ups" gives the worker |
 | `start_remote_control` | ask the coordinator for a local agent |
 
 Setup: save the text of step 2 in the project's shared files, and put it in every worker brief too,
