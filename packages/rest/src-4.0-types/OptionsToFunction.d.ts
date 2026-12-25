@@ -1,5 +1,6 @@
 import type { FetchFunction, ResolveType } from '@data-client/endpoint';
 
+import { PathArgs } from './pathTypes.js';
 import { PartialRestGenerics } from './RestEndpoint.js';
 
 export type OptionsToFunction<
@@ -12,6 +13,16 @@ export type OptionsToFunction<
 ) => Promise<
   O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>
 >;
+
+/** Without the searchParams `E` declares: PathArgs takes any string or number param here */
+export type PathOverrideParams<
+  O extends { path?: string; searchParams?: any },
+  E extends { searchParams?: any },
+> =
+  'searchParams' extends keyof O ?
+    ([O['searchParams']] extends [undefined] ? unknown : O['searchParams']) &
+      PathArgs<Exclude<O['path'], undefined>>
+  : PathArgs<Exclude<O['path'], undefined>>;
 
 export type OptionsToBodyArgument<
   O extends { body?: any },
