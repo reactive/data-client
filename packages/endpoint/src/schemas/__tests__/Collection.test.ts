@@ -2541,6 +2541,36 @@ describe(`${schema.Collection.name} normalization`, () => {
       });
     });
 
+    it('moves to the list of a nested entity', () => {
+      class Group extends IDEntity {}
+      class GroupPost extends IDEntity {
+        readonly type = 'post' as const;
+        group = new Group();
+
+        static key = 'GroupPost';
+        static schema = { group: Group };
+      }
+      for (const member of [
+        GroupPost,
+        new Union({ post: GroupPost, link: Link }, 'type'),
+      ]) {
+        const feed = new Collection([member] as any);
+        const state = store(feed, {
+          a: [{ ...post, group: { id: 'a' } }],
+          b: [],
+        });
+        const moved: any = normalize(
+          feed.move,
+          { ...post, group: { id: 'b' } },
+          [{ id: '1' }],
+          state,
+        );
+        expect(moved.entities.GroupPost['1'].group).toBe('b');
+        expect(refs(feed, moved, 'a')).toEqual([]);
+        expect(refs(feed, moved, 'b')).toEqual(['post 1']);
+      }
+    });
+
     it('keeps the key of an item already in the Values list', () => {
       const feed = new Collection(new schema.Values(members, 'type'));
       let state = store(feed, { a: {}, b: { x: post } });

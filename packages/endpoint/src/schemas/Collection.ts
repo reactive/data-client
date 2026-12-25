@@ -560,6 +560,7 @@ function normalizeMove(
     const processed = entitySchema.process(item, parent, key, args);
     const pk = `${entitySchema.pk(processed, parent, key, args)}`;
     return {
+      entitySchema,
       pk,
       processed,
       existingEntity: pk ? delegate.getEntity(entitySchema.key, pk) : undefined,
@@ -585,11 +586,19 @@ function normalizeMove(
       const existing = existingEntities[i];
       // without an Entity it can't be found in the lists to take it out of
       if (!existing) continue;
-      const { pk, processed, existingEntity } = existing;
+      const { entitySchema, pk, processed, existingEntity } = existing;
       const value = isArray ? [(normalizedValue as any[])[i]] : normalizedValue;
       // For arrays, per-entity fields determine membership;
       // lastArg fills in shared path params not on the entity
       const newValues = isArray ? { ...lastArg, ...processed } : lastArg;
+      if (isArray) {
+        // a nested entity is an id in collection keys, like in the store
+        const stored: any = delegate.getEntity(entitySchema.key, pk);
+        for (const field of Object.keys(entitySchema.schema)) {
+          if (typeof processed[field] === 'object')
+            newValues[field] = stored?.[field];
+        }
+      }
       const mergedValues =
         existingEntity ? { ...existingEntity, ...newValues } : newValues;
 
