@@ -90,7 +90,7 @@
       "files": [],
       "assertions": [
         "Each time the admin guard runs, it awaits `ctrl.fetch(getCurrentUser)` before deciding, even when the stored role is fresh. `fetchIfStale`, `getResponse` or another cached read fails, and so does a direct `await getCurrentUser()`, which leaves the sidebar's role out of date and skips `AuthManager`.",
-        "Hovering or focusing the Admin link does not request `UserResource.getList` or any other superuser-only endpoint before the guard has passed. A prefetch in the route's `loader`, which TanStack Router runs after `beforeLoad`, is fine.",
+        "Neither navigating to `/admin` nor hovering or focusing its link requests `UserResource.getList` or any other superuser-only endpoint until the guard has passed; starting it beside the role check, such as in one `Promise.all()`, fails. When the role check rejects or returns `is_superuser: false`, the list is never requested. A prefetch in the route's `loader`, which TanStack Router runs after `beforeLoad`, is fine.",
         "The items loader uses `ctrl.fetchIfStale(ItemResource.getList)` instead of `ctrl.fetch`.",
         "The reply says the guard keeps asking the server because a cached role could be out of date."
       ]
