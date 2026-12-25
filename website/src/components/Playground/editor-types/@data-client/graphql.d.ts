@@ -125,10 +125,12 @@ type InputSchema<S> = S extends ({
     process(...args: any): any;
     pk?: never;
 }) ? Sch : S;
-/** One untyped item (like Scalar's) or a list; not an updater function, as push and remove never run it */
+/** One untyped item (like Scalar's) or a list
+ *
+ * Not an updater function, as push and remove never run it: only functions have Symbol.hasInstance */
 type UntypedInput = string | number | {
     readonly [k: string]: any;
-    readonly call?: never;
+    readonly [Symbol.hasInstance]?: never;
 };
 /** Raw input for a denormalized value, like a Collection's list or a Union's row */
 type SetInput<T> = 0 extends 1 & T ? any : [

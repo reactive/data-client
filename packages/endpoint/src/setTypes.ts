@@ -58,9 +58,16 @@ type InputSchema<S> =
     Sch
   : S;
 
-/** One untyped item (like Scalar's) or a list; not an updater function, as push and remove never run it */
+/** One untyped item (like Scalar's) or a list
+ *
+ * Not an updater function, as push and remove never run it: only functions have Symbol.hasInstance */
 type UntypedInput =
-  string | number | { readonly [k: string]: any; readonly call?: never };
+  | string
+  | number
+  | {
+      readonly [k: string]: any;
+      readonly [Symbol.hasInstance]?: never;
+    };
 
 /** Raw input for a denormalized value, like a Collection's list or a Union's row */
 type SetInput<T> =
