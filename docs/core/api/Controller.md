@@ -767,6 +767,7 @@ error. Only declared fields are accepted, so a key read by a
 :::
 
 Pass a function to derive the value from the stored one. This [prevents race conditions](https://react.dev/reference/react/useState#updating-state-based-on-the-previous-state).
+`push`, `unshift`, `remove` and `move` have no stored value to derive from, so they take rows and not a function.
 
 ```ts
 const id = '2';

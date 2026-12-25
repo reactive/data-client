@@ -536,11 +536,13 @@ function normalizeMove(
 ): any {
   const args = delegate.args;
   const isArray = this.schema instanceof ArraySchema;
-  const entitySchema = this.schema.schema;
 
   // Snapshot existing entity state before normalization overwrites it
   const items = isArray && Array.isArray(input) ? input : [input];
   const existingEntities = items.map(item => {
+    const entitySchema = this.schema.inferSchema(item, parent, key);
+    // unknown type; normalize() below warns and keeps it as is, like push
+    if (!entitySchema) return { processed: item };
     const processed = entitySchema.process(item, parent, key, args);
     const pk = `${entitySchema.pk(processed, parent, key, args)}`;
     return {

@@ -1014,9 +1014,11 @@ interface CollectionInterface<S extends PolymorphicInterface = any, Args extends
     addWith<P extends any[] = Args>(merge: (existing: any, incoming: any) => any, createCollectionFilter?: (...args: P) => (collectionKey: Record<string, string>) => boolean): Collection<S, P>;
     /** Constructs a custom move schema for this collection
      *
+     * Like `move`, its args identify the item instead of the Collection
+     *
      * @see https://dataclient.io/rest/api/Collection#moveWith
      */
-    moveWith<P extends any[] = DefaultArgs>(merge: (existing: any, incoming: any) => any): CollectionArrayOrValuesAdder<S, P, Parent>;
+    moveWith<P extends any[] = DefaultArgs>(merge: (existing: any, incoming: any) => any): ArrayAdder<S, P, Parent, Collection<S, P>>;
     readonly cacheWith: object;
     readonly schema: S;
     readonly key: string;
@@ -1101,6 +1103,8 @@ interface CollectionInterface<S extends PolymorphicInterface = any, Args extends
      */
     remove: CollectionArrayOrValuesAdder<S, Args, Parent>;
     /** Schema to move items between Collections (remove from old, add to new)
+     *
+     * Its args identify the item, like getList.move's, instead of the Collection
      * @see https://dataclient.io/rest/api/Collection#move
      */
     move: CollectionArrayOrValuesAdder<S, DefaultArgs, Parent>;

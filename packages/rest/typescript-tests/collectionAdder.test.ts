@@ -251,14 +251,10 @@ export async function moves() {
 export async function customMerges() {
   const todos = new Collection([Todo]);
   expectType<typeof todos.move>()(todos.moveWith(unshift), true);
-  // the docs' subclass that changes where moved items go
-  class PrependMoved<S extends any[] = any> extends Collection<S> {
-    constructor(value: S) {
-      super(value);
-      this.move = this.moveWith(unshift);
-    }
-  }
-  new PrependMoved([Todo]);
+  todos.move = todos.moveWith(unshift);
+  // Values Collections resolve items by key
+  const values = new Collection(new schema.Values(Todo));
+  expectType<typeof values>()(values.moveWith(Object.assign), true);
   // addWith also adds pages, whose endpoints have no body and resolve a list
   const nextPage = TodoResource.getList.extend({
     schema: TodoResource.getList.schema.addWith(unshift),

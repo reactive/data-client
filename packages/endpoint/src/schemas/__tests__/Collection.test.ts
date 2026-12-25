@@ -2422,6 +2422,111 @@ describe(`${schema.Collection.name} normalization`, () => {
     });
   });
 
+  describe('move in collections of several Entity types', () => {
+    class Post extends IDEntity {
+      readonly type = 'post' as const;
+      group = '';
+
+      static key = 'Post';
+    }
+    class Link extends IDEntity {
+      readonly type = 'link' as const;
+      group = '';
+
+      static key = 'Link';
+    }
+    const members = { post: Post, link: Link };
+    // different types can share an id
+    const post = { id: '1', type: 'post', group: 'a' };
+    const link = { id: '1', type: 'link', group: 'a' };
+    const otherLink = { id: '2', type: 'link', group: 'b' };
+
+    function store(feed: Collection<any>, lists: { [group: string]: any }) {
+      return Object.entries(lists).reduce(
+        (state, [group, list]) => ({
+          ...state,
+          ...normalize(feed, list, [{ group }], state),
+        }),
+        initialState as State<unknown>,
+      );
+    }
+    function refs(feed: Collection<any>, state: any, group: string) {
+      const list: any = denormalize(
+        feed,
+        JSON.stringify({ group }),
+        state.entities,
+      );
+      return Object.values(list).map(({ type, id }: any) => `${type} ${id}`);
+    }
+
+    describe.each([
+      ['Union', new Collection([new Union(members, 'type')])],
+      ['Array', new Collection(new schema.Array(members, 'type'))],
+    ])('%s', (_, feed) => {
+      it('moves only the item of the matching type', () => {
+        const state = store(feed, { a: [post, link], b: [otherLink] });
+        const moved = normalize(
+          feed.move,
+          { ...post, group: 'b' },
+          [{ id: '1' }],
+          state,
+        );
+        expect(refs(feed, moved, 'a')).toEqual(['link 1']);
+        expect(refs(feed, moved, 'b')).toEqual(['link 2', 'post 1']);
+      });
+
+      it('moves items of each type from a list', () => {
+        const state = store(feed, { a: [post, link], b: [otherLink] });
+        const moved = normalize(
+          feed.move,
+          [
+            { ...post, group: 'b' },
+            { ...link, group: 'b' },
+          ],
+          [{}],
+          state,
+        );
+        expect(refs(feed, moved, 'a')).toEqual([]);
+        expect(refs(feed, moved, 'b')).toEqual(['link 2', 'post 1', 'link 1']);
+      });
+    });
+
+    it('moves only the item of the matching type in Values', () => {
+      const feed = new Collection(new schema.Values(members, 'type'));
+      const state = store(feed, {
+        a: { x: post, y: link },
+        b: { z: otherLink },
+      });
+      const moved = normalize(
+        feed.move,
+        { ...post, group: 'b' },
+        [{ id: '1' }, { group: 'b' }],
+        state,
+      );
+      expect(refs(feed, moved, 'a')).toEqual(['link 1']);
+      expect(refs(feed, moved, 'b').sort()).toEqual(['link 2', 'post 1']);
+    });
+
+    it('warns about an unknown type and still moves the other items', () => {
+      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      const feed = new Collection([new Union(members, 'type')]);
+      const state = store(feed, { a: [post, link], b: [otherLink] });
+      const moved = normalize(
+        feed.move,
+        [
+          { id: '9', type: 'video', group: 'c' },
+          { ...post, group: 'b' },
+        ],
+        [{}],
+        state,
+      );
+      expect(warnSpy.mock.calls[0][0]).toMatch('Schema attribute');
+      expect(refs(feed, moved, 'a')).toEqual(['link 1']);
+      expect(refs(feed, moved, 'b')).toEqual(['link 2', 'post 1']);
+      warnSpy.mockRestore();
+    });
+  });
+
   describe('move with path-param-based collection keys not on entity', () => {
     // Entity does NOT store the collection filter param (group)
     class Item extends IDEntity {

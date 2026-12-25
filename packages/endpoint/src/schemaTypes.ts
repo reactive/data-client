@@ -104,11 +104,13 @@ export interface CollectionInterface<
 
   /** Constructs a custom move schema for this collection
    *
+   * Like `move`, its args identify the item instead of the Collection
+   *
    * @see https://dataclient.io/rest/api/Collection#moveWith
    */
   moveWith<P extends any[] = DefaultArgs>(
     merge: (existing: any, incoming: any) => any,
-  ): CollectionArrayOrValuesAdder<S, P, Parent>;
+  ): ArrayAdder<S, P, Parent, Collection<S, P>>;
 
   readonly cacheWith: object;
 
@@ -238,9 +240,10 @@ export interface CollectionInterface<
   remove: CollectionArrayOrValuesAdder<S, Args, Parent>;
 
   /** Schema to move items between Collections (remove from old, add to new)
+   *
+   * Its args identify the item, like getList.move's, instead of the Collection
    * @see https://dataclient.io/rest/api/Collection#move
    */
-  // args identify the item (like getList.move's), so they aren't the Collection's Args
   move: CollectionArrayOrValuesAdder<S, DefaultArgs, Parent>;
 }
 export type CollectionFromSchema<
