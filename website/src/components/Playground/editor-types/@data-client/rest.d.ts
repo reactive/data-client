@@ -1561,7 +1561,7 @@ type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends {
 } ? 0 extends 1 & Q ? Untyped : Q : S extends readonly unknown[] | {
     bind: any;
 } ? never : S extends object ? SchemaMembers<S> : never;
-/** Collections in a schema, up to eight wrappers deep.
+/** Collections in a schema, up to eight objects deep (`schema.Object` counts as two).
  *
  * A union when there are several, as types can't tell which key comes first.
  * Optional and nullable ones count, as they are used when present.

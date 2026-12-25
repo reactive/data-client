@@ -26,7 +26,9 @@ These endpoints now type bodies and results from the list's items, as unwrapped 
 that relied on the `any` result can get new type errors where it doesn't match the item. With a second
 Collection in the response, the type is a union of both, though these endpoints use only
 [the first one that supports the operation](https://dataclient.io/rest/api/RestEndpoint#specialized-extenders).
-Collections more than eight objects deep are no longer found.
+Collections more than eight objects deep are no longer found, with `schema.Object` counting as two.
+
+Lists inside objects typed by an interface, and optional or conditional ones like `data: show && list`, are now found too.
 
 New exports:
 

@@ -1159,7 +1159,8 @@ They only work when the `RestEndpoint`'s schema contains a [Collection](https://
 
 When a schema contains several Collections, each accessor uses the first one that supports it, in key order,
 looking inside each member before the next. For example, [assign](#assign) skips Collections of arrays.
-Types can't tell which comes first, so they accept items of any of them, up to eight objects deep.
+Types can't tell which comes first, so they accept items of any of them, up to eight objects deep
+([schema.Object](https://dataclient.io/rest/api/Object) counts as two).
 
 When the schema's type says a Collection is optional or `null`, types assume it is there. Check for it
 before using these accessors. Without a Collection the store is not updated, and the result is the plain
