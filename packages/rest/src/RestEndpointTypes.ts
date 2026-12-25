@@ -9,6 +9,8 @@ import type {
 
 import type { ExtractCollection } from './extractCollection.js';
 import {
+  ArgsOptions,
+  ExtendedBody,
   ExtendedSearchParams,
   ExtendedUrlParams,
   OptionsToBodyArgument,
@@ -118,7 +120,9 @@ export interface RestInstanceBase<
   readonly method: (O & { method: string })['method'];
   readonly signal: AbortSignal | undefined;
   /** @see https://dataclient.io/rest/api/RestEndpoint#paginationField */
-  readonly paginationField?: string;
+  readonly paginationField?: string | undefined;
+  /** Path of `move`, when it isn't the list's own path. Declared here so extend() infers it as a literal. */
+  readonly movePath?: string | undefined;
   /** @see https://dataclient.io/rest/api/RestEndpoint#content */
   readonly content?: ContentType;
 
@@ -177,8 +181,12 @@ export interface RestInstance<
   } = { path: string },
 >
   extends RestInstanceBase<F, S, M, O>, RestInstancePaginators {
-  /** Path of `move` when it isn't the list's own path, like the item path in resource().getList */
-  readonly movePath: 'movePath' extends keyof O ? O['movePath']
+  /** @see https://dataclient.io/rest/api/RestEndpoint#paginationField */
+  readonly paginationField: O extends { paginationField: string } ?
+    O['paginationField']
+  : string | undefined;
+  /** Path of `move`, like the item path in resource().getList */
+  readonly movePath: O extends { movePath: string } ? O['movePath']
   : string | undefined;
 
   /** Concatinate the next page of results (GET)
@@ -310,27 +318,20 @@ type PartialPick<T, K extends keyof T> = { [P in K]?: T[P] };
 
 type OptionsToRestEndpoint<
   O extends PartialRestGenerics,
-  E extends RestInstanceBase & {
-    body?: any;
-    paginationField?: string;
-    movePath?: string;
-  },
+  E extends RestInstanceBase,
   F extends FetchFunction,
 > =
-  keyof O & ('path' | 'body' | 'searchParams') extends never ?
+  keyof O & ArgsOptions extends never ?
     RestInstance<
       F,
-      'schema' extends keyof O ? O['schema'] : E['schema'],
+      FromFallBack<'schema', O, E>,
       ExtendedSideEffect<O, E>,
       ExtendedOptions<O, E>
     >
   : RestType<
       ExtendedUrlParams<O, E>,
-      OptionsToBodyArgument<
-        'body' extends keyof O ? O : E,
-        'method' extends keyof O ? O['method'] : E['method']
-      >,
-      'schema' extends keyof O ? O['schema'] : E['schema'],
+      ExtendedBody<O, E>,
+      FromFallBack<'schema', O, E>,
       ExtendedSideEffect<O, E>,
       O['process'] extends {} ? ReturnType<O['process']>
       : 'content' extends keyof O ?
@@ -341,7 +342,7 @@ type OptionsToRestEndpoint<
 
 type ExtendedSideEffect<
   O extends PartialRestGenerics,
-  E extends { sideEffect?: boolean | undefined },
+  E extends RestInstanceBase,
 > =
   'sideEffect' extends keyof O ? Extract<O['sideEffect'], boolean | undefined>
   : 'method' extends keyof O ? MethodToSide<O['method']>
@@ -350,42 +351,27 @@ type ExtendedSideEffect<
 /** The options `E.extend(O)` stores, which its members (push, move, getPage...) are typed from */
 type ExtendedOptions<
   O extends PartialRestGenerics,
-  E extends {
-    path: string;
-    body?: any;
-    searchParams?: any;
-    method?: string;
-    paginationField?: string;
-    movePath?: string;
-  },
+  E extends RestInstanceBase,
 > = {
-  path: 'path' extends keyof O ? Exclude<O['path'], undefined> : E['path'];
-  body: 'body' extends keyof O ? O['body'] : E['body'];
+  path: Exclude<FromFallBack<'path', O, E>, undefined>;
+  body: FromFallBack<'body', O, E>;
   searchParams: ExtendedSearchParams<O, E>;
-  method: 'method' extends keyof O ? O['method'] : E['method'];
-  paginationField: 'paginationField' extends keyof O ? O['paginationField']
-  : E['paginationField'];
-  movePath: 'movePath' extends keyof O ? O['movePath'] : E['movePath'];
+  method: FromFallBack<'method', O, E>;
+  paginationField: FromFallBack<'paginationField', O, E>;
+  movePath: FromFallBack<'movePath', O, E>;
 };
 
 export type RestExtendedEndpoint<
   O extends PartialRestGenerics,
-  E extends RestInstanceBase & { getPage?: unknown },
+  E extends RestInstanceBase,
 > = OptionsToRestEndpoint<
   O,
-  E &
-    (E extends { getPage: { paginationField: string } } ?
-      { paginationField: E['getPage']['paginationField'] }
-    : unknown),
-  RestInstance<
-    (...args: Parameters<E>) => O['process'] extends {} ?
-      Promise<ReturnType<O['process']>>
-    : 'content' extends keyof O ?
-      Promise<ContentReturnType<O['content'] & ContentType>>
-    : ReturnType<E>,
-    'schema' extends keyof O ? O['schema'] : E['schema'],
-    ExtendedSideEffect<O, E>
-  >
+  E,
+  (...args: Parameters<E>) => O['process'] extends {} ?
+    Promise<ReturnType<O['process']>>
+  : 'content' extends keyof O ?
+    Promise<ContentReturnType<O['content'] & ContentType>>
+  : ReturnType<E>
 > &
   // Equivalent to Omit<O, KeyofRestEndpoint> & Omit<E, KeyofRestEndpoint | keyof O>;
   // the guards avoid per-key Exclude<> work when there are no extra members
@@ -412,6 +398,8 @@ export interface ExtendableRestGenerics {
   searchParams?: any;
   /** @see https://dataclient.io/rest/api/RestEndpoint#paginationfield */
   readonly paginationField?: string;
+  /** Path of `move`, when it isn't the list's own path */
+  readonly movePath?: string;
   /** @see https://dataclient.io/rest/api/RestEndpoint#content */
   readonly content?: ContentType;
 }
@@ -438,7 +426,7 @@ export type PaginationEndpoint<
   ParamFetchNoBody<A[0], ResolveType<E>>,
   E['schema'],
   E['sideEffect'],
-  Pick<E, 'path' | 'searchParams' | 'body'> & {
+  Pick<E, 'path' | 'searchParams' | 'body' | 'method'> & {
     searchParams: Omit<A[0], keyof PathArgs<E['path']>>;
   }
 >;
@@ -470,7 +458,7 @@ type PaginationFieldInSearchParams<
     >,
   E['schema'],
   E['sideEffect'],
-  Pick<E, 'path' | 'searchParams' | 'body'> & {
+  Pick<E, 'path' | 'searchParams' | 'body' | 'method'> & {
     searchParams: {
       [K in C]: string | number | boolean;
     } & E['searchParams'];
@@ -489,7 +477,7 @@ type PaginationFieldInBody<
   >,
   E['schema'],
   E['sideEffect'],
-  Pick<E, 'path' | 'searchParams'> & {
+  Pick<E, 'path' | 'searchParams' | 'method'> & {
     body: PaginationIntoBody<E['body'], C>;
   }
 > & { paginationField: C };

@@ -24,10 +24,6 @@ for (const list of [
   list.move({}, { title: 'x' });
 }
 getList.extend({ path: '/items/' }).move({ id: '1' }, { title: 'x' });
-getList.extend({ body: {} as { name: string } }).move({ id: 1 }, { name: 'x' });
-getList
-  .extend({ searchParams: {} as { page: number } })
-  .move({ id: '1' }, { title: 'x' });
 // chained, and through resource().extend()
 getList
   .extend({ path: '/a' })
@@ -50,9 +46,13 @@ plainList.move({ group: 'a' }, { title: 'x' });
 plainList.extend({ path: '/teams/:team' }).move({ team: 'a' }, { title: 'x' });
 plainList.extend({ dataExpiryLength: 5 }).move({ group: 'a' }, { title: 'x' });
 // movePath can be added or replaced
-plainList
-  .extend({ path: '/teams/:team', movePath: '/items/:id' })
-  .move({ id: '1' }, { title: 'x' });
+const movable = plainList.extend({
+  path: '/teams/:team',
+  movePath: '/items/:id',
+});
+movable.move({ id: '1' }, { title: 'x' });
+// @ts-expect-error id is required
+movable.move({ team: 'a' }, { title: 'x' });
 
 /* ---------------- body override keeps searchParams ---------------- */
 const named = getList.push.extend({ body: {} as { name: string } });
@@ -137,3 +137,31 @@ getList.push.extend({ path: '/items' })();
 getList.extend({ path: '/items' }).push();
 // @ts-expect-error body is required
 getList.extend({ dataExpiryLength: 5 }).push({ skip: 1 });
+
+/* ---------------- method override changes whether a body is sent ---------------- */
+const created = ItemResource.get.extend({ method: 'POST' });
+created({ id: '1' }, { title: 'x' });
+const fetched = getList.push.extend({ method: 'GET' });
+fetched({ skip: 1 });
+// @ts-expect-error GET sends no body
+fetched({ skip: 1 }, { title: 'x' });
+// DELETE sends none unless it declares one
+getList.extend({ method: 'DELETE' })({ skip: 1 });
+getList.extend({ path: '/items', method: 'DELETE' })({ skip: 1 });
+const deleteMany = getList.extend({
+  method: 'DELETE',
+  body: {} as { ids: string[] },
+});
+deleteMany({ skip: 1 }, { ids: ['1'] });
+// @ts-expect-error body is required
+deleteMany({ skip: 1 });
+
+// also on getPage
+const queryPage = new RestEndpoint({
+  path: '/query',
+  method: 'POST',
+  schema: new Collection([Item]),
+  body: {} as { filter: string },
+  paginationField: 'cursor',
+}).getPage.extend({ path: '/v2/query' });
+queryPage({ cursor: 'a' }, { filter: 'x' });

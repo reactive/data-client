@@ -31,7 +31,8 @@ const search = new RestEndpoint({
 search({ q: 'hi' }, { name: 'x' });
 ```
 
-`getPage.extend({ path })` now keeps its cursor param, and `update.extend({ path })` its `body` type.
+`getPage.extend({ path })` now keeps its cursor param, `update.extend({ path })` keeps its `body` type, and
+`extend({ method })` takes a `body` when the new method sends one.
 
 These types can report new errors in code that uses an extended endpoint:
 

@@ -14,19 +14,18 @@ export type OptionsToFunction<
   O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>
 >;
 
+export type ArgsOptions = 'path' | 'searchParams' | 'body' | 'method';
+
 /** Without the searchParams `E` declares: PathArgs takes any string or number param here */
 export type ExtendedUrlParams<
   O extends { path?: string; searchParams?: any },
   E extends { path?: string; searchParams?: any },
-> =
-  'searchParams' extends keyof O ?
-    ([O['searchParams']] extends [undefined] ? unknown : O['searchParams']) &
-      PathArgs<
-        Exclude<'path' extends keyof O ? O['path'] : E['path'], undefined>
-      >
-  : PathArgs<
-      Exclude<'path' extends keyof O ? O['path'] : E['path'], undefined>
-    >;
+> = UrlParams<
+  'searchParams' extends keyof O ? O['searchParams'] : unknown,
+  PathArgs<Exclude<'path' extends keyof O ? O['path'] : E['path'], undefined>>
+>;
+
+type UrlParams<S, P> = [S] extends [undefined] ? P : S & P;
 
 export type ExtendedSearchParams<
   O extends { searchParams?: any },
@@ -36,6 +35,11 @@ export type ExtendedSearchParams<
 /** What resource().getList accepts when searchParams aren't declared */
 export type DefaultSearchParams =
   Record<string, number | string | boolean> | undefined;
+
+export type ExtendedBody<
+  O extends { body?: any; method?: string },
+  E extends { body?: any; method?: string },
+> = any;
 
 export type OptionsToBodyArgument<
   O extends { body?: any },
