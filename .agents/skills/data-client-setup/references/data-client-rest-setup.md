@@ -28,6 +28,7 @@ Check `package.json` and imports. Several libraries can coexist: migrate each on
 
 | Detected | Follow |
 |----------|--------|
+| A client generated from an OpenAPI spec (Hey API, Orval, ...) | [Generated clients](#generated-clients), instead of the row for the library it calls |
 | `axios` | [Axios migration](./data-client-rest-setup/references/axios-migration.md), with the steps below |
 | `fetch(` calls or wrappers around fetch | [Fetch migration](./data-client-rest-setup/references/fetch-migration.md) |
 | `ky` | [Ky migration](./data-client-rest-setup/references/ky-migration.md) |
@@ -43,6 +44,21 @@ Axios:
 4. Search the source for `TODO(data-client)`. Each comment names one thing to finish and links its guide section, which is in the reference under the same heading. Resolve it, then delete the comment.
 5. Follow the reference's remaining steps. Callers keep loading data the way they did; only the call changes.
 6. Run the type checker and tests. When no `axios` import or `TODO(data-client)` comment is left, uninstall axios.
+
+### Generated clients
+
+Replace the generated functions with endpoints, but keep the generated types, so a backend change still fails the type checker after the client is regenerated.
+
+- Never edit generated files or run the codemod on them: regenerating overwrites both.
+- Type each `body` and `searchParams` with its generated type, and make each Entity implement its generated response type. `Required` makes a renamed optional field an error too:
+
+```ts
+import type { ItemCreate, ItemPublic } from '@/client';
+
+export class Item extends Entity implements Required<ItemPublic> {
+```
+
+- When nothing calls the generated functions, configure the generator to emit only types plus any other output the app uses (mocks, validators), regenerate, and uninstall the HTTP library if it is now unused.
 
 ## Step 3: Base endpoint class
 
