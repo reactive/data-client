@@ -63,7 +63,7 @@ export default class Invalidate<
     key: string | undefined,
     delegate: INormalizeDelegate,
   ): string | { id: string; schema: string } {
-    // like an Entity's, a falsy pk is "no reference"; true is an answer like `{ deleted: true }`, not a pk
+    // like an Entity's, a falsy pk is "no reference"; a bare `true` says that it worked, not which pk
     if (!input || input === true) return input;
 
     let type: string | undefined;
@@ -108,15 +108,15 @@ export default class Invalidate<
     const candidates = Object.keys(this.schema)
       .map(type => ({
         type,
-        key: this.schema[type].key,
+        entityKey: this.schema[type].key,
         pk: pkGiven(this.schema[type], input, parent, key, delegate.args),
       }))
       .filter(({ pk }) => !isMissing(pk));
     if (process.env.NODE_ENV !== 'production' && !candidates.length) {
       throw missingPkError(Object.keys(this.schema).join(' | '), input);
     }
-    const stored = candidates.filter(({ key, pk }) => {
-      const entity = delegate.getEntity(key, pk);
+    const stored = candidates.filter(({ entityKey, pk }) => {
+      const entity = delegate.getEntity(entityKey, pk);
       return entity && entity !== delegate.INVALID;
     });
     // guessing could remove an item that still exists

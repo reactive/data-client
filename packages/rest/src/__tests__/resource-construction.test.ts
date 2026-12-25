@@ -921,6 +921,28 @@ describe('resource()', () => {
         ).toMatchObject(list);
       });
 
+      it('by the url when another type needs more than the url has', async () => {
+        class Reading extends Item {
+          sensor = '';
+
+          pk() {
+            return this.sensor && `${this.sensor},${this.id}`;
+          }
+        }
+        const SensorFeedResource = resource({
+          path: 'http\\://test.com/feed/:id',
+          schema: new Union({ post: Post, reading: Reading }, 'type'),
+        });
+        const list = [
+          { id: '5', type: 'post' },
+          { id: '5', sensor: 'a', type: 'reading' },
+        ];
+        mynock.delete(`/feed/5`).reply(200, message);
+        expect(
+          await listAfterDelete(SensorFeedResource, list, { id: '5' }),
+        ).toMatchObject([list[1]]);
+      });
+
       it.each([
         ['nothing', 204, undefined],
         ['the pk without the type', 200, { id: '5' }],

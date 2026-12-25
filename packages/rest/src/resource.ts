@@ -223,8 +223,9 @@ function optimisticPartial(schema: Queryable) {
     };
   };
 }
+type DeleteEndpoint = { schema?: unknown; path: string };
 function optimisticDelete(
-  this: { schema?: unknown; path: string },
+  this: DeleteEndpoint,
   snap: SnapshotInterface,
   params: any,
 ) {
@@ -232,7 +233,7 @@ function optimisticDelete(
 }
 /** What identifies the item a delete removes; `response` is undefined when it says nothing */
 function deletedItem(
-  { schema, path }: { schema?: unknown; path: string },
+  { schema, path }: DeleteEndpoint,
   response: any,
   params: any,
 ) {

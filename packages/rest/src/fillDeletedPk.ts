@@ -5,8 +5,8 @@ import { getUrlTokens } from './RestHelpers.js';
 /** Adds the url params to a delete's `response` when they name the deleted item and it doesn't.
  *
  * Servers often answer with nothing, or something like `{ message: 'Deleted' }`, so the url is what has the pk.
- * Returns `response` itself when it needs nothing, or when the params can't be trusted to help. A string
- * or array counts as empty, since it could as well be a message as a pk.
+ * Returns just the response's members when it needs nothing, or when the params can't be trusted to help.
+ * A string or array counts as having none, since it could as well be a message as a pk.
  */
 export function fillDeletedPk(
   invalidate: InstanceType<typeof schema.Invalidate>,
@@ -26,13 +26,23 @@ export function fillDeletedPk(
     return body;
 
   // the last param sent names the item; those before it name its parents
-  const parentParams: any = {};
-  const names = [...getUrlTokens(path)].filter(name => params?.[name] != null);
-  for (const name of names.slice(0, -1)) parentParams[name] = params[name];
+  const parents = [...getUrlTokens(path)]
+    .filter(name => params?.[name] != null)
+    .slice(0, -1);
+  const parentParams = { ...params };
+  const filledByParents = { ...filled };
+  for (const name in params) {
+    if (parents.includes(name)) continue;
+    delete parentParams[name];
+    delete filledByParents[name];
+  }
 
-  // Invalidate looks for all of them in the store when the type isn't known
-  const possibleTypes: any[] =
+  // Invalidate looks for all types in the store when it isn't known
+  const types: any[] =
     type ? [type] : Object.values((invalidate as any).schema);
+  const possibleTypes = types.filter(
+    entity => tryPk(entity, filled, params) !== undefined,
+  );
   const paramsAddPk =
     bodyType !== type ||
     possibleTypes.some(
@@ -41,8 +51,8 @@ export function fillDeletedPk(
   // in /users/:id/avatars/:name, `id` is the user's, so it can't be the avatar's pk
   const paramsNameItem = possibleTypes.every(
     entity =>
-      tryPk(entity, params, params) !==
-      tryPk(entity, parentParams, parentParams),
+      tryPk(entity, filled, params) !==
+      tryPk(entity, filledByParents, parentParams),
   );
   return paramsAddPk && paramsNameItem ? filled : body;
 }
