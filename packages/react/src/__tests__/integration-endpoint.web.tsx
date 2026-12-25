@@ -10,6 +10,16 @@ import {
   Collection,
 } from '@data-client/rest';
 import {
+  payload,
+  createPayload,
+  users,
+  nested,
+  paginatedFirstPage,
+  paginatedSecondPage,
+  valuesFixture,
+  editorPayload,
+} from '__tests__/fixtures';
+import {
   CoolerArticleResource,
   EditorArticleResource,
   ArticleResource,
@@ -22,6 +32,7 @@ import {
   PaginatedArticle,
   CoolerArticleResourceFromMixin,
 } from '__tests__/new';
+import { jsonNock } from '__tests__/utils';
 import nock from 'nock';
 
 // relative imports to avoid circular dependency in tsconfig references
@@ -33,16 +44,6 @@ import {
   useQuery,
   useSuspense,
 } from '../hooks';
-import {
-  payload,
-  createPayload,
-  users,
-  nested,
-  paginatedFirstPage,
-  paginatedSecondPage,
-  valuesFixture,
-  editorPayload,
-} from '../test-fixtures';
 
 let errorspy: jest.Spied<any>;
 beforeEach(() => {
@@ -62,12 +63,8 @@ describe.each([
   let mynock: nock.Scope;
 
   beforeEach(() => {
-    nock(/.*/)
+    jsonNock()
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .options(/.*/)
       .reply(200)
       .get(`/article-cooler/${payload.id}`)
@@ -97,10 +94,7 @@ describe.each([
       .get(`/article-cooler/withEditor`)
       .reply(200, editorPayload);
 
-    mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    mynock = jsonNock();
   });
 
   afterEach(() => {

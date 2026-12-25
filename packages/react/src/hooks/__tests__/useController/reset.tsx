@@ -3,25 +3,13 @@ import { makeRenderDataClient, renderHook } from '@data-client/test';
 import { act } from '@data-client/test';
 import { FixtureEndpoint } from '@data-client/test';
 import { waitFor } from '@testing-library/react';
+import { payload } from '__tests__/fixtures';
 import { CoolerArticleDetail, FutureArticleResource } from '__tests__/new';
+import { jsonNock } from '__tests__/utils';
 import nock from 'nock';
 import { useEffect } from 'react';
 
 import { useCache, useSuspense, useFetch, useController } from '../..';
-
-export const payload = {
-  id: 5,
-  title: 'hi ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
-
-export const createPayload = {
-  id: 1,
-  title: 'hi ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
 
 export const detail: FixtureEndpoint = {
   endpoint: FutureArticleResource.get,
@@ -60,10 +48,7 @@ let mynock: nock.Scope;
 
 beforeEach(() => {
   renderDataClient = makeRenderDataClient(CacheProvider);
-  mynock = nock(/.*/).defaultReplyHeaders({
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  });
+  mynock = jsonNock();
 });
 afterEach(() => {
   nock.cleanAll();

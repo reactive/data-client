@@ -33,12 +33,12 @@ import {
 } from '@data-client/react';
 import { mockInitialState } from '@data-client/test';
 import { render } from '@testing-library/react';
-import React, { Suspense, version } from 'react';
+import { reactMajor } from '__tests__/reactVersion';
+import React, { Suspense } from 'react';
 import { renderToString } from 'react-dom/server';
 
 import useCacheState from '../useCacheState';
 
-const reactMajor = Number(version.split('.')[0]);
 const describeIf19 = reactMajor >= 19 ? describe : describe.skip;
 const describeIf18 = reactMajor === 18 ? describe : describe.skip;
 

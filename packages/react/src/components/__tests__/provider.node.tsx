@@ -1,10 +1,11 @@
 // eslint-env jest
 import { Endpoint } from '@data-client/endpoint';
-import React, { Suspense, version } from 'react';
+import React, { Suspense } from 'react';
 import * as ReactDOMServer from 'react-dom/server';
 
 import { useSuspense } from '../../hooks';
 import DataProvider from '../DataProvider';
+import { LegacyReact } from '../LegacyReact';
 
 describe('<DataProvider />', () => {
   let warnspy: jest.Spied<any>;
@@ -25,7 +26,6 @@ describe('<DataProvider />', () => {
         <div>hi</div>
       </DataProvider>
     );
-    const LegacyReact = version.startsWith('16') || version.startsWith('17');
 
     // let our lazy component load
     ReactDOMServer.renderToString(tree);

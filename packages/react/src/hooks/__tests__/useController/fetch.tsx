@@ -1,6 +1,7 @@
 import { ResolveType } from '@data-client/core';
 import { CacheProvider } from '@data-client/react';
 import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
+import { payload, createPayload, nested } from '__tests__/fixtures';
 import {
   CoolerArticle,
   CoolerArticleResource,
@@ -8,6 +9,7 @@ import {
   FutureArticleResource,
   UnionResource,
 } from '__tests__/new';
+import { jsonNock } from '__tests__/utils';
 import nock from 'nock';
 
 import { useCache, useSuspense } from '../..';
@@ -19,43 +21,6 @@ import {
 } from '../../../../../test';
 import useController from '../../useController';
 
-export const payload = {
-  id: 5,
-  title: 'hi ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
-
-export const createPayload = {
-  id: 1,
-  title: 'hi ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
-
-export const nested = [
-  {
-    id: 5,
-    title: 'hi ho',
-    content: 'whatever',
-    tags: ['a', 'best', 'react'],
-    author: {
-      id: 23,
-      username: 'bob',
-    },
-  },
-  {
-    id: 3,
-    title: 'the next time',
-    content: 'whatever',
-    author: {
-      id: 23,
-      username: 'charles',
-      email: 'bob@bob.com',
-    },
-  },
-];
-
 describe.each([
   ['CacheProvider', CacheProvider],
   ['ExternalDataProvider', ExternalDataProvider],
@@ -66,12 +31,8 @@ describe.each([
   let mynock: nock.Scope;
 
   beforeEach(() => {
-    nock(/.*/)
+    jsonNock()
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .options(/.*/)
       .reply(200)
       .get(`/article-cooler/${payload.id}`)
@@ -89,10 +50,7 @@ describe.each([
       .post(`/article-cooler`)
       .reply(200, createPayload);
 
-    mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    mynock = jsonNock();
   });
 
   afterEach(() => {

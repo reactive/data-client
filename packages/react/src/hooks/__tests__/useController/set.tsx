@@ -1,5 +1,6 @@
 import { DataProvider } from '@data-client/react';
 import { schema } from '@data-client/rest';
+import { payload, createPayload } from '__tests__/fixtures';
 import {
   ArticleFromMixin,
   CoolerArticle,
@@ -10,33 +11,18 @@ import {
   UnionSchema,
   User,
 } from '__tests__/new';
+import { jsonNock } from '__tests__/utils';
 import nock from 'nock';
 
 import { useQuery } from '../..';
 import { makeRenderDataClient, act } from '../../../../../test';
 
-export const payload = {
-  id: 5,
-  title: 'hi ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
-
-export const createPayload = {
-  id: 1,
-  title: 'hi ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
 let renderDataClient: ReturnType<typeof makeRenderDataClient>;
 let mynock: nock.Scope;
 
 beforeEach(() => {
   renderDataClient = makeRenderDataClient(DataProvider);
-  mynock = nock(/.*/).defaultReplyHeaders({
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  });
+  mynock = jsonNock();
 });
 afterEach(() => {
   nock.cleanAll();

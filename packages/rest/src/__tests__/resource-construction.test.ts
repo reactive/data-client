@@ -15,6 +15,7 @@ import {
   useQuery,
 } from '@data-client/react';
 import { makeRenderDataClient, act } from '@data-client/test';
+import { jsonNock } from '__tests__/utils';
 import nock, { ReplyHeaders } from 'nock';
 
 import resource from '../resource';
@@ -72,22 +73,15 @@ describe('resource()', () => {
     errorSpy.mockRestore();
   });
   beforeEach(() => {
-    nock(/.*/)
+    jsonNock()
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .get(`/groups/five/users/${userPayload.id}`)
       .reply(200, userPayload)
       .get(`/groups/five/users`)
       .reply(200, [userPayload])
       .options(/.*/)
       .reply(200);
-    mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    mynock = jsonNock();
   });
 
   afterEach(() => {

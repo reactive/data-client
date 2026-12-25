@@ -1,3 +1,5 @@
+import nock from 'nock';
+
 export function mockEventHandlers() {
   const eventMap: {
     [k: string]: Set<EventListener>;
@@ -33,4 +35,31 @@ export function createEntityMeta(
     }
   }
   return entitiesMeta;
+}
+
+/** Intercepts any host, replying with CORS and JSON headers */
+export function jsonNock() {
+  return nock(/.*/).defaultReplyHeaders({
+    'Access-Control-Allow-Origin': '*',
+    'Content-Type': 'application/json',
+  });
+}
+
+/**
+ * Registers hooks that stop errors thrown during each test (like those React
+ * rethrows to boundaries) from being reported as uncaught. Applies to the scope
+ * it is called in.
+ */
+export function silenceErrorEvents() {
+  function onError(e: any) {
+    e.preventDefault();
+  }
+  beforeEach(() => {
+    if (typeof addEventListener === 'function')
+      addEventListener('error', onError);
+  });
+  afterEach(() => {
+    if (typeof removeEventListener === 'function')
+      removeEventListener('error', onError);
+  });
 }

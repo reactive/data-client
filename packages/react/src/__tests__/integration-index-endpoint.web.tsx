@@ -1,4 +1,12 @@
+import {
+  payload,
+  createPayload,
+  users,
+  nested,
+  valuesFixture,
+} from '__tests__/fixtures';
 import { IndexedUser, IndexedUserResource, User } from '__tests__/new';
+import { jsonNock, silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 import { useContext } from 'react';
 
@@ -7,37 +15,16 @@ import { makeRenderDataClient, act } from '../../../test';
 import { CacheProvider } from '../components';
 import { StateContext } from '../context';
 import { useSuspense, useController, useQuery } from '../hooks';
-import {
-  payload,
-  createPayload,
-  users,
-  nested,
-  valuesFixture,
-} from '../test-fixtures';
 
-function onError(e: any) {
-  e.preventDefault();
-}
-beforeEach(() => {
-  if (typeof addEventListener === 'function')
-    addEventListener('error', onError);
-});
-afterEach(() => {
-  if (typeof removeEventListener === 'function')
-    removeEventListener('error', onError);
-});
+silenceErrorEvents();
 
 describe('indexes', () => {
   let renderDataClient: ReturnType<typeof makeRenderDataClient>;
   let mynock: nock.Scope;
 
   beforeEach(() => {
-    nock(/.*/)
+    jsonNock()
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .options(/.*/)
       .reply(200)
       .get(`/article-cooler/${payload.id}`)
@@ -61,10 +48,7 @@ describe('indexes', () => {
       .get(`/user`)
       .reply(200, users);
 
-    mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    mynock = jsonNock();
   });
 
   afterEach(() => {

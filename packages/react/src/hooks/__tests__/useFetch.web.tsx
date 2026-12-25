@@ -6,14 +6,15 @@ import {
 } from '@data-client/core';
 import { CacheProvider } from '@data-client/react';
 import { render } from '@testing-library/react';
+import { users, payload } from '__tests__/fixtures';
 import { CoolerArticleResource, StaticArticleResource } from '__tests__/new';
+import { jsonNock } from '__tests__/utils';
 import nock from 'nock';
 import React, { Suspense } from 'react';
 
 // relative imports to avoid circular dependency in tsconfig references
 import { makeRenderDataClient, renderHook } from '../../../../test';
 import { StateContext, ControllerContext } from '../../context';
-import { users, payload } from '../test-fixtures';
 import useFetch from '../useFetch';
 
 async function testDispatchFetch(
@@ -68,18 +69,8 @@ function testDataClient<T>(
 let mynock: nock.Scope;
 
 beforeAll(() => {
-  nock(/.*/)
-    .persist()
-    .defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    })
-    .options(/.*/)
-    .reply(200);
-  mynock = nock(/.*/).defaultReplyHeaders({
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  });
+  jsonNock().persist().options(/.*/).reply(200);
+  mynock = jsonNock();
 });
 
 afterAll(() => {

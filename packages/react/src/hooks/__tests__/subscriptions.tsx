@@ -6,6 +6,7 @@ import {
   ArticleResource,
   Article,
 } from '__tests__/new';
+import { silenceErrorEvents } from '__tests__/utils';
 
 import { makeRenderDataClient, renderHook } from '../../../../test';
 import { ControllerContext } from '../../context';
@@ -66,17 +67,7 @@ describe.each([
     await waitFor(() => expect((result.current as any).title).toBe('fiver'));
   }
 
-  function onError(e: any) {
-    e.preventDefault();
-  }
-  beforeEach(() => {
-    if (typeof addEventListener === 'function')
-      addEventListener('error', onError);
-  });
-  afterEach(() => {
-    if (typeof removeEventListener === 'function')
-      removeEventListener('error', onError);
-  });
+  silenceErrorEvents();
 
   beforeAll(() => {
     ArticleResource.get.pollFrequency;

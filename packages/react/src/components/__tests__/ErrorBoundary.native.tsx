@@ -1,22 +1,13 @@
 import { NetworkError } from '@data-client/rest';
 import { render, fireEvent } from '@testing-library/react-native';
+import { silenceErrorEvents } from '__tests__/utils';
 import { ReactElement } from 'react';
 import { Text, Button, View } from 'react-native';
 
 import ErrorBoundary from '../ErrorBoundary';
 
 describe('<ErrorBoundary />', () => {
-  function onError(e: any) {
-    e.preventDefault();
-  }
-  beforeEach(() => {
-    if (typeof addEventListener === 'function')
-      addEventListener('error', onError);
-  });
-  afterEach(() => {
-    if (typeof removeEventListener === 'function')
-      removeEventListener('error', onError);
-  });
+  silenceErrorEvents();
 
   it('should render children with no error', async () => {
     const tree = (

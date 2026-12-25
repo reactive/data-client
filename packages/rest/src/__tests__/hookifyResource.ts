@@ -1,6 +1,7 @@
 import { useController, useSuspense } from '@data-client/react';
 import { CacheProvider } from '@data-client/react';
 import { CoolerArticleResource, CoolerArticle, User } from '__tests__/new';
+import { jsonNock, silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import { makeRenderDataClient } from '../../../test';
@@ -11,28 +12,11 @@ const CoolerArticleHookResource = hookifyResource(
   () => ({}),
 );
 
-function onError(e: any) {
-  e.preventDefault();
-}
-beforeEach(() => {
-  if (typeof addEventListener === 'function')
-    addEventListener('error', onError);
-});
-afterEach(() => {
-  if (typeof removeEventListener === 'function')
-    removeEventListener('error', onError);
-});
+silenceErrorEvents();
 
 describe('hookifyResource()', () => {
   beforeAll(() => {
-    nock(/.*/)
-      .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
-      .options(/.*/)
-      .reply(200);
+    jsonNock().persist().options(/.*/).reply(200);
   });
 
   afterAll(() => {
@@ -74,11 +58,7 @@ describe('hookifyResource()', () => {
     beforeEach(() => {
       renderDataClient = makeRenderDataClient(CacheProvider);
 
-      nock(/.*/)
-        .defaultReplyHeaders({
-          'Access-Control-Allow-Origin': '*',
-          'Content-Type': 'application/json',
-        })
+      jsonNock()
         .get(`/article-cooler/${payload.id}`)
         .reply(200, payload)
         .get(`/article-cooler`)

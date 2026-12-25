@@ -18,6 +18,7 @@ import { jest } from '@jest/globals';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { render, act } from '@testing-library/react-native';
+import { articlesPages, payload, users, nested } from '__tests__/fixtures';
 import {
   CoolerArticleResource,
   InvalidIfStaleArticleResource,
@@ -32,6 +33,7 @@ import {
   ArticleTimed,
   ContextAuthdArticleResourceBase,
 } from '__tests__/new';
+import { reactMajor } from '__tests__/reactVersion';
 import { createEntityMeta } from '__tests__/utils';
 import nock from 'nock';
 import React, { Suspense } from 'react';
@@ -46,7 +48,6 @@ import {
   StateContext,
   AsyncBoundary,
 } from '../..';
-import { articlesPages, payload, users, nested } from '../test-fixtures';
 import useDLE from '../useDLE';
 import useFetch from '../useFetch';
 import useSuspense from '../useSuspense';
@@ -73,7 +74,7 @@ async function testDispatchFetch(
   let i = 0;
   for (const call of dispatch.mock.calls as any) {
     // react 19, skip every other
-    if (Number(React.version.substring(0, 3)) >= 19 && i % 2 === 1) {
+    if (reactMajor >= 19 && i % 2 === 1) {
       continue;
     }
     expect(call[0].type).toBe(actionTypes.FETCH);

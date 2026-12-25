@@ -2,7 +2,9 @@ import { State, ActionTypes, Controller, actionTypes } from '@data-client/core';
 import { CacheProvider } from '@data-client/react';
 import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
 import { render, act } from '@testing-library/react';
+import { articlesPages, createPayload, payload } from '__tests__/fixtures';
 import { CoolerArticleResource, PaginatedArticleResource } from '__tests__/new';
+import { jsonNock } from '__tests__/utils';
 import nock from 'nock';
 import React, { Suspense, useContext, useEffect } from 'react';
 
@@ -15,7 +17,6 @@ import {
 } from '../../../test';
 import { ControllerContext, StateContext } from '../context';
 import { useController, useSuspense } from '../hooks';
-import { articlesPages, createPayload, payload } from '../test-fixtures';
 
 const { INVALIDATE, RESET } = actionTypes;
 
@@ -68,18 +69,8 @@ function testDataClient(
 let mynock: nock.Scope;
 
 beforeAll(() => {
-  nock(/.*/)
-    .persist()
-    .defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    })
-    .options(/.*/)
-    .reply(200);
-  mynock = nock(/.*/).defaultReplyHeaders({
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  });
+  jsonNock().persist().options(/.*/).reply(200);
+  mynock = jsonNock();
 });
 
 afterAll(() => {
@@ -314,12 +305,8 @@ describe('useController().getState', () => {
     let mynock: nock.Scope;
 
     beforeEach(() => {
-      nock(/.*/)
+      jsonNock()
         .persist()
-        .defaultReplyHeaders({
-          'Access-Control-Allow-Origin': '*',
-          'Content-Type': 'application/json',
-        })
         .options(/.*/)
         .reply(200)
         .get(`/article-cooler/${payload.id}`)
@@ -327,10 +314,7 @@ describe('useController().getState', () => {
         .post(`/article-cooler`)
         .reply(200, createPayload);
 
-      mynock = nock(/.*/).defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      });
+      mynock = jsonNock();
     });
 
     afterEach(() => {

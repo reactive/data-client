@@ -6,18 +6,12 @@ import {
   ArticleResource,
   Article,
 } from '__tests__/new';
+import { jsonNock, silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import { act, makeRenderDataClient, renderHook } from '../../../test';
 import { ControllerContext } from '../context';
 import { useSubscription, useCache } from '../hooks';
-
-function jsonNock() {
-  return nock(/.*/).defaultReplyHeaders({
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  });
-}
 
 describe.each([
   ['CacheProvider', CacheProvider],
@@ -66,9 +60,6 @@ describe.each([
     await waitFor(() => expect((result.current as any).title).toBe('fiver'));
   }
 
-  function onError(e: any) {
-    e.preventDefault();
-  }
   let infoSpy: jest.SpyInstance;
   let errorSpy: jest.SpyInstance;
   beforeAll(() => {
@@ -79,14 +70,7 @@ describe.each([
     infoSpy.mockRestore();
     errorSpy.mockRestore();
   });
-  beforeEach(() => {
-    if (typeof addEventListener === 'function')
-      addEventListener('error', onError);
-  });
-  afterEach(() => {
-    if (typeof removeEventListener === 'function')
-      removeEventListener('error', onError);
-  });
+  silenceErrorEvents();
 
   beforeAll(() => {
     ArticleResource.get.pollFrequency;
@@ -94,14 +78,7 @@ describe.each([
   });
 
   beforeEach(() => {
-    nock(/.*/)
-      .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
-      .options(/.*/)
-      .reply(200);
+    jsonNock().persist().options(/.*/).reply(200);
 
     jsonNock()
       .get(`/article-cooler/${articlePayload.id}`)

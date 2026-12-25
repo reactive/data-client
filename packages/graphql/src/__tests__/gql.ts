@@ -1,31 +1,15 @@
 import { schema } from '@data-client/endpoint';
+import { jsonNock, silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import GQLEndpoint from '../GQLEndpoint';
 import GQLEntity from '../GQLEntity';
 
-function onError(e: any) {
-  e.preventDefault();
-}
-beforeEach(() => {
-  if (typeof addEventListener === 'function')
-    addEventListener('error', onError);
-});
-afterEach(() => {
-  if (typeof removeEventListener === 'function')
-    removeEventListener('error', onError);
-});
+silenceErrorEvents();
 
 describe('GQLEntity', () => {
   beforeAll(() => {
-    nock(/.*/)
-      .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
-      .options(/.*/)
-      .reply(200);
+    jsonNock().persist().options(/.*/).reply(200);
   });
 
   afterAll(() => {

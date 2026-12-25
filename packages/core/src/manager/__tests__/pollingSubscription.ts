@@ -1,5 +1,6 @@
 import { Endpoint } from '@data-client/endpoint';
 import { Article, ArticleResource } from '__tests__/new';
+import { silenceErrorEvents } from '__tests__/utils';
 
 import { createSubscription } from '../../controller/actions/createSubscription';
 import Controller from '../../controller/Controller';
@@ -63,17 +64,7 @@ const makeState = (key: string, time: number) => () => ({
   meta: { [key]: { date: time, expiresAt: Infinity } },
 });
 
-function onError(e: any) {
-  e.preventDefault();
-}
-beforeEach(() => {
-  if (typeof addEventListener === 'function')
-    addEventListener('error', onError);
-});
-afterEach(() => {
-  if (typeof removeEventListener === 'function')
-    removeEventListener('error', onError);
-});
+silenceErrorEvents();
 
 describe('PollingSubscription', () => {
   const a = () => Promise.resolve({ id: 5, title: 'hi' });

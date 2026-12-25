@@ -1,6 +1,7 @@
 import { Endpoint } from '@data-client/endpoint';
 import { CacheProvider } from '@data-client/react';
 import { makeRenderDataClient } from '@data-client/test';
+import { payload, payload2, users, nested } from '__tests__/fixtures';
 import {
   CoolerArticle,
   CoolerArticleResource,
@@ -8,9 +9,9 @@ import {
   PaginatedArticleResource,
   TypedArticleResource,
 } from '__tests__/new';
+import { jsonNock } from '__tests__/utils';
 import nock from 'nock';
 
-import { payload, payload2, users, nested } from './fixtures';
 import useDLE from '../useDLE';
 
 function onError(e: any) {
@@ -29,12 +30,8 @@ describe('useDLE()', () => {
   let renderDataClient: ReturnType<typeof makeRenderDataClient>;
 
   beforeAll(() => {
-    nock(/.*/)
+    jsonNock()
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .options(/.*/)
       .reply(200)
       .get(`/article-cooler/${payload.id}`)

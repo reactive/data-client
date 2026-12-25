@@ -1,3 +1,4 @@
+import { jsonNock } from '__tests__/utils';
 import nock from 'nock';
 
 import type { default as TEndpoint } from '../endpoint';
@@ -37,12 +38,8 @@ describe.each([true, false])(`Endpoint (CSP %s)`, mockCSP => {
     >;
 
   beforeAll(() => {
-    nock(/.*/)
+    jsonNock()
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .options(/.*/)
       .reply(200)
       .get(`/users/${payload.id}`)

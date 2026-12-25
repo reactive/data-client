@@ -12,6 +12,16 @@ import { DataProvider } from '@data-client/react';
 import { jest } from '@jest/globals';
 import { render } from '@testing-library/react';
 import {
+  payload,
+  createPayload,
+  users,
+  nested,
+  paginatedFirstPage,
+  paginatedSecondPage,
+  valuesFixture,
+  editorPayload,
+} from '__tests__/fixtures';
+import {
   CoolerArticleResource,
   InvalidIfStaleArticleResource,
   GetNoEntities,
@@ -27,7 +37,8 @@ import {
   CoolerArticleResourceFromMixin,
   CoolerArticleDetail,
 } from '__tests__/new';
-import { createEntityMeta } from '__tests__/utils';
+import { reactMajor } from '__tests__/reactVersion';
+import { createEntityMeta, jsonNock } from '__tests__/utils';
 import nock from 'nock';
 import { use } from 'react';
 import React, { Suspense } from 'react';
@@ -37,15 +48,7 @@ import { Temporal } from 'temporal-polyfill';
 import { useController, ControllerContext, StateContext } from '..';
 import { makeRenderDataHook, mockInitialState, act } from '../../../test';
 import { useCache, useFetch } from '../hooks';
-import { payload, createPayload, users, nested } from '../hooks/test-fixtures';
-import {
-  paginatedFirstPage,
-  paginatedSecondPage,
-  valuesFixture,
-  editorPayload,
-} from '../test-fixtures';
 
-const reactMajor = Number(React.version.split('.')[0]);
 const describeIf19 = reactMajor >= 19 ? describe : describe.skip;
 
 /**
@@ -308,12 +311,8 @@ describeIf19.each([['DataProvider', DataProvider]] as const)(
     let mynock: nock.Scope;
 
     beforeEach(() => {
-      nock(/.*/)
+      jsonNock()
         .persist()
-        .defaultReplyHeaders({
-          'Access-Control-Allow-Origin': '*',
-          'Content-Type': 'application/json',
-        })
         .options(/.*/)
         .reply(200)
         .get(`/article-cooler/${payload.id}`)
@@ -345,10 +344,7 @@ describeIf19.each([['DataProvider', DataProvider]] as const)(
         .get(`/article-cooler/withEditor`)
         .reply(200, editorPayload);
 
-      mynock = nock(/.*/).defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      });
+      mynock = jsonNock();
     });
 
     afterEach(() => {

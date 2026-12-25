@@ -1,4 +1,5 @@
 import { Endpoint } from '@data-client/endpoint';
+import { jsonNock } from '__tests__/utils';
 import nock from 'nock';
 import { computed, nextTick, reactive } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
@@ -66,12 +67,8 @@ describe('vue useDLE()', () => {
   let infoSpy: jest.SpyInstance;
   beforeAll(() => {
     infoSpy = jest.spyOn(console, 'info').mockImplementation(() => {});
-    nock(/.*/)
+    jsonNock()
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .options(/.*/)
       .reply(200)
       .get(`/article-cooler/${payload.id}`)

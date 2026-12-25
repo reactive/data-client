@@ -1,10 +1,10 @@
 import { CacheProvider } from '@data-client/react';
+import { payload } from '__tests__/fixtures';
 import { CoolerArticleResource } from '__tests__/new';
 
 // relative imports to avoid circular dependency in tsconfig references
 import { makeRenderDataClient } from '../../../test';
 import { useError } from '../hooks';
-import { payload } from '../test-fixtures';
 
 describe('useError()', () => {
   let renderDataClient: ReturnType<typeof makeRenderDataClient>;

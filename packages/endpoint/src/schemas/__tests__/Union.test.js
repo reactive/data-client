@@ -2,11 +2,11 @@
 import { normalize } from '@data-client/normalizr';
 import { denormalize as plainDenormalize } from '@data-client/normalizr';
 import { denormalize as immDenormalize } from '@data-client/normalizr/imm';
+import { SimpleMemoCache, fromJSEntities } from '__tests__/denormalizeHelpers';
 import { IDEntity } from '__tests__/new';
 import { waterfallSchema } from '__tests__/UnionSchema';
 import { fromJS } from 'immutable';
 
-import { SimpleMemoCache, fromJSEntities } from './denormalize';
 import { schema, Union } from '../../';
 
 let dateSpy;

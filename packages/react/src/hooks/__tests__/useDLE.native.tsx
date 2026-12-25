@@ -10,13 +10,14 @@ import { makeRenderDataClient, renderHook } from '@data-client/test';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { act, render } from '@testing-library/react-native';
+import { users, payload } from '__tests__/fixtures';
 import {
   ArticleResource,
   CoolerArticle,
   CoolerArticleResource,
   StaticArticleResource,
 } from '__tests__/new';
-import { createEntityMeta } from '__tests__/utils';
+import { createEntityMeta, jsonNock } from '__tests__/utils';
 import nock from 'nock';
 import React, { Suspense } from 'react';
 // relative imports to avoid circular dependency in tsconfig references
@@ -24,7 +25,6 @@ import { Text, View } from 'react-native';
 
 import { AsyncBoundary } from '../..';
 import { StateContext, ControllerContext } from '../../context';
-import { users, payload } from '../test-fixtures';
 import useDLE from '../useDLE';
 
 async function testDispatchFetch(
@@ -44,15 +44,11 @@ async function testDispatchFetch(
   await render(tree);
   expect(dispatch).toHaveBeenCalled();
   expect(dispatch.mock.calls.length).toBe(payloads.length);
-  const i = 0;
   for (const call of dispatch.mock.calls) {
     delete call[0]?.meta?.fetchedAt;
     delete call[0]?.meta?.promise;
     expect(call[0]).toMatchSnapshot();
-    // const action = call[0];
-    // const res = await action.payload();
-    // expect(res).toEqual(payloads[i]);
-    // i++;
+    // resolved value isn't checked: nock can't intercept native fetch, so calling the endpoint would hit the network
   }
 }
 
@@ -97,18 +93,8 @@ function ArticleComponentTester({ endpoint = CoolerArticleResource.get }) {
 let mynock: nock.Scope;
 
 beforeAll(() => {
-  nock(/.*/)
-    .persist()
-    .defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    })
-    .options(/.*/)
-    .reply(200);
-  mynock = nock(/.*/).defaultReplyHeaders({
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  });
+  jsonNock().persist().options(/.*/).reply(200);
+  mynock = jsonNock();
 });
 
 afterAll(() => {
