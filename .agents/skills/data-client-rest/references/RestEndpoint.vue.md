@@ -280,8 +280,8 @@ getUsers.url({
 }) === '/big/user/5?isAdmin=true&sort=desc';
 ```
 
-[.extend()](#extend) keeps declared `searchParams` when it overrides [path](#path). Setting `searchParams` in the same call
-replaces them, and `searchParams: undefined` removes them.
+[.extend()](#extend) keeps declared `searchParams` when it overrides [path](#path) or [body](#body). Setting `searchParams`
+in the same call replaces them, and `searchParams: undefined` removes them.
 
 ```ts
 const getGroupUsers = getUsers.extend({ path: '/:group/users' });

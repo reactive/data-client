@@ -94,6 +94,20 @@ maybeSearch();
 maybeSearch({ q: 'hi' });
 // @ts-expect-error q is required
 maybeSearch({});
+const maybeAll = new RestEndpoint({
+  path: '/search/:type',
+  searchParams: {} as { q: string } | undefined,
+}).extend({ path: '/search' });
+maybeAll();
+maybeAll({ q: 'hi' });
+const maybeSave = new RestEndpoint({
+  path: '/search',
+  method: 'POST',
+  searchParams: {} as { q: string } | undefined,
+  body: {} as { title: string },
+}).extend({ path: '/v2/search' });
+maybeSave({ title: 'x' });
+maybeSave({ q: 'hi' }, { title: 'x' });
 
 /* ---------------- options are typed with the kept searchParams ---------------- */
 ItemResource.getList.extend({
@@ -142,6 +156,14 @@ const cleared = search.extend({
 cleared({ type: 'user' });
 // @ts-expect-error q was cleared
 cleared({ type: 'user', q: 'hi' });
+
+// also when the path stays the same
+const typeOnly = search.extend({ searchParams: undefined });
+typeOnly({ type: 'user' });
+// @ts-expect-error type is required by the path
+typeOnly();
+// @ts-expect-error q was cleared
+typeOnly({ type: 'user', q: 'hi' });
 
 // a mutation without any params: callbacks get (snap, body)
 ItemResource.getList.push.extend({

@@ -15,14 +15,23 @@ export type OptionsToFunction<
 >;
 
 /** Without the searchParams `E` declares: PathArgs takes any string or number param here */
-export type PathOverrideParams<
+export type ExtendedUrlParams<
   O extends { path?: string; searchParams?: any },
-  E extends { searchParams?: any },
+  E extends { path?: string; searchParams?: any },
 > =
   'searchParams' extends keyof O ?
     ([O['searchParams']] extends [undefined] ? unknown : O['searchParams']) &
-      PathArgs<Exclude<O['path'], undefined>>
-  : PathArgs<Exclude<O['path'], undefined>>;
+      PathArgs<
+        Exclude<'path' extends keyof O ? O['path'] : E['path'], undefined>
+      >
+  : PathArgs<
+      Exclude<'path' extends keyof O ? O['path'] : E['path'], undefined>
+    >;
+
+export type ExtendedSearchParams<
+  O extends { searchParams?: any },
+  E extends { searchParams?: any },
+> = 'searchParams' extends keyof O ? O['searchParams'] : E['searchParams'];
 
 export type OptionsToBodyArgument<
   O extends { body?: any },

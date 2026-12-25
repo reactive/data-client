@@ -9,9 +9,10 @@ import type {
 
 import type { ExtractCollection } from './extractCollection.js';
 import {
+  ExtendedSearchParams,
+  ExtendedUrlParams,
   OptionsToBodyArgument,
   OptionsToFunction,
-  PathOverrideParams,
 } from './OptionsToFunction.js';
 import { PathArgs, SoftPathArgs } from './pathTypes.js';
 import { EndpointUpdateFunction } from './RestEndpointTypeHelp.js';
@@ -96,9 +97,9 @@ export interface RestInstanceBase<
 >
   extends EndpointInstanceInterface<F, S, M>, RestInstanceExtenders {
   /** @see https://dataclient.io/rest/api/RestEndpoint#body */
-  readonly body?: 'body' extends keyof O ? O['body'] : any;
+  readonly body: 'body' extends keyof O ? O['body'] : any;
   /** @see https://dataclient.io/rest/api/RestEndpoint#searchParams */
-  readonly searchParams?: 'searchParams' extends keyof O ? O['searchParams']
+  readonly searchParams: 'searchParams' extends keyof O ? O['searchParams']
   : // unknown is identity with '&' type operator
     unknown;
 
@@ -176,6 +177,10 @@ export interface RestInstance<
   } = { path: string },
 >
   extends RestInstanceBase<F, S, M, O>, RestInstancePaginators {
+  /** Path of `move` when it isn't the list's own path, like the item path in resource().getList */
+  readonly movePath: 'movePath' extends keyof O ? O['movePath']
+  : string | undefined;
+
   /** Concatinate the next page of results (GET)
    * @see https://dataclient.io/rest/api/RestEndpoint#getPage
    */
@@ -257,7 +262,7 @@ export interface RestInstance<
     F,
     ExtractCollection<S>['move'],
     {
-      path: 'movePath' extends keyof O ? O['movePath'] & string : O['path'];
+      path: O extends { movePath: string } ? O['movePath'] : O['path'];
       body:
         | Partial<OptionsToAdderBodyArgument<O, ExtractCollection<S>['move']>>
         | FormData;
@@ -305,114 +310,63 @@ type PartialPick<T, K extends keyof T> = { [P in K]?: T[P] };
 
 type OptionsToRestEndpoint<
   O extends PartialRestGenerics,
-  E extends RestInstanceBase & { body?: any; paginationField?: string },
+  E extends RestInstanceBase & {
+    body?: any;
+    paginationField?: string;
+    movePath?: string;
+  },
   F extends FetchFunction,
 > =
-  'path' extends keyof O ?
-    RestType<
-      PathOverrideParams<O, E>,
+  keyof O & ('path' | 'body' | 'searchParams') extends never ?
+    RestInstance<
+      F,
+      'schema' extends keyof O ? O['schema'] : E['schema'],
+      ExtendedSideEffect<O, E>,
+      ExtendedOptions<O, E>
+    >
+  : RestType<
+      ExtendedUrlParams<O, E>,
       OptionsToBodyArgument<
         'body' extends keyof O ? O : E,
         'method' extends keyof O ? O['method'] : E['method']
       >,
       'schema' extends keyof O ? O['schema'] : E['schema'],
-      'sideEffect' extends keyof O ?
-        Extract<O['sideEffect'], boolean | undefined>
-      : 'method' extends keyof O ? MethodToSide<O['method']>
-      : E['sideEffect'],
+      ExtendedSideEffect<O, E>,
       O['process'] extends {} ? ReturnType<O['process']>
       : 'content' extends keyof O ?
         ContentReturnType<O['content'] & ContentType>
       : ResolveType<F>,
-      {
-        path: Exclude<O['path'], undefined>;
-        body: 'body' extends keyof O ? O['body'] : E['body'];
-        searchParams: 'searchParams' extends keyof O ? O['searchParams']
-        : E['searchParams'];
-        method: 'method' extends keyof O ? O['method'] : E['method'];
-        paginationField: 'paginationField' extends keyof O ?
-          O['paginationField']
-        : E['paginationField'];
-      }
-    >
-  : 'body' extends keyof O ?
-    RestType<
-      'searchParams' extends keyof O ?
-        [O['searchParams']] extends [undefined] ?
-          PathArgs<Exclude<O['path'], undefined>>
-        : O['searchParams'] & PathArgs<Exclude<E['path'], undefined>>
-      : PathArgs<Exclude<E['path'], undefined>>,
-      OptionsToBodyArgument<
-        O,
-        'method' extends keyof O ? O['method'] : E['method']
-      >,
-      'schema' extends keyof O ? O['schema'] : E['schema'],
-      'sideEffect' extends keyof O ?
-        Extract<O['sideEffect'], boolean | undefined>
-      : 'method' extends keyof O ? MethodToSide<O['method']>
-      : E['sideEffect'],
-      O['process'] extends {} ? ReturnType<O['process']>
-      : 'content' extends keyof O ?
-        ContentReturnType<O['content'] & ContentType>
-      : ResolveType<F>,
-      {
-        path: E['path'];
-        body: O['body'];
-        searchParams: 'searchParams' extends keyof O ? O['searchParams']
-        : E['searchParams'];
-        method: 'method' extends keyof O ? O['method'] : E['method'];
-        paginationField: 'paginationField' extends keyof O ?
-          O['paginationField']
-        : Extract<E['paginationField'], string>;
-      }
-    >
-  : 'searchParams' extends keyof O ?
-    RestType<
-      [O['searchParams']] extends [undefined] ?
-        PathArgs<Exclude<O['path'], undefined>>
-      : O['searchParams'] & PathArgs<Exclude<E['path'], undefined>>,
-      OptionsToBodyArgument<
-        E,
-        'method' extends keyof O ? O['method'] : E['method']
-      >,
-      'schema' extends keyof O ? O['schema'] : E['schema'],
-      'sideEffect' extends keyof O ?
-        Extract<O['sideEffect'], boolean | undefined>
-      : 'method' extends keyof O ? MethodToSide<O['method']>
-      : E['sideEffect'],
-      O['process'] extends {} ? ReturnType<O['process']>
-      : 'content' extends keyof O ?
-        ContentReturnType<O['content'] & ContentType>
-      : ResolveType<F>,
-      {
-        path: E['path'];
-        body: E['body'];
-        searchParams: O['searchParams'];
-        method: 'method' extends keyof O ? O['method'] : E['method'];
-        paginationField: 'paginationField' extends keyof O ?
-          O['paginationField']
-        : Extract<E['paginationField'], string>;
-      }
-    >
-  : RestInstance<
-      F,
-      'schema' extends keyof O ? O['schema'] : E['schema'],
-      'sideEffect' extends keyof O ?
-        Extract<O['sideEffect'], boolean | undefined>
-      : 'method' extends keyof O ? MethodToSide<O['method']>
-      : E['sideEffect'],
-      {
-        path: 'path' extends keyof O ? Exclude<O['path'], undefined>
-        : E['path'];
-        body: 'body' extends keyof O ? O['body'] : E['body'];
-        searchParams: 'searchParams' extends keyof O ? O['searchParams']
-        : E['searchParams'];
-        method: 'method' extends keyof O ? O['method'] : E['method'];
-        paginationField: 'paginationField' extends keyof O ?
-          O['paginationField']
-        : E['paginationField'];
-      }
+      ExtendedOptions<O, E>
     >;
+
+type ExtendedSideEffect<
+  O extends PartialRestGenerics,
+  E extends { sideEffect?: boolean | undefined },
+> =
+  'sideEffect' extends keyof O ? Extract<O['sideEffect'], boolean | undefined>
+  : 'method' extends keyof O ? MethodToSide<O['method']>
+  : E['sideEffect'];
+
+/** The options `E.extend(O)` stores, which its members (push, move, getPage...) are typed from */
+type ExtendedOptions<
+  O extends PartialRestGenerics,
+  E extends {
+    path: string;
+    body?: any;
+    searchParams?: any;
+    method?: string;
+    paginationField?: string;
+    movePath?: string;
+  },
+> = {
+  path: 'path' extends keyof O ? Exclude<O['path'], undefined> : E['path'];
+  body: 'body' extends keyof O ? O['body'] : E['body'];
+  searchParams: ExtendedSearchParams<O, E>;
+  method: 'method' extends keyof O ? O['method'] : E['method'];
+  paginationField: 'paginationField' extends keyof O ? O['paginationField']
+  : E['paginationField'];
+  movePath: 'movePath' extends keyof O ? O['movePath'] : E['movePath'];
+};
 
 export type RestExtendedEndpoint<
   O extends PartialRestGenerics,
@@ -430,9 +384,7 @@ export type RestExtendedEndpoint<
       Promise<ContentReturnType<O['content'] & ContentType>>
     : ReturnType<E>,
     'schema' extends keyof O ? O['schema'] : E['schema'],
-    'sideEffect' extends keyof O ? Extract<O['sideEffect'], boolean | undefined>
-    : 'method' extends keyof O ? MethodToSide<O['method']>
-    : E['sideEffect']
+    ExtendedSideEffect<O, E>
   >
 > &
   // Equivalent to Omit<O, KeyofRestEndpoint> & Omit<E, KeyofRestEndpoint | keyof O>;
