@@ -350,6 +350,15 @@ describe(`${schema.Invalidate.name} normalization`, () => {
         expect(normalize(invalidateMembers, ['1'], [], once).result).toEqual([
           '1',
         ]);
+        const both = normalize(
+          invalidateMembers,
+          [{ id: '1', type: 'groups' }],
+          [],
+          once,
+        );
+        expect(normalize(invalidateMembers, ['1'], [], both).result).toEqual([
+          '1',
+        ]);
       });
 
       test('throws when several types have the pk stored', () => {

@@ -44,7 +44,7 @@ export function fillDeletedPk(
   // Invalidate looks for all types in the store when it isn't known
   const possibleTypes: any[] =
     type ? [type] : Object.values((invalidate as any).schema);
-  // which it doesn't by a pk that is only from the args
+  // and then doesn't take a pk that is only from the args, so `body` alone has to have it
   const bodyArgs = type ? params : {};
   // an empty response says nothing about the item, so the params are all there is
   const paramsHelp =

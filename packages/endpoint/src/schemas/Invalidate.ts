@@ -126,11 +126,17 @@ export default class Invalidate<
     const candidates = Object.keys(this.schema)
       .map(type => ({ type, pk: pkOfType(type, input, delegate.args) }))
       .filter(({ pk }) => !isMissing(pk));
-    const entityOf = ({ type, pk }: { type: string; pk: string }) =>
-      delegate.getEntity(this.schema[type].key, pk);
-    // one already invalid counts, as the same delete can arrive twice
-    const stored = candidates.filter(entityOf);
-    // guessing could remove an item that still exists
+    const stored = candidates
+      .map(({ type, pk }) => ({
+        type,
+        pk,
+        entity: delegate.getEntity(this.schema[type].key, pk),
+      }))
+      .filter(({ entity }) => entity);
+    const isLive = stored.some(({ entity }) => entity !== delegate.INVALID);
+    if (candidates.length && !isLive) return undefined;
+    // guessing could remove an item that still exists; one already invalid counts,
+    // as this could be a repeat of its delete
     if (stored.length > 1) {
       throw new Error(
         `Invalidate can't tell which type to invalidate: ${stored.map(({ type }) => type).join(', ')} all have this pk in the store.
@@ -138,10 +144,8 @@ https://dataclient.io/rest/api/Invalidate#with-union-schema`,
       );
     }
     const [found] = stored;
-    // nothing to invalidate
-    if (found ? entityOf(found) === delegate.INVALID : candidates.length)
-      return undefined;
-    // a pk that is only from the args can be another entity's, like the parent of the one to invalidate
+    // a pk that is only from the args, or can't be told apart from one,
+    // can be another entity's, like the parent of the one to invalidate
     const isGiven = ({ type, pk }: { type: string; pk: string }) => {
       if (attempt(() => pkOfType(type, input, [])) === pk) return true;
       const fromArgs = attempt(() => pkOfType(type, {}, delegate.args));
