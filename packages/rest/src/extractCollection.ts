@@ -20,11 +20,15 @@ export default function extractCollection<
   }
 }
 
+/** An object type on the search path; a function so only the same type matches */
+type Visited<S> = (s: S) => S;
+
 /** Searches wrappers like Query and Lazy through their `schema` (Entity classes have a `prototype`)
  *
- * Object members can be plain defaults like `count: 0`, so they match `unknown`, not Schema
+ * Object members can be plain defaults like `count: 0`, so they match `unknown`, not Schema.
+ * Those can be self-referencing types, so objects in Seen are not searched again.
  */
-export type ExtractCollection<S extends Schema | undefined> =
+export type ExtractCollection<S extends Schema | undefined, Seen = never> =
   S extends (
     {
       push: any;
@@ -35,9 +39,12 @@ export type ExtractCollection<S extends Schema | undefined> =
     }
   ) ?
     S
-  : S extends schema.Object<infer T> ? ExtractObject<T>
+  : S extends schema.Object<infer T> ? ExtractObject<T, Seen>
   : S extends { schema: infer Q; denormalize: any; prototype?: undefined } ?
-    ExtractObject<{ schema: Q }>
+    ExtractObject<{ schema: Q }, Seen>
   : S extends Exclude<Schema, { [K: string]: any }> ? never
-  : S extends { [K: string]: unknown } ? ExtractObject<S>
+  : S extends { [K: string]: unknown } ?
+    Visited<S> extends Seen ?
+      never
+    : ExtractObject<S, Seen | Visited<S>>
   : never;

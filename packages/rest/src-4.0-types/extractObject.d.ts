@@ -1,1 +1,1 @@
-export type ExtractObject<S extends Record<string, any>> = any;
+export type ExtractObject<S extends Record<string, any>, Seen = never> = any;

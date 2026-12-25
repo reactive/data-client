@@ -328,6 +328,38 @@ export async function wrappedList() {
   expectType<never>()(noList.push.schema, true);
 }
 
+// members with no list never hide the list beside them
+export function wrappedListMetadata() {
+  const data = new Collection([Todo]);
+  const page: { count?: number } = {};
+  const optional = new RestEndpoint({ path: '/todos', schema: { data, page } });
+  expectType<typeof data.push>()(optional.push.schema, true);
+  // @ts-expect-error not a Todo field
+  optional.push({ titel: 'a' });
+
+  type Node = { depth: number; parent: Node | null };
+  const node: Node = { depth: 0, parent: null };
+  const recursive = new RestEndpoint({
+    path: '/todos',
+    schema: { result: { data, node }, node },
+  });
+  expectType<typeof data.push>()(recursive.push.schema, true);
+
+  type Author = { age: number; post: Post | null };
+  type Post = { likes: number; author: Author | null };
+  const mutual = new RestEndpoint({
+    path: '/todos',
+    schema: { author: {} as Author, data },
+  });
+  expectType<typeof data.push>()(mutual.push.schema, true);
+
+  const noList = new RestEndpoint({
+    path: '/todos/first',
+    schema: { first: Todo, page, node },
+  });
+  expectType<never>()(noList.push.schema, true);
+}
+
 export function wrappedListOptimistic() {
   const getList = TodoResource.getList.extend({
     schema: { data: new Collection([Todo]), count: 0 },
