@@ -389,6 +389,17 @@ getUsers.url({
 }) === '/big/user/5?isAdmin=true&sort=desc';
 ```
 
+[.extend()](#extend) keeps declared `searchParams` when it overrides [path](#path) or [body](#body). Setting `searchParams`
+in the same call replaces them, and `searchParams: undefined` removes them.
+
+```ts
+const getGroupUsers = getUsers.extend({ path: '/:group/users' });
+getGroupUsers.url({ group: 'big', sort: 'asc' }) === '/big/users?sort=asc';
+
+const getGroup = getUsers.extend({ path: '/:group', searchParams: undefined });
+getGroup.url({ group: 'big' }) === '/big';
+```
+
 ## Fetch Lifecycle
 
 RestEndpoint adds to Endpoint by providing customizations for a provided fetch method using
