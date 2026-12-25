@@ -761,8 +761,8 @@ ctrl.set(
 ```
 
 The remove filter uses the entity's **existing** values in the store to determine which collections
-it currently belongs to. The add filter uses the merged entity values to determine where it should be placed:
-the item's own fields win over the last arg, which wins over the existing values.
+it currently belongs to. The add filter uses the merged entity values to determine where it should be placed.
+For a `Collection(Array)`, the item's own fields win over the last arg, which wins over the existing values.
 
 For a `Collection(Values)`, only the args choose the lists to add to, so include their filters in the args:
 
