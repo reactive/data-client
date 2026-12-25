@@ -859,6 +859,26 @@ describe('resource()', () => {
         ).toMatchObject([{ id: '6' }]);
       });
 
+      it('when the body has the pk, which process() needs', async () => {
+        class StrictComment extends Comment {
+          static process(value: any): any {
+            return { ...value, commentId: value.commentId.toString() };
+          }
+        }
+        const StrictResource = resource({
+          path: CommentResource.delete.path,
+          schema: StrictComment,
+        });
+        mynock.delete(`/posts/6/comments/5`).reply(200, { commentId: 5 });
+        const list = [
+          { id: '5', commentId: 5 },
+          { id: '6', commentId: 6 },
+        ];
+        expect(
+          await listAfterDelete(StrictResource, list, params, { id: '6' }),
+        ).toMatchObject([{ id: '6' }]);
+      });
+
       it.each([
         ['only a message', 200, message, CommentResource],
         ['nothing', 204, undefined, CommentResource],
@@ -890,7 +910,10 @@ describe('resource()', () => {
       });
     });
 
-    it("not by a parent's id in the url, when the pk also has a query param", async () => {
+    it.each([
+      ["not by a parent's id in the url", message, ['8', '5']],
+      ['by its own id in the body', { id: '5' }, ['8']],
+    ])('%s, when the pk also has a query param', async (_, body, left) => {
       class TenantComment extends Item {
         tenant = '';
 
@@ -910,7 +933,7 @@ describe('resource()', () => {
       mynock
         .delete(`/posts/8/comments/5`)
         .query({ tenant: 'acme' })
-        .reply(200, message);
+        .reply(200, body);
       const del = TenantResource.delete.extend({
         searchParams: {} as { tenant: string },
       });
@@ -921,7 +944,7 @@ describe('resource()', () => {
           { id: '8', commentId: '5', tenant: 'acme' },
           { id: '8', tenant: 'acme' },
         ),
-      ).toMatchObject(list);
+      ).toMatchObject(left.map(id => ({ id })));
     });
 
     it('when only the query has the pk', async () => {

@@ -16,8 +16,7 @@ export function fillDeletedPk(
 ) {
   const body: any =
     typeof response === 'object' && !Array.isArray(response) ? response : {};
-  const filled = { ...body };
-  for (const key in params) filled[key] ??= params[key];
+  const filled = fill(body, params);
 
   const type = tryType(invalidate, filled);
   const bodyType = tryType(invalidate, body);
@@ -36,10 +35,10 @@ export function fillDeletedPk(
   const sentNames = [...getUrlTokens(path)].filter(
     name => params?.[name] != null,
   );
-  const itemNames = sentNames.slice(-1);
-  const parentNames = sentNames.slice(0, -1);
-  const pkWithout = (entity: any, names: string[]) =>
-    tryPk(entity, omit(filled, names), omit(params, names));
+  const itemName = sentNames[sentNames.length - 1];
+  const ownParams = omit(params, sentNames.slice(0, -1));
+  // changed instead of left out, as process() can throw without it
+  const otherItem = { [itemName]: `_${params?.[itemName]}` };
 
   // Invalidate looks for all types in the store when it isn't known
   const possibleTypes: any[] =
@@ -57,15 +56,23 @@ export function fillDeletedPk(
       );
     });
   // in /users/:id/avatars/:name, `id` is the user's, so it can't be the avatar's pk:
-  // it's in the pk (which changes without it), but the avatar's own `name` is not
+  // the pk changes without it, but not with another `name`
   const usesParentPk = possibleTypes.some(entity => {
     const pk = tryPk(entity, filled, params);
     return (
-      pk !== pkWithout(entity, parentNames) &&
-      pk === pkWithout(entity, itemNames)
+      pk !== tryPk(entity, fill(body, ownParams), ownParams) &&
+      pk ===
+        tryPk(entity, { ...filled, ...otherItem }, { ...params, ...otherItem })
     );
   });
   return paramsHelp && !usesParentPk ? filled : body;
+}
+
+/** Adds the `params` that `body` doesn't have */
+function fill(body: any, params: any) {
+  const filled = { ...body };
+  for (const key in params) filled[key] ??= params[key];
+  return filled;
 }
 
 function omit(from: any, names: string[]) {
