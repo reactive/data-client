@@ -33,6 +33,10 @@ export type ExtendedSearchParams<
   E extends { searchParams?: any },
 > = 'searchParams' extends keyof O ? O['searchParams'] : E['searchParams'];
 
+/** What resource().getList accepts when searchParams aren't declared */
+export type DefaultSearchParams =
+  Record<string, number | string | boolean> | undefined;
+
 export type OptionsToBodyArgument<
   O extends { body?: any },
   Method extends string | undefined,

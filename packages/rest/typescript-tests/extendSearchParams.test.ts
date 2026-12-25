@@ -131,7 +131,8 @@ ItemResource.extend({
   getList: {
     path: '/items/',
     process(value, params) {
-      const s: number | undefined = params?.skip;
+      // @ts-expect-error skip is a number
+      const s: string | undefined = params?.skip;
       return s;
     },
   },
@@ -189,3 +190,20 @@ const get = new RestEndpoint({ path: '/items/:id' });
 get.extend({ path: '/items' })();
 // @ts-expect-error not a param
 get.extend({ path: '/items' })({ anything: 1 });
+
+// declared params can be open-ended
+const filtered = new RestEndpoint({
+  path: '/items/:id',
+  searchParams: {} as { sort?: 'asc'; [filter: string]: string | undefined },
+}).extend({ path: '/items' });
+filtered({ sort: 'asc', color: 'red' });
+// @ts-expect-error not a sort
+filtered({ sort: 'up' });
+const ByAny = resource({
+  path: '/items/:id',
+  schema: Item,
+  searchParams: {} as Record<string, string>,
+});
+ByAny.getList.extend({ path: '/all' })({ color: 'red' });
+// @ts-expect-error a string
+ByAny.getList.extend({ path: '/all' })({ color: 1 });

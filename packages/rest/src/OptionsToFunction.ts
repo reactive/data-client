@@ -31,15 +31,14 @@ export type OptionsToFunction<
 
 /** Url params (first argument) of `E.extend(O)`
  *
- * Endpoints that never declared searchParams only accept the path's params: NamedParams drops the
- * index signature of getList's default Record.
+ * Endpoints that never declared searchParams only accept the path's params.
  */
 export type ExtendedUrlParams<
   O extends { path?: string; searchParams?: any },
   E extends { path?: string; searchParams?: any },
 > = UrlParams<
   'searchParams' extends keyof O ? O['searchParams']
-  : NamedParams<ExtendedSearchParams<O, E>>,
+  : DeclaredSearchParams<ExtendedSearchParams<O, E>>,
   PathArgs<Exclude<'path' extends keyof O ? O['path'] : E['path'], undefined>>
 >;
 
@@ -67,20 +66,17 @@ type OmitParams<S, K> =
     : Omit<S, K & string>
   : never;
 
-/** `S` without its index signature; `unknown` (identity for '&') when nothing else is left */
-type NamedParams<S> =
-  S extends unknown ?
-    string extends keyof S ?
-      NamedKeys<S> extends never ?
-        unknown
-      : Pick<S, NamedKeys<S>>
-    : S
-  : never;
+/** What resource().getList accepts when searchParams aren't declared */
+export type DefaultSearchParams =
+  Record<string, number | string | boolean> | undefined;
 
-type NamedKeys<S> = keyof {
-  [K in keyof S as {} extends Record<K, 1> ? never : K]: 1;
-} &
-  keyof S;
+/** `S`, or `unknown` (identity for '&') when it is only the default */
+type DeclaredSearchParams<S> =
+  DefaultSearchParams extends S ?
+    string extends keyof NonNullable<S> ?
+      unknown
+    : S
+  : S;
 
 export type OptionsToBodyArgument<
   O extends { body?: any },

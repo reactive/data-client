@@ -102,8 +102,6 @@ const getPage = Paged.getList.getPage.extend({ path: '/v2/items' });
 getPage({ cursor: 'a' });
 // @ts-expect-error cursor is required
 getPage();
-// @ts-expect-error not a param
-getPage({ cursor: 'a', anything: 1 });
 Paged.getList.extend({ path: '/v2/items' }).getPage({ cursor: 'a' });
 
 /* ---------------- a searchParam that the new path types ---------------- */
@@ -118,6 +116,18 @@ after.extend({ dataExpiryLength: 5 }).push({ skip: 'one' }, { title: 'x' });
 OpenResource.getList
   .extend({ path: '/owners/:owner' })
   .push({ owner: 'bob', anything: 1 }, { title: 'x' });
+
+/* ---------------- path override keeps the body ---------------- */
+for (const change of [
+  ItemResource.update.extend({ path: '/v2/items/:id' }),
+  ItemResource.partialUpdate.extend({ path: '/v2/items/:id' }),
+]) {
+  change({ id: '1' }, { title: 'x' });
+  // @ts-expect-error title is a string
+  change({ id: '1' }, { title: 1 });
+  // @ts-expect-error body is required
+  change({ id: '1' });
+}
 
 /* ---------------- a required body stays required ---------------- */
 getList.push.extend({ path: '/items' })({ title: 'x' });

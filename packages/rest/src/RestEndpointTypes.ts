@@ -748,7 +748,7 @@ export type RestTypeNoBody<
   R = any /*Denormalize<S>*/,
   O extends {
     path: string;
-    body?: undefined;
+    body?: any;
     searchParams?: any;
   } = { path: string; body: undefined },
 > = RestInstance<ParamFetchNoBody<UrlParams, R>, S, M, O>;
@@ -895,5 +895,5 @@ export type MutateEndpoint<
   true,
   O['body'],
   any,
-  O & { body: any; method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' }
+  O & { method: 'POST' | 'PUT' | 'PATCH' | 'DELETE' }
 >;

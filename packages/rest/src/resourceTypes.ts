@@ -2,6 +2,7 @@ import type { Collection, schema } from '@data-client/endpoint';
 import type { Schema } from '@data-client/endpoint';
 import type { Denormalize } from '@data-client/endpoint';
 
+import type { DefaultSearchParams } from './OptionsToFunction.js';
 import type {
   KeysToArgs,
   PathArgs,
@@ -102,14 +103,11 @@ export interface Resource<
         path: ShortenPath<O['path']>;
         schema: schema.Collection<
           [O['schema']],
-          ParamToArgs<
-            (Record<string, number | string | boolean> | undefined) &
-              PathArgs<ShortenPath<O['path']>>
-          >
+          ParamToArgs<DefaultSearchParams & PathArgs<ShortenPath<O['path']>>>
         >;
         body: 'body' extends keyof O ? O['body']
         : Partial<Denormalize<O['schema']>>;
-        searchParams: Record<string, number | string | boolean> | undefined;
+        searchParams: DefaultSearchParams;
         movePath: O['path'];
       } & Pick<O, 'paginationField'>
     >;

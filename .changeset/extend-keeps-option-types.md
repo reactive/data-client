@@ -31,6 +31,22 @@ const search = new RestEndpoint({
 search({ q: 'hi' }, { name: 'x' });
 ```
 
-`getPage.extend({ path })` now also keeps its cursor param.
+`getPage.extend({ path })` now keeps its cursor param, and `update.extend({ path })` its `body` type.
 
-A required `body` or path param stays required after `.extend()`, so calls that leave it out are now TypeScript errors.
+These types can report new errors in code that uses an extended endpoint:
+
+- Calls that leave out a required `body` or path param, or pass the wrong `body`.
+- `process()` and other callbacks that read an undeclared param, or that read `params` as if it were always there.
+- Callbacks of a mutation whose `searchParams` are all optional and whose `path` has no params. Its first argument can be
+  the params or the body, as with any endpoint. If it takes no search params, remove them:
+
+```ts
+ItemResource.getList.push.extend({
+  path: '/items/import',
+  searchParams: undefined,
+  body: {} as { title: string },
+  process(value, body) {
+    return { ...value, title: body.title };
+  },
+});
+```

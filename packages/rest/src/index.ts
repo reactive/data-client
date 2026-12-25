@@ -38,7 +38,10 @@ export type {
   HookableEndpointInterface,
 } from './hookifyResource.js';
 export { default as NetworkError } from './NetworkError.js';
-export type { OptionsToFunction } from './OptionsToFunction.js';
+export type {
+  DefaultSearchParams,
+  OptionsToFunction,
+} from './OptionsToFunction.js';
 export type {
   ShortenPath,
   PathArgs,
