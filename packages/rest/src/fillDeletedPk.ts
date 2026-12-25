@@ -44,6 +44,8 @@ export function fillDeletedPk(
   // Invalidate looks for all types in the store when it isn't known
   const possibleTypes: any[] =
     type ? [type] : Object.values((invalidate as any).schema);
+  // which it doesn't by a pk that is only from the args
+  const bodyArgs = type ? params : {};
   // an empty response says nothing about the item, so the params are all there is
   const paramsHelp =
     !Object.keys(body).length ||
@@ -51,7 +53,7 @@ export function fillDeletedPk(
       const pk = tryPk(entity, filled, params);
       return (
         pk !== undefined &&
-        (bodyType !== type || pk !== tryPk(entity, body, params))
+        (bodyType !== type || pk !== tryPk(entity, body, bodyArgs))
       );
     });
   // in /users/:id/avatars/:name, `id` is the user's, so it can't be the avatar's pk:

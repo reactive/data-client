@@ -355,6 +355,27 @@ describe(`${schema.Invalidate.name} normalization`, () => {
         );
       });
 
+      test('does not take a repeated delete for one of another type', () => {
+        const both = store([...users, { id: '1', type: 'groups' }]);
+        const once = normalize(
+          invalidateMembers,
+          [{ id: '1', type: 'users' }],
+          [],
+          both,
+        );
+        expect(() => normalize(invalidateMembers, ['1'], [], once)).toThrow(
+          'users, groups all have this pk',
+        );
+        expect(() =>
+          normalize(
+            invalidateMembers,
+            [{ id: '1', type: 'users' }, '1'],
+            [],
+            both,
+          ),
+        ).toThrow('users, groups all have this pk');
+      });
+
       test('throws when no type gets a pk', () => {
         expect(() =>
           normalize(invalidateMembers, [{ message: 'Deleted' }]),

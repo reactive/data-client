@@ -1001,6 +1001,31 @@ describe('resource()', () => {
         ).toMatchObject([{ id: '5' }]);
       });
 
+      it.each([
+        ['only a message', 200, message],
+        ['nothing', 204, undefined],
+      ])(
+        'when the body has %s and pk() falls back to the args',
+        async (_, status, body) => {
+          const byArgs = (Base: typeof Item) =>
+            class extends Base {
+              pk(_parent?: any, _key?: string, args?: readonly any[]) {
+                return this.id ?? args?.[0]?.id;
+              }
+            };
+          class PostByArgs extends byArgs(Post) {}
+          class LinkByArgs extends byArgs(Link) {}
+          const ArgsResource = resource({
+            path: FeedResource.delete.path,
+            schema: new Union({ post: PostByArgs, link: LinkByArgs }, 'type'),
+          });
+          mynock.delete(`/feed/6`).reply(status, body);
+          expect(
+            await listAfterDelete(ArgsResource, feed, { id: '6' }),
+          ).toMatchObject([{ id: '5' }]);
+        },
+      );
+
       describe("not by a parent's id that only some types take from the url", () => {
         class PostByArgs extends Post {
           pk(_parent?: any, _key?: string, args?: readonly any[]) {

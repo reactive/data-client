@@ -126,10 +126,10 @@ export default class Invalidate<
     const candidates = Object.keys(this.schema)
       .map(type => ({ type, pk: pkOfType(type, input, delegate.args) }))
       .filter(({ pk }) => !isMissing(pk));
-    const stored = candidates.filter(({ type, pk }) => {
-      const entity = delegate.getEntity(this.schema[type].key, pk);
-      return entity && entity !== delegate.INVALID;
-    });
+    const entityOf = ({ type, pk }: { type: string; pk: string }) =>
+      delegate.getEntity(this.schema[type].key, pk);
+    // one already invalid counts, as the same delete can arrive twice
+    const stored = candidates.filter(entityOf);
     // guessing could remove an item that still exists
     if (stored.length > 1) {
       throw new Error(
@@ -139,7 +139,8 @@ https://dataclient.io/rest/api/Invalidate#with-union-schema`,
     }
     const [found] = stored;
     // nothing to invalidate
-    if (candidates.length && !found) return undefined;
+    if (found ? entityOf(found) === delegate.INVALID : candidates.length)
+      return undefined;
     // a pk that is only from the args can be another entity's, like the parent of the one to invalidate
     const isGiven = ({ type, pk }: { type: string; pk: string }) =>
       attempt(() => pkOfType(type, input, [])) === pk ||
