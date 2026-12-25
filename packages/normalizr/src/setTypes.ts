@@ -89,7 +89,9 @@ export type SetValue<S> =
     N extends EntityInterface ? SetRow<Denormalize<N>>
     : // changing a list's items (Collection.push, remove) takes one item or a list
     N extends { _denormalizeList(): infer L } ?
-      SetInput<Denormalize<N>> | SetInput<L>
+      0 extends 1 & Denormalize<N> ?
+        UntypedInput
+      : SetInput<Denormalize<N>> | SetInput<L>
     : SetInput<Denormalize<N>>
   : never;
 
@@ -108,6 +110,10 @@ type InputSchema<S> =
   ) ?
     Sch
   : S;
+
+/** One untyped item (like Scalar's) or a list; not an updater function, as push and remove never run it */
+type UntypedInput =
+  string | number | { readonly [k: string]: any; readonly call?: never };
 
 /** Raw input for a denormalized value, like a Collection's list or a Union's row */
 type SetInput<T> =

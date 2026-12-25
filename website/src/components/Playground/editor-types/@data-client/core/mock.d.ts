@@ -377,7 +377,7 @@ type SetManyValue<S> = S extends readonly (infer E)[] ? true extends IsUnion<E> 
 /** Raw input `set()` normalizes for a Queryable */
 type SetValue<S> = InputSchema<InputSchema<InputSchema<S>>> extends infer N ? N extends EntityInterface ? SetRow<Denormalize<N>> : N extends {
     _denormalizeList(): infer L;
-} ? SetInput<Denormalize<N>> | SetInput<L> : SetInput<Denormalize<N>> : never;
+} ? 0 extends 1 & Denormalize<N> ? UntypedInput : SetInput<Denormalize<N>> | SetInput<L> : SetInput<Denormalize<N>> : never;
 /** Query normalizes with its inner schema; its process() output is not input
  *
  * Applied three times in SetValue to unwrap nested Queries (TS 4.0 has no recursive aliases)
@@ -387,6 +387,11 @@ type InputSchema<S> = S extends ({
     process(...args: any): any;
     pk?: never;
 }) ? Sch : S;
+/** One untyped item (like Scalar's) or a list; not an updater function, as push and remove never run it */
+type UntypedInput = string | number | {
+    readonly [k: string]: any;
+    readonly call?: never;
+};
 /** Raw input for a denormalized value, like a Collection's list or a Union's row */
 type SetInput<T> = 0 extends 1 & T ? any : [
     T

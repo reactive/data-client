@@ -356,9 +356,19 @@ export function memberIdentity() {
   ctrl.set(rows.move, {}, [{ todo: { id: 1 } }]);
   ctrl.set(rows.push, {}, [{ todo: { id: 1 } }]);
   const cells = new Collection([
-    new schema.Scalar({ lens: args => args[0]?.lens, key: 'lens' }),
+    new schema.Scalar({
+      lens: args => args[0]?.lens,
+      key: 'lens',
+      entity: Todo,
+    }),
   ]);
   ctrl.set(cells.remove, { lens: 'a' }, [{ id: 1 }, { id: 2 }]);
+  ctrl.set(cells.remove, { lens: 'a' }, { id: 1 });
+  ctrl.set(cells.push, { lens: 'a' }, [{ id: 1, score: 5 }]);
+  // @ts-expect-error remove and push never run an updater
+  ctrl.set(cells.remove, { lens: 'a' }, () => [{ id: 1 }]);
+  // @ts-expect-error
+  ctrl.set(cells.push, { lens: 'a' }, () => [{ id: 1 }]);
   // @ts-expect-error move needs an Entity
   ctrl.set(cells.move, { lens: 'a' }, [{ id: 1 }, { id: 2 }]);
 }
