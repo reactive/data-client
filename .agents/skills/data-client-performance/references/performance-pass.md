@@ -23,7 +23,8 @@ Without a browser, count the requests each flow makes from the code and its test
 
 ## Permission checks {#permission-checks}
 
-No change in this pass applies to a check that decides whether the user may open a page, such as an admin route guard:
+The sections below don't apply to a check that decides whether the user may open a page, such as an admin route guard.
+These rules do:
 
 - **The check** awaits `ctrl.fetch()`, never `fetchIfStale()` or another cached read, so it asks the server and updates
   the store. Its endpoint keeps its expiry.
