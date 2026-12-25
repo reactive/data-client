@@ -1323,6 +1323,12 @@ const ctrl = useController();
 await ctrl.fetch(getTodos.remove, { id: '123', completed: true });
 ```
 
+A list body removes several items, and resolves the list the server returns:
+
+```ts
+const removed = await ctrl.fetch(getTodos.remove, [{ id: '123' }, { id: '456' }]);
+```
+
 ```tsx
 import { resource } from '@data-client/rest';
 import { useController } from '@data-client/react';
@@ -1355,7 +1361,8 @@ const deleteAndRemove = MyResource.delete.extend({
 
 Creates a PATCH endpoint that moves Entities between [Collections](https://dataclient.io/rest/api/Collection). It removes from
 collections matching the entity's existing state and adds to collections matching the new values
-(from the body/last arg).
+(from the response, then the body; for `Collection(Values)`, only from the args). See [Collection.move](https://dataclient.io/rest/api/Collection#move)
+for which values win.
 
 Returns a new RestEndpoint with [method](#method): 'PATCH' and schema: [Collection.move](https://dataclient.io/rest/api/Collection#move)
 

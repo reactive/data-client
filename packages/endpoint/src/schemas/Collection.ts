@@ -60,6 +60,20 @@ const valuesRemoveMerge = (
   return result;
 };
 
+/** Key for `ref` in a Values list: the one it has, or `key` unless another type's item has it */
+const valuesKey = (
+  list: Record<string, NormalizedRef>,
+  key: string,
+  ref: NormalizedRef,
+) => {
+  const current = Object.keys(list).find(k => isShallowEqual(list[k], ref));
+  if (current !== undefined) return current;
+  // types can share an id
+  if (typeof ref === 'object')
+    while (list[key] !== undefined) key = `${ref.schema}:${key}`;
+  return key;
+};
+
 const createArray = (value: any) => [...value];
 const createValue = (value: any) => ({ ...value });
 
@@ -536,14 +550,17 @@ function normalizeMove(
 ): any {
   const args = delegate.args;
   const isArray = this.schema instanceof ArraySchema;
-  const entitySchema = this.schema.schema;
 
   // Snapshot existing entity state before normalization overwrites it
   const items = isArray && Array.isArray(input) ? input : [input];
   const existingEntities = items.map(item => {
+    const entitySchema = this.schema.inferSchema(item, parent, key);
+    // unknown type; normalize() below warns
+    if (!entitySchema) return undefined;
     const processed = entitySchema.process(item, parent, key, args);
     const pk = `${entitySchema.pk(processed, parent, key, args)}`;
     return {
+      entitySchema,
       pk,
       processed,
       existingEntity: pk ? delegate.getEntity(entitySchema.key, pk) : undefined,
@@ -552,12 +569,7 @@ function normalizeMove(
 
   // Normalize full input (updates entities in store)
   const toNormalize =
-    isArray ?
-      Array.isArray(input) ?
-        input
-      : [input]
-    : existingEntities[0].pk ? { [existingEntities[0].pk]: input }
-    : input;
+    isArray ? items : { [`${existingEntities[0]?.pk}`]: input };
   const normalizedValue = this.schema.normalize(
     toNormalize,
     parent,
@@ -571,11 +583,22 @@ function normalizeMove(
   // Process each entity's collection membership individually
   if (collections) {
     for (let i = 0; i < existingEntities.length; i++) {
-      const { processed, existingEntity } = existingEntities[i];
+      const existing = existingEntities[i];
+      // without an Entity it can't be found in the lists to take it out of
+      if (!existing) continue;
+      const { entitySchema, pk, processed, existingEntity } = existing;
       const value = isArray ? [(normalizedValue as any[])[i]] : normalizedValue;
       // For arrays, per-entity fields determine membership;
       // lastArg fills in shared path params not on the entity
       const newValues = isArray ? { ...lastArg, ...processed } : lastArg;
+      if (isArray) {
+        // collection keys hold a nested entity's id, which normalize() above stored
+        const stored: any = delegate.getEntity(entitySchema.key, pk);
+        for (const field of Object.keys(entitySchema.schema)) {
+          if (typeof processed[field] === 'object')
+            newValues[field] = stored?.[field];
+        }
+      }
       const mergedValues =
         existingEntity ? { ...existingEntity, ...newValues } : newValues;
 
@@ -600,7 +623,12 @@ function normalizeMove(
           delegate.mergeEntity(removeSchema, collectionKey, value);
         } else if (shouldAdd && !shouldRemove) {
           // this.merge is already the addMerge function
-          delegate.mergeEntity(this, collectionKey, value);
+          let added = value;
+          if (!isArray) {
+            const list = delegate.getEntity(this.key, collectionKey) as any;
+            added = { [valuesKey(list, pk, value[pk])]: value[pk] };
+          }
+          delegate.mergeEntity(this, collectionKey, added);
         }
       }
     }

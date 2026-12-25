@@ -501,12 +501,17 @@ ctrl.set(getTodos.schema.remove, { userId: '1' }, { id: '123' });
 ctrl.set(getTodos.schema.remove, {}, { id: '123' });
 ```
 
+```ts
+// Remove several items at once
+ctrl.set(getTodos.schema.remove, { userId: '1' }, [{ id: '123' }, { id: '456' }]);
+```
+
 For network-based removal that also updates the entity, see [RestEndpoint.remove](https://dataclient.io/rest/api/RestEndpoint#remove).
 
 ### move
 
 A schema that moves item(s) between collections. It removes the entity from collections matching
-its _existing_ state and adds it to collections matching the entity's _new_ state (derived from the last arg).
+its _existing_ state and adds it to collections matching the entity's _new_ state.
 
 This works for both `Collection(Array)` and `Collection(Values)`.
 
@@ -514,14 +519,29 @@ This works for both `Collection(Array)` and `Collection(Values)`.
 // Move todo from userId '1' collection to userId '2' collection (local only)
 ctrl.set(
   getTodos.schema.move,
+  { id: '10' },
   { id: '10', userId: '2', title: 'Moved todo' },
-  [{ id: '10' }, { userId: '2' }],
 );
 ```
 
 The remove filter uses the entity's **existing** values in the store to determine which collections
-it currently belongs to. The add filter uses the merged entity values (existing + last arg) to determine
-where it should be placed.
+it currently belongs to. The add filter uses the merged entity values to determine where it should be placed.
+For a `Collection(Array)`, the item's own fields win over the last arg, which wins over the existing values.
+
+For a `Collection(Values)`, only the args choose the lists to add to, so include their filters in the args:
+
+```ts
+ctrl.set(
+  getTodosById.schema.move,
+  { id: '10', userId: '2' },
+  { id: '10', userId: '2', title: 'Moved todo' },
+);
+```
+
+List each item only once per call.
+
+An item new to the list gets its [pk](./Entity.md#pk) as key. An item already in the list keeps its key. In a list of
+several Entity types, when another item already has that key, the type is added in front until the key is free, like `post:10`.
 
 For network-based moves, see [RestEndpoint.move](https://dataclient.io/rest/api/RestEndpoint#move).
 
@@ -595,7 +615,7 @@ class MyCollection<
   constructor(schema: S, options?: CollectionOptions<Args, Parent>) {
     super(schema, options);
     // Prepend moved items instead of appending
-    this.move = this.moveWith(unshift);
+    this.move = this.moveWith(unshift) as this['move'];
   }
 }
 ```

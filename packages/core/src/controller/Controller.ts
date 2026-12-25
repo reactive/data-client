@@ -254,7 +254,7 @@ export default class Controller<
       ...SchemaArgs<S>,
       SkipInfer<
         | SetValue<S>
-        // adders (Collection.push) have no previous value to update
+        // adders (Collection.push, remove) have no previous value to update
         | (S extends { _denormalizeList(): any } ? never
           : (previousValue: Denormalize<S>) => SetValue<S>),
         S
