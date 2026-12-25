@@ -57,7 +57,7 @@ Every push restarts CI, step 6 and, once the PR is ready, Bugbot and the sign-of
 
 ## PR descriptions
 
-- Fill `.github/PULL_REQUEST_TEMPLATE.md` as its comments instruct, and include the changesets' before/after code. For the steps, read `.agents/skills/pr/SKILL.md` by path: it is user-invoked only, so the Skill tool refuses it.
+- Fill `.github/PULL_REQUEST_TEMPLATE.md` as its comments instruct, and include the changesets' before/after code. For how to gather the facts and write the title and body, read `.agents/skills/pr/SKILL.md` by path: it is user-invoked only, so the Skill tool refuses it.
 - Link Linear tickets by full URL; a bare "Fixes REACT-N" links nowhere on GitHub.
 - Benchmark and typeperf results go in a master / PR / change table naming the unit, never prose.
 - A description states what landing the PR does. Its numbers (evals, benchmarks, pass rates) come from one measurement of the PR's final head against its base, with the same number of runs on each side. Never report or pool runs made while iterating. Say plainly when a case shows no difference.
