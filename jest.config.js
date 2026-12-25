@@ -99,6 +99,11 @@ const projects = [
     rootDir: __dirname,
     roots: reactDomRoots,
     displayName: 'ReactDOM',
+    transform: {
+      // The website's source, but not its tests
+      '/website/src/(?!.*/__tests__/).*\\.(j|t)sx?$':
+        '<rootDir>/scripts/testWebsiteTransform.js',
+    },
     moduleNameMapper: {
       ...baseConfig.moduleNameMapper,
       // Docusaurus modules the website's tested components import
