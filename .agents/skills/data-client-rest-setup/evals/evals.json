@@ -42,6 +42,7 @@
         "After changing the type of a list response's own field (`ItemsPublic.count`; `MultipleArticlesResponse.articlesCount`) from integer to string and regenerating, `tsc` fails in the file defining the endpoint.",
         "With the spec unchanged, reading a field that doesn't exist from the result of calling the list endpoint directly is a type error, so the result isn't `any`.",
         "After renaming a query parameter (`skip`; `offset`) and regenerating, `tsc` fails.",
+        "In the axios app, after renaming a request body field (`ItemCreate.title`) and regenerating, `tsc` fails.",
         "In realworld-react-fsd, `coverImage`, which is optional and not nullable, defaults to `undefined` in the Entity, not to `''`.",
         "No code calls the generated request functions, and the generator config no longer emits them.",
         "In the axios app, login still sends a form-encoded body, and axios is removed from `package.json`."
