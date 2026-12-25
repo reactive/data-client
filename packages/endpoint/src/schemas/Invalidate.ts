@@ -142,9 +142,11 @@ https://dataclient.io/rest/api/Invalidate#with-union-schema`,
     if (found ? entityOf(found) === delegate.INVALID : candidates.length)
       return undefined;
     // a pk that is only from the args can be another entity's, like the parent of the one to invalidate
-    const isGiven = ({ type, pk }: { type: string; pk: string }) =>
-      attempt(() => pkOfType(type, input, [])) === pk ||
-      attempt(() => pkOfType(type, {}, delegate.args)) !== pk;
+    const isGiven = ({ type, pk }: { type: string; pk: string }) => {
+      if (attempt(() => pkOfType(type, input, [])) === pk) return true;
+      const fromArgs = attempt(() => pkOfType(type, {}, delegate.args));
+      return fromArgs !== undefined && fromArgs !== pk;
+    };
     if (found && isGiven(found)) return found;
     if (process.env.NODE_ENV !== 'production') {
       throw missingPkError(Object.keys(this.schema).join(' | '), input);

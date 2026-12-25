@@ -279,6 +279,10 @@ describe(`${schema.Invalidate.name} normalization`, () => {
         test.each([
           ['optionally', (_: any, args: any) => `${args[0]?.id}`],
           ['always', (_: any, args: any) => args[0].id],
+          [
+            'after a required member',
+            (post: any, args: any) => post.id.length && args[0].id,
+          ],
         ])('does not take all of the pk from them, read %s', (_, getPk) => {
           const { posts, invalidate } = setup(getPk);
           expect(() => invalidate(posts)).toThrow('Missing usable primary key');
