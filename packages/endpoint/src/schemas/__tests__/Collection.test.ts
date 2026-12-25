@@ -2549,13 +2549,16 @@ describe(`${schema.Collection.name} normalization`, () => {
         ...state,
         ...normalize(Post, { ...post, group: 'a' }, [], state),
       };
-      const moved = normalize(
+      const moved: any = normalize(
         feed.move,
         { ...post, group: 'b' },
         [{ group: 'b' }],
         state,
       );
       expect(refs(feed, moved, 'b')).toEqual(['post 1']);
+      expect(
+        Object.keys(moved.entities[feed.key][JSON.stringify({ group: 'b' })]),
+      ).toEqual(['x']);
     });
 
     describe('unknown type', () => {
