@@ -2515,6 +2515,68 @@ describe(`${schema.Collection.name} normalization`, () => {
       ]);
     });
 
+    it('keeps every item in Values when keys are taken', () => {
+      const feed = new Collection(new schema.Values(members, 'type'));
+      let state = store(feed, {
+        a: { x: post, y: link },
+        b: { 'link:1': otherLink },
+      });
+      for (const item of [post, link]) {
+        state = {
+          ...state,
+          ...normalize(
+            feed.move,
+            { ...item, group: 'b' },
+            [{ group: 'b' }],
+            state,
+          ),
+        };
+      }
+      expect(
+        state.entities[feed.key]?.[JSON.stringify({ group: 'b' })],
+      ).toEqual({
+        'link:1': { id: '2', schema: 'link' },
+        '1': { id: '1', schema: 'post' },
+        'link:link:1': { id: '1', schema: 'link' },
+      });
+    });
+
+    it('moves an item repeated in a list to its last place', () => {
+      const feed = new Collection([new Union(members, 'type')]);
+      const state = store(feed, { a: [post, link], b: [], c: [] });
+      const move = (...groups: string[]) =>
+        normalize(
+          feed.move,
+          groups.map(group => ({ ...post, group })),
+          [{}],
+          state,
+        );
+
+      const last = move('b', 'c');
+      expect(refs(feed, last, 'a')).toEqual(['link 1']);
+      expect(refs(feed, last, 'b')).toEqual([]);
+      expect(refs(feed, last, 'c')).toEqual(['post 1']);
+
+      expect(refs(feed, move('b', 'b'), 'b')).toEqual(['post 1']);
+    });
+
+    it('keeps the key of an item already in the Values list', () => {
+      const feed = new Collection(new schema.Values(members, 'type'));
+      let state = store(feed, { a: {}, b: { x: post } });
+      // an update leaves the post in its list
+      state = {
+        ...state,
+        ...normalize(Post, { ...post, group: 'a' }, [], state),
+      };
+      const moved = normalize(
+        feed.move,
+        { ...post, group: 'b' },
+        [{ group: 'b' }],
+        state,
+      );
+      expect(refs(feed, moved, 'b')).toEqual(['post 1']);
+    });
+
     describe('unknown type', () => {
       const video = { id: '9', type: 'video', group: 'b' };
       let warnSpy: jest.Spied<any>;

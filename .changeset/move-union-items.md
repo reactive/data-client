@@ -23,3 +23,5 @@ ctrl.set(
   { id: '1', type: 'post', group: 'b' },
 );
 ```
+
+Also, a list with the same item twice now moves it to its last place only. Before, the item ended up in both lists.

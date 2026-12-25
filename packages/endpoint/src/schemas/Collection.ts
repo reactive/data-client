@@ -60,20 +60,18 @@ const valuesRemoveMerge = (
   return result;
 };
 
-/** Types can share an id, so an item whose key another type's item has gets its type in the key */
-const valuesDistinctKeys = (
-  incoming: Record<string, NormalizedRef>,
-  existing: Record<string, NormalizedRef>,
+/** Key for `ref` in a Values list: the one it has, or `key` unless another type's item has it */
+const valuesKey = (
+  list: Record<string, NormalizedRef>,
+  key: string,
+  ref: NormalizedRef,
 ) => {
-  const result: Record<string, NormalizedRef> = {};
-  for (const [key, ref] of Object.entries(incoming)) {
-    const taken =
-      typeof ref === 'object' &&
-      existing[key] !== undefined &&
-      !isShallowEqual(existing[key], ref);
-    result[taken ? `${ref.schema}:${key}` : key] = ref;
-  }
-  return result;
+  const current = Object.keys(list).find(k => isShallowEqual(list[k], ref));
+  if (current !== undefined) return current;
+  // types can share an id
+  if (typeof ref === 'object')
+    while (list[key] !== undefined) key = `${ref.schema}:${key}`;
+  return key;
 };
 
 const createArray = (value: any) => [...value];
@@ -563,6 +561,7 @@ function normalizeMove(
     const pk = `${entitySchema.pk(processed, parent, key, args)}`;
     return {
       pk,
+      entityKey: `${entitySchema.key}:${pk}`,
       processed,
       existingEntity: pk ? delegate.getEntity(entitySchema.key, pk) : undefined,
     };
@@ -583,17 +582,21 @@ function normalizeMove(
 
   // Process each entity's collection membership individually
   if (collections) {
+    // a repeated entity moves on from where its earlier item put it
+    const moved = new Map<string, any>();
     for (let i = 0; i < existingEntities.length; i++) {
       const existing = existingEntities[i];
       // without an Entity it can't be found in the lists to take it out of
       if (!existing) continue;
-      const { processed, existingEntity } = existing;
+      const { pk, entityKey, processed } = existing;
+      const existingEntity = moved.get(entityKey) ?? existing.existingEntity;
       const value = isArray ? [(normalizedValue as any[])[i]] : normalizedValue;
       // For arrays, per-entity fields determine membership;
       // lastArg fills in shared path params not on the entity
       const newValues = isArray ? { ...lastArg, ...processed } : lastArg;
       const mergedValues =
         existingEntity ? { ...existingEntity, ...newValues } : newValues;
+      moved.set(entityKey, mergedValues);
 
       const removeFilter =
         existingEntity ?
@@ -616,16 +619,12 @@ function normalizeMove(
           delegate.mergeEntity(removeSchema, collectionKey, value);
         } else if (shouldAdd && !shouldRemove) {
           // this.merge is already the addMerge function
-          delegate.mergeEntity(
-            this,
-            collectionKey,
-            isArray ? value : (
-              valuesDistinctKeys(
-                value as any,
-                delegate.getEntity(this.key, collectionKey) as any,
-              )
-            ),
-          );
+          let added = value;
+          if (!isArray) {
+            const list = delegate.getEntity(this.key, collectionKey) as any;
+            added = { [valuesKey(list, pk, value[pk])]: value[pk] };
+          }
+          delegate.mergeEntity(this, collectionKey, added);
         }
       }
     }

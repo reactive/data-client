@@ -538,8 +538,8 @@ ctrl.set(
 );
 ```
 
-The item's key in the new list is its [pk](./Entity.md#pk). When an item of another type already has that key, the key is
-the type and the pk, like `post:10`.
+The item's key in the new list is its [pk](./Entity.md#pk). When an item of another type already has that key, the type is
+added to it, like `post:10`.
 
 For network-based moves, see [RestEndpoint.move](https://dataclient.io/rest/api/RestEndpoint#move).
 
