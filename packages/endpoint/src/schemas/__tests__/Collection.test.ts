@@ -1565,6 +1565,26 @@ describe(`${schema.Collection.name} normalization`, () => {
       expect(warnSpy).not.toHaveBeenCalled();
     });
 
+    it('should not warn when the arg is a field of a Union member', () => {
+      class Bug extends IDEntity {
+        type = 'bug';
+        completed = false;
+        static key = 'UnionBug';
+      }
+      const list = new Collection([new Union({ bug: Bug }, 'type')]);
+      const state = {
+        ...initialState,
+        ...normalize(
+          list,
+          [{ id: '1', type: 'bug' }],
+          [{ completed: true }],
+          initialState,
+        ),
+      };
+      normalize(list.push, { id: '2', type: 'bug' }, [{}], state);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
     it('should not warn for remove or a custom createCollectionFilter', () => {
       const { list, create } = setup('Custom', [{ limit: 5 }]);
       create(list.remove, [{}], { id: '1' });

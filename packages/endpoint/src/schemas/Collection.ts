@@ -458,10 +458,13 @@ function warnIfJoinedNone(
     (CollectionSchema.prototype as any).createCollectionFilter
   )
     return;
+  const { schema: members, isSingleSchema } = collection.schema;
+  const memberSchemas: any[] =
+    isSingleSchema ? [members] : Object.values(members);
   const knownValues = [
     args[0],
     args[1],
-    collection.schema.schema.defaults,
+    ...memberSchemas.map(schema => schema.defaults),
     ...Object.values(input),
   ];
   const isKnown = (key: string) =>
