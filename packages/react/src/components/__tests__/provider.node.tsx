@@ -1,7 +1,8 @@
 // eslint-env jest
 import { Endpoint } from '@data-client/endpoint';
-import React, { Suspense, version } from 'react';
+import React, { Suspense } from 'react';
 import * as ReactDOMServer from 'react-dom/server';
+import { legacyReact } from '__tests__/reactVersion';
 
 import { useSuspense } from '../../hooks';
 import DataProvider from '../DataProvider';
@@ -25,7 +26,6 @@ describe('<DataProvider />', () => {
         <div>hi</div>
       </DataProvider>
     );
-    const LegacyReact = version.startsWith('16') || version.startsWith('17');
 
     // let our lazy component load
     ReactDOMServer.renderToString(tree);
@@ -35,7 +35,7 @@ describe('<DataProvider />', () => {
 
     expect(ssrWarnings()).toEqual([]);
 
-    if (!LegacyReact) {
+    if (!legacyReact) {
       expect(msg).toMatchInlineSnapshot(
         `"<!--$--><div>hi</div><!--/$--><!--$--><!--/$-->"`,
       );

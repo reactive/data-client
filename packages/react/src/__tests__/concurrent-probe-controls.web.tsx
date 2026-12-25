@@ -13,6 +13,7 @@ import {
   NormalPriority,
   resetCommits,
 } from '__tests__/reactCommitProbe';
+import { describeConcurrent, reactMajor } from '__tests__/reactVersion';
 import {
   captureStream,
   discoverPendingBoundary,
@@ -30,12 +31,9 @@ import React, {
   Suspense,
   useState,
   useSyncExternalStore,
-  version,
 } from 'react';
 
-const LegacyReact = version.startsWith('16') || version.startsWith('17');
-const describeConcurrent = LegacyReact ? describe.skip : describe;
-const isReact18 = version.startsWith('18');
+const isReact18 = reactMajor === 18;
 const HYDRATION_UPDATE_BEFORE_FINISH =
   'This Suspense boundary received an update before it finished hydrating';
 

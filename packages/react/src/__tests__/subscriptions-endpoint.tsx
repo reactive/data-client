@@ -1,34 +1,24 @@
 import { Controller } from '@data-client/core';
 import { CacheProvider } from '@data-client/react';
 import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
+import { payload as articlePayload } from '__tests__/fixtures';
 import {
   PollingArticleResource,
   ArticleResource,
   Article,
 } from '__tests__/new';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
+import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import { act, makeRenderDataClient, renderHook } from '../../../test';
 import { ControllerContext } from '../context';
 import { useSubscription, useCache } from '../hooks';
 
-function jsonNock() {
-  return nock(/.*/).defaultReplyHeaders({
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  });
-}
-
 describe.each([
   ['CacheProvider', CacheProvider],
   ['ExternalDataProvider', ExternalDataProvider],
 ] as const)(`%s with subscriptions`, (_, makeProvider) => {
-  const articlePayload = {
-    id: 5,
-    title: 'hi ho',
-    content: 'whatever',
-    tags: ['a', 'best', 'react'],
-  };
   let renderDataClient: ReturnType<typeof makeRenderDataClient>;
 
   async function validateSubscription(
@@ -66,9 +56,6 @@ describe.each([
     await waitFor(() => expect((result.current as any).title).toBe('fiver'));
   }
 
-  function onError(e: any) {
-    e.preventDefault();
-  }
   let infoSpy: jest.SpyInstance;
   let errorSpy: jest.SpyInstance;
   beforeAll(() => {
@@ -79,14 +66,7 @@ describe.each([
     infoSpy.mockRestore();
     errorSpy.mockRestore();
   });
-  beforeEach(() => {
-    if (typeof addEventListener === 'function')
-      addEventListener('error', onError);
-  });
-  afterEach(() => {
-    if (typeof removeEventListener === 'function')
-      removeEventListener('error', onError);
-  });
+  silenceErrorEvents();
 
   beforeAll(() => {
     ArticleResource.get.pollFrequency;
@@ -94,14 +74,7 @@ describe.each([
   });
 
   beforeEach(() => {
-    nock(/.*/)
-      .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
-      .options(/.*/)
-      .reply(200);
+    persistentJsonNock();
 
     jsonNock()
       .get(`/article-cooler/${articlePayload.id}`)

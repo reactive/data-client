@@ -6,10 +6,10 @@ import {
   MemoPolicy as POJOPolicy,
 } from '@data-client/normalizr';
 import { MemoPolicy as ImmPolicy } from '@data-client/normalizr/imm';
+import { SimpleMemoCache, fromJSEntities } from '__tests__/denormalizeHelpers';
 import { IDEntity } from '__tests__/new';
 import { fromJS } from 'immutable';
 
-import SimpleMemoCache, { fromJSEntities } from './denormalize';
 import { schema, Invalidate, Union } from '../..';
 import Entity from '../Entity';
 

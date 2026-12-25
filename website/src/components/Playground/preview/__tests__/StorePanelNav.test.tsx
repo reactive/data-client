@@ -7,6 +7,7 @@ import React from 'react';
 import { endpointId, entityId } from '../store/model';
 import SchemaRegistry from '../store/schemaRegistry';
 import { InspectedPanel } from '../testing/inspected';
+import { crumbs, press, top } from '../testing/panelQueries';
 
 jest.mock('../../../../utils/tabStorage', () => ({
   useTabStorage: () => require('react').useState(null),
@@ -114,12 +115,6 @@ function registry() {
   return r;
 }
 
-const top = () =>
-  document.querySelector<HTMLElement>('[data-level]:not([data-covered])')!;
-const crumbs = () =>
-  [...top().querySelectorAll('nav > *')].map(el => el.textContent);
-const press = (key: string) =>
-  fireEvent.keyDown(document.activeElement ?? top(), { key });
 /** The last button called `name` on the top level: chips come after crumbs */
 const chip = (name: string) =>
   within(top()).getAllByRole('button', { name }).at(-1)!;

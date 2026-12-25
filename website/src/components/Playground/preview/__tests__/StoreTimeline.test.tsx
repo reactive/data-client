@@ -24,6 +24,7 @@ import {
   timeScale,
 } from '../store/Timeline';
 import { InspectedPanel } from '../testing/inspected';
+import { scrubber } from '../testing/panelQueries';
 
 jest.mock('../../../../utils/tabStorage', () => ({
   useTabStorage: () => require('react').useState(null),
@@ -72,8 +73,6 @@ const revealBox = (timeline: HTMLElement) =>
 /** What scrolls in the strip: the tracks, beside the lane labels */
 const tracks = (timeline: HTMLElement) =>
   timeline.lastElementChild as HTMLElement;
-/** The scrubber on top: ‹ › and the one lane, with the moment's action */
-const scrubber = () => screen.getByRole('group', { name: /^Scrubber/ });
 /** Expands or collapses the timeline under the scrubber */
 const toggle = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Timeline' }));

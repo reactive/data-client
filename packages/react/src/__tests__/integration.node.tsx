@@ -1,13 +1,13 @@
 import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
+import { payload } from '__tests__/fixtures';
 import { CoolerArticleDetail } from '__tests__/new';
+import { reactMajor } from '__tests__/reactVersion';
 
 // relative imports to avoid circular dependency in tsconfig references
-import React from 'react';
 
 import { makeRenderDataClient, act } from '../../../test';
 import { useCache, useSuspense } from '../hooks';
 import { useController } from '../hooks';
-import { payload } from '../test-fixtures';
 
 describe('SSR', () => {
   let renderDataClient: ReturnType<typeof makeRenderDataClient>;
@@ -52,7 +52,7 @@ describe('SSR', () => {
 
   it('should resolve useSuspense()', async () => {
     // React 19 does not support SSR hook testing
-    if (Number(React.version.substring(0, 3)) >= 19) return;
+    if (reactMajor >= 19) return;
 
     const { result, waitFor } = renderDataClient(
       () => {

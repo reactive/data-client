@@ -34,3 +34,22 @@ export function createEntityMeta(
   }
   return entitiesMeta;
 }
+
+/**
+ * Registers hooks that stop errors thrown during each test (like those React
+ * rethrows to boundaries) from being reported as uncaught. Applies to the scope
+ * it is called in.
+ */
+export function silenceErrorEvents() {
+  function onError(e: any) {
+    e.preventDefault();
+  }
+  beforeEach(() => {
+    if (typeof addEventListener === 'function')
+      addEventListener('error', onError);
+  });
+  afterEach(() => {
+    if (typeof removeEventListener === 'function')
+      removeEventListener('error', onError);
+  });
+}

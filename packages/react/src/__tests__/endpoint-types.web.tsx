@@ -1,23 +1,15 @@
 import { CacheProvider } from '@data-client/react';
 import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
+import { payload, createPayload, users, nested } from '__tests__/fixtures';
 import { TypedArticleResource } from '__tests__/new';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
+import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import { act, makeRenderDataClient } from '../../../test';
 import { useController, useSuspense } from '../hooks';
-import { payload, createPayload, users, nested } from '../test-fixtures';
 
-function onError(e: any) {
-  e.preventDefault();
-}
-beforeEach(() => {
-  if (typeof addEventListener === 'function')
-    addEventListener('error', onError);
-});
-afterEach(() => {
-  if (typeof removeEventListener === 'function')
-    removeEventListener('error', onError);
-});
+silenceErrorEvents();
 
 describe('endpoint types', () => {
   describe.each([
@@ -28,14 +20,7 @@ describe('endpoint types', () => {
     let mynock: nock.Scope;
 
     beforeEach(() => {
-      nock(/.*/)
-        .persist()
-        .defaultReplyHeaders({
-          'Access-Control-Allow-Origin': '*',
-          'Content-Type': 'application/json',
-        })
-        .options(/.*/)
-        .reply(200)
+      persistentJsonNock()
         .get(`/article-cooler/${payload.id}`)
         .reply(200, payload)
         .delete(`/article-cooler/${payload.id}`)
@@ -59,10 +44,7 @@ describe('endpoint types', () => {
         .put(/article-cooler\/[^5].*/)
         .reply(404, 'not found');
 
-      mynock = nock(/.*/).defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      });
+      mynock = jsonNock();
     });
 
     beforeEach(() => {

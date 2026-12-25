@@ -1,27 +1,19 @@
 import { CacheProvider } from '@data-client/react';
 import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
+import { coAuthored } from '__tests__/fixtures';
 import {
   CoauthoredArticle,
   CoauthoredArticleResource,
   UserResource,
 } from '__tests__/new';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
+import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import { makeRenderDataClient, act } from '../../../test';
 import { useCache, useSuspense, useController } from '../hooks';
-import { coAuthored } from '../test-fixtures';
 
-function onError(e: any) {
-  e.preventDefault();
-}
-beforeEach(() => {
-  if (typeof addEventListener === 'function')
-    addEventListener('error', onError);
-});
-afterEach(() => {
-  if (typeof removeEventListener === 'function')
-    removeEventListener('error', onError);
-});
+silenceErrorEvents();
 
 describe.each([
   ['CacheProvider', CacheProvider],
@@ -33,14 +25,7 @@ describe.each([
   let mynock: nock.Scope;
 
   beforeEach(() => {
-    nock(/.*/)
-      .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
-      .options(/.*/)
-      .reply(200)
+    persistentJsonNock()
       .get(`/article-cooler/${coAuthored.id}`)
       .reply(200, coAuthored)
       .delete(`/article-cooler/${coAuthored.id}`)
@@ -50,10 +35,7 @@ describe.each([
       .put(`/user/42`)
       .reply(200, (uri, body: any) => ({ id: 42, ...body }));
 
-    mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    mynock = jsonNock();
   });
 
   afterEach(() => {

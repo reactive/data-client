@@ -1,5 +1,6 @@
-import React, { version } from 'react';
+import React from 'react';
 import { renderToString } from 'react-dom/server';
+import { legacyReact } from '__tests__/reactVersion';
 
 import BackupLoading from '../BackupLoading';
 import UniversalSuspense from '../UniversalSuspense';
@@ -19,10 +20,9 @@ describe('<BackupBoundary />', () => {
         <div>hi</div>
       </UniversalSuspense>
     );
-    const LegacyReact = version.startsWith('16') || version.startsWith('17');
     const msg = renderToString(tree);
 
-    if (LegacyReact) {
+    if (legacyReact) {
       expect(msg).toBeDefined();
       expect(msg).toMatchInlineSnapshot(`"<div data-reactroot="">hi</div>"`);
     } else {

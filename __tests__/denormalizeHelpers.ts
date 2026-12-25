@@ -1,3 +1,5 @@
+import { fromJS, Map } from 'immutable';
+
 import {
   MemoCache,
   Schema,
@@ -6,10 +8,9 @@ import {
   IMemoPolicy,
   MemoPolicy,
 } from '@data-client/normalizr';
-import { fromJS, Map } from 'immutable';
 
 export class SimpleMemoCache {
-  private memo = new MemoCache();
+  private readonly memo: MemoCache;
 
   constructor(D: IMemoPolicy = MemoPolicy) {
     this.memo = new MemoCache(D);
@@ -23,8 +24,6 @@ export class SimpleMemoCache {
   ): Denormalize<S> | DenormalizeNullable<S> | symbol =>
     this.memo.denormalize(schema, input, entities, args).data as any;
 }
-
-export default SimpleMemoCache;
 
 export function fromJSEntities(entities: {
   [k: string]: { [k: string]: any };
@@ -45,5 +44,3 @@ export function fromJSState(state: {
     indexes: fromJS(state.indexes),
   };
 }
-
-it('[helper file in test folder]', () => {});

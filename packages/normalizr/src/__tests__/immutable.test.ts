@@ -1,28 +1,10 @@
 // eslint-env jest
 import { Entity, schema } from '@data-client/endpoint';
+import { fromJSEntities, fromJSState } from '__tests__/denormalizeHelpers';
 import { fromJS, Record, Map } from 'immutable';
 
 import { normalize } from '..';
 import { denormalize } from '../denormalize/denormalize.imm';
-
-export function fromJSEntities(entities: {
-  [k: string]: { [k: string]: any };
-}) {
-  return Map(entities).map(v => Map(v));
-}
-export function fromJSState(state: {
-  entities: {
-    [k: string]: { [k: string]: any };
-  };
-  indexes: {
-    [k: string]: { [k: string]: { [field: string]: string } };
-  };
-}) {
-  return {
-    entities: fromJSEntities(state.entities),
-    indexes: fromJS(state.indexes),
-  };
-}
 
 class IDEntity extends Entity {
   id = '';

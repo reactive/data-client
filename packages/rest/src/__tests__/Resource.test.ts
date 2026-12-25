@@ -2,6 +2,16 @@ import { schema, Entity, Schema } from '@data-client/endpoint';
 import { useController } from '@data-client/react';
 import { useSuspense } from '@data-client/react';
 import { CacheProvider } from '@data-client/react';
+import {
+  payload,
+  createPayload,
+  users,
+  nested,
+  moreNested,
+  dataPaginatedFirstPage,
+  dataPaginatedSecondPage,
+} from '__tests__/fixtures';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 
 import { makeRenderDataClient } from '../../../test';
@@ -9,15 +19,6 @@ import NetworkError from '../NetworkError';
 import { ResourcePath } from '../pathTypes';
 import resource from '../resource';
 import RestEndpoint from '../RestEndpoint';
-import {
-  payload,
-  createPayload,
-  users,
-  nested,
-  moreNested,
-  paginatedFirstPage,
-  paginatedSecondPage,
-} from '../test-fixtures';
 
 const { Collection } = schema;
 
@@ -81,14 +82,7 @@ describe('resource()', () => {
   let mynock: nock.Scope;
 
   beforeEach(() => {
-    nock(/.*/)
-      .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
-      .options(/.*/)
-      .reply(200)
+    persistentJsonNock()
       .get(`/article-cooler/${payload.id}`)
       .reply(200, payload)
       .delete(`/article-cooler/${payload.id}`)
@@ -105,10 +99,7 @@ describe('resource()', () => {
       .reply(200, createPayload)
       .get(`/user`)
       .reply(200, users);
-    mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    mynock = jsonNock();
   });
 
   afterEach(() => {
@@ -250,8 +241,10 @@ describe('resource()', () => {
   });
 
   it('should update on get for a paginated resource', async () => {
-    mynock.get(`/article-paginated`).reply(200, paginatedFirstPage);
-    mynock.get(`/article-paginated?cursor=2`).reply(200, paginatedSecondPage);
+    mynock.get(`/article-paginated`).reply(200, dataPaginatedFirstPage);
+    mynock
+      .get(`/article-paginated?cursor=2`)
+      .reply(200, dataPaginatedSecondPage);
 
     const { result, waitForNextUpdate } = renderDataClient(() => {
       const { fetch } = useController();
@@ -272,9 +265,9 @@ describe('resource()', () => {
   });
 
   it('should deduplicate results', async () => {
-    mynock.get(`/article-paginated`).reply(200, paginatedFirstPage);
+    mynock.get(`/article-paginated`).reply(200, dataPaginatedFirstPage);
     mynock.get(`/article-paginated?cursor=2`).reply(200, {
-      ...paginatedSecondPage,
+      ...dataPaginatedSecondPage,
       results: [nested[nested.length - 1], ...moreNested],
     });
 

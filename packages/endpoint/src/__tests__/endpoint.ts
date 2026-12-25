@@ -1,3 +1,4 @@
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 
 import type { default as TEndpoint } from '../endpoint';
@@ -37,14 +38,7 @@ describe.each([true, false])(`Endpoint (CSP %s)`, mockCSP => {
     >;
 
   beforeAll(() => {
-    nock(/.*/)
-      .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
-      .options(/.*/)
-      .reply(200)
+    persistentJsonNock()
       .get(`/users/${payload.id}`)
       .reply(200, payload)
       .get(`/users/`)
@@ -53,22 +47,14 @@ describe.each([true, false])(`Endpoint (CSP %s)`, mockCSP => {
       .reply(200, { ...payload, username: 'moreusers' })
       .get(`/asset/${assetPayload.symbol}`)
       .reply(200, assetPayload);
-    nock(/.*/, { reqheaders: { Auth: 'password' } })
+    jsonNock({ reqheaders: { Auth: 'password' } })
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .options(/.*/)
       .reply(200)
       .get(`/users/current`)
       .reply(200, payload);
-    nock(/.*/, { reqheaders: { Auth: 'password2' } })
+    jsonNock({ reqheaders: { Auth: 'password2' } })
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .options(/.*/)
       .reply(200)
       .get(`/users/current`)

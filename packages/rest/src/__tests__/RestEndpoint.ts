@@ -2,25 +2,26 @@ import { Entity, schema, Collection, Values } from '@data-client/endpoint';
 import { useController, useCache } from '@data-client/react';
 import { useSuspense } from '@data-client/react';
 import { CacheProvider } from '@data-client/react';
-import { CoolerArticle, CoolerArticleResource } from '__tests__/new';
-import nock from 'nock';
-
-import { makeRenderDataClient, act } from '../../../test';
-import RestEndpoint, {
-  Defaults,
-  RestEndpointConstructorOptions,
-  RestGenerics,
-} from '../RestEndpoint';
-import resource from '../resource';
 import {
   payload,
   createPayload,
   users,
   nested,
   moreNested,
-  paginatedFirstPage,
-  paginatedSecondPage,
-} from '../test-fixtures';
+  dataPaginatedFirstPage,
+  dataPaginatedSecondPage,
+} from '__tests__/fixtures';
+import { CoolerArticle, CoolerArticleResource } from '__tests__/new';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
+import nock from 'nock';
+
+import { makeRenderDataClient, act } from '../../../test';
+import resource from '../resource';
+import RestEndpoint, {
+  Defaults,
+  RestEndpointConstructorOptions,
+  RestGenerics,
+} from '../RestEndpoint';
 
 export class User extends Entity {
   readonly id: number | undefined = undefined;
@@ -229,14 +230,7 @@ describe('RestEndpoint', () => {
   let mynock: nock.Scope;
 
   beforeEach(() => {
-    nock(/.*/)
-      .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
-      .options(/.*/)
-      .reply(200)
+    persistentJsonNock()
       .get(`/article-cooler/${payload.id}`)
       .reply(200, payload)
       .delete(`/article-cooler/${payload.id}`)
@@ -253,10 +247,7 @@ describe('RestEndpoint', () => {
       .reply(200, createPayload)
       .get(`/user`)
       .reply(200, users);
-    mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    mynock = jsonNock();
   });
 
   afterEach(() => {
@@ -457,8 +448,10 @@ describe('RestEndpoint', () => {
   });
 
   it('should update on get for a paginated resource', async () => {
-    mynock.get(`/article-paginated`).reply(200, paginatedFirstPage);
-    mynock.get(`/article-paginated?cursor=2`).reply(200, paginatedSecondPage);
+    mynock.get(`/article-paginated`).reply(200, dataPaginatedFirstPage);
+    mynock
+      .get(`/article-paginated?cursor=2`)
+      .reply(200, dataPaginatedSecondPage);
 
     const { result, waitForNextUpdate, controller } = renderDataClient(() => {
       const { fetch } = useController();
@@ -473,7 +466,7 @@ describe('RestEndpoint', () => {
     () => controller.fetch(getNextPage);
     // @ts-expect-error
     () => controller.fetch(getNextPage, { fake: 5 });
-    expect(result.current.nextPage).toEqual(paginatedFirstPage.nextPage);
+    expect(result.current.nextPage).toEqual(dataPaginatedFirstPage.nextPage);
     await controller.fetch(getNextPage, {
       cursor: result.current.nextPage,
     });
@@ -482,10 +475,10 @@ describe('RestEndpoint', () => {
   });
 
   it('should update on get for a paginated resource with parameter in path', async () => {
-    mynock.get(`/article-paginated/happy`).reply(200, paginatedFirstPage);
+    mynock.get(`/article-paginated/happy`).reply(200, dataPaginatedFirstPage);
     mynock
       .get(`/article-paginated/happy?cursor=2`)
-      .reply(200, paginatedSecondPage);
+      .reply(200, dataPaginatedSecondPage);
 
     const { result, waitForNextUpdate, controller } = renderDataClient(() => {
       const {
@@ -642,10 +635,12 @@ describe('RestEndpoint', () => {
   });
 
   it('getPage: should update on get for a paginated resource with parameter in path', async () => {
-    mynock.get(`/article-paginated?group=happy`).reply(200, paginatedFirstPage);
+    mynock
+      .get(`/article-paginated?group=happy`)
+      .reply(200, dataPaginatedFirstPage);
     mynock
       .get(`/article-paginated?cursor=2&group=happy`)
-      .reply(200, paginatedSecondPage);
+      .reply(200, dataPaginatedSecondPage);
 
     const { result, waitForNextUpdate, controller } = renderDataClient(() => {
       const {
@@ -673,9 +668,9 @@ describe('RestEndpoint', () => {
   });
 
   it('should deduplicate results', async () => {
-    mynock.get(`/article-paginated`).reply(200, paginatedFirstPage);
+    mynock.get(`/article-paginated`).reply(200, dataPaginatedFirstPage);
     mynock.get(`/article-paginated?cursor=2`).reply(200, {
-      ...paginatedSecondPage,
+      ...dataPaginatedSecondPage,
       results: [nested[nested.length - 1], ...moreNested],
     });
 
@@ -1497,11 +1492,7 @@ describe('RestEndpoint.fetch()', () => {
   };
 
   beforeEach(() => {
-    nock(/.*/)
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
+    jsonNock()
       .options(/.*/)
       .reply(200)
       .get(`/article-cooler/${payload.id}`)
@@ -1697,11 +1688,7 @@ describe('RestEndpoint.fetch()', () => {
     console.error = () => {};
 
     const id = 10;
-    nock(/.*/)
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
+    jsonNock()
       .get(`/article-cooler/${id}`)
       .replyWithError(new TypeError('Network Down'));
 
@@ -1725,11 +1712,7 @@ describe('RestEndpoint.fetch()', () => {
   it('should reject if content-type is not json with schema', async () => {
     const id = 8;
     const text = '<body>this is html</body>';
-    nock(/.*/)
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
+    jsonNock()
       .get(`/article-cooler/${id}`)
       .reply(200, text, { 'content-type': 'html/text' });
 
@@ -1756,11 +1739,7 @@ describe('RestEndpoint.fetch()', () => {
   it('should return text if content-type is not json with no schema', async () => {
     const id = 8;
     const text = '<body>this is html</body>';
-    nock(/.*/)
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
+    jsonNock()
       .get(`/article-cooler/${id}`)
       .reply(200, text, { 'content-type': 'html/text' });
 
@@ -2211,13 +2190,7 @@ describe('auto-detection (no content)', () => {
   });
 
   it('Content-Type: application/json returns JSON (unchanged)', async () => {
-    nock(/.*/)
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
-      .get('/files/1')
-      .reply(200, { id: 1, name: 'test' });
+    jsonNock().get('/files/1').reply(200, { id: 1, name: 'test' });
 
     const ep = new RestEndpoint({
       path: 'http\\://test.com/files/:id',

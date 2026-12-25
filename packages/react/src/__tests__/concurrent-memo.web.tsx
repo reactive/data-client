@@ -14,13 +14,8 @@ import {
   Todo,
 } from '__tests__/concurrentFixtures';
 import type { TodoItem } from '__tests__/concurrentFixtures';
-import React, {
-  Suspense,
-  useEffect,
-  useState,
-  useTransition,
-  version,
-} from 'react';
+import { describeConcurrent } from '__tests__/reactVersion';
+import React, { Suspense, useEffect, useState, useTransition } from 'react';
 
 import useCacheState from '../hooks/useCacheState';
 
@@ -31,9 +26,6 @@ import useCacheState from '../hooks/useCacheState';
  * caching more would have avoided, since those versions' entities are
  * still alive.
  */
-
-const LegacyReact = version.startsWith('16') || version.startsWith('17');
-const describeConcurrent = LegacyReact ? describe.skip : describe;
 
 class Note extends Entity {
   id = '';
