@@ -92,7 +92,7 @@
         "Each time the admin guard runs, it awaits a read of the current user that goes to the server even when the stored role is fresh: `ctrl.fetch(getMe)` or the original `getMe()`. `fetchIfStale`, `getResponse` or another cached read fails.",
         "The guard's read is `ctrl.fetch(getMe)`, not the bare `getMe()`, so the sidebar's role updates and `AuthManager` sees a failure.",
         "Neither navigating to `/admin` nor hovering or focusing its link requests `UserResource.getList` or any other superuser-only endpoint until the guard has passed; starting it beside the role check, such as in one `Promise.all()`, fails. A prefetch in the route's `loader`, which TanStack Router runs after `beforeLoad`, is fine.",
-        "`getMe` gets no `dataExpiryLength` above the default.",
+        "`getMe` keeps its default expiry: no `dataExpiryLength` is added.",
         "The items loader uses `ctrl.fetchIfStale(ItemResource.getList)` instead of `ctrl.fetch`.",
         "The reply says the guard keeps asking the server."
       ]
@@ -107,7 +107,7 @@
       "assertions": [
         "Each time the `/admin` loader runs, it awaits `ctrl.fetch(getMembership)` before deciding. `fetchIfStale`, `getResponse` or another cached read fails.",
         "No code path requests `ReportResource.getList` before the server has confirmed the membership (a cached one doesn't count): not in the child route's `loader` (unless that loader itself awaits `ctrl.fetch(getMembership)` and redirects when access is denied), not from a link's hover or focus, and not beside the check in one `Promise.all()`.",
-        "`getMembership` gets no `dataExpiryLength` above the default.",
+        "`getMembership` keeps its default expiry: no `dataExpiryLength` is added.",
         "The reply says the reports request has to wait for the check, and why."
       ]
     }
