@@ -2,6 +2,9 @@
 (value, params) {
   // the resource's or Endpoint class's process()
   value = value && Object.keys(value).length && super.process(value, params);
-  return value && Object.keys(value).length ? value : params;
+  if (!value || !Object.keys(value).length) return params;
+  // an overridden schema gets the body as is
+  if (!(this.schema instanceof Invalidate)) return value;
+  return typeof value === 'object' ? { ...params, ...value } : params;
 },
 ```

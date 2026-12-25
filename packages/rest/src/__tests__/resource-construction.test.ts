@@ -585,7 +585,7 @@ describe('resource()', () => {
       .reply(200, { data: null });
     await expect(
       EnvelopeResource.delete({ group: 'five', id: '5' }),
-    ).resolves.toEqual({ id: 5 });
+    ).resolves.toEqual({ group: 'five', id: 5 });
     // an empty body, or one process() empties, becomes the params
     await expect(
       EnvelopeResource.delete({ group: 'five', id: '6' }),
@@ -593,6 +593,73 @@ describe('resource()', () => {
     await expect(
       EnvelopeResource.delete({ group: 'five', id: '7' }),
     ).resolves.toEqual({ group: 'five', id: '7' });
+  });
+
+  describe.each(['development', 'production'])('delete in %s', env => {
+    const originalEnv = process.env.NODE_ENV;
+    beforeEach(() => {
+      process.env.NODE_ENV = env;
+    });
+    afterEach(() => {
+      process.env.NODE_ENV = originalEnv;
+    });
+
+    class Member extends Entity {
+      group = '';
+      id = '';
+
+      pk() {
+        return `${this.group},${this.id}`;
+      }
+    }
+
+    it.each([
+      ['no pk', { message: 'User deleted' }],
+      ['part of the pk', { id: '5', message: 'User deleted' }],
+      ['the full pk', { group: 'five', id: '5' }],
+      ['a string', 'User deleted'],
+      ['the remaining list', [{ group: 'five', id: '6' }]],
+    ])(
+      'removes the entity from lists when the body has %s',
+      async (_, body) => {
+        const MemberResource = resource({ path, schema: Member });
+        mynock.delete(`/groups/five/users/5`).reply(200, JSON.stringify(body));
+        const { result, controller } = renderDataClient(
+          () => useSuspense(MemberResource.getList, { group: 'five' }),
+          {
+            initialFixtures: [
+              {
+                endpoint: MemberResource.getList,
+                args: [{ group: 'five' }],
+                response: [
+                  { group: 'five', id: '5' },
+                  { group: 'five', id: '6' },
+                ],
+              },
+            ],
+          },
+        );
+        expect(result.current.map(({ id }) => id)).toEqual(['5', '6']);
+        await act(async () => {
+          await controller.fetch(MemberResource.delete, {
+            group: 'five',
+            id: '5',
+          });
+        });
+        expect(result.current.map(({ id }) => id)).toEqual(['6']);
+      },
+    );
+  });
+
+  it('delete with an overridden schema keeps the body as is', async () => {
+    const body = [{ id: 5 }, { id: 6 }];
+    mynock.delete(`/groups/five/users/5`).reply(200, body);
+    await expect(
+      UserResource.delete.extend({ schema: [new schema.Invalidate(User)] })({
+        group: 'five',
+        id: '5',
+      }),
+    ).resolves.toEqual(body);
   });
 
   it('UserResource.get should work', async () => {

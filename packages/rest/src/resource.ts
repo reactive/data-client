@@ -154,7 +154,10 @@ This warning will not show in production.`,
             res,
             params,
           );
-        return res && Object.keys(res).length ? res : params;
+        if (!res || !Object.keys(res).length) return params;
+        if (!(this.schema instanceof Invalidate)) return res;
+        // Invalidate only needs the pk; params hold what a body like `{ message }` leaves out
+        return typeof res === 'object' ? { ...params, ...res } : params;
       },
       getOptimisticResponse: optimistic ? (optimisticDelete as any) : undefined,
     }),

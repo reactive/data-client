@@ -770,16 +770,17 @@ Commonly used with [Controller.fetch](/docs/api/Controller#fetch)
 
 #### Response
 
-```json
-{ "id": "xyz" }
-```
+`delete` computes the [pk](./Entity.md#pk) of the entity to remove from the url parameters sent plus the response's members.
+The response wins where both have a member. When the parameters hold the pk, a successful response needs no particular shape:
 
-Response should either be the [pk](./Entity.md#pk) as a string (like `'xyz'`). Or an object with the members needed to compute
-[Entity.pk](./Entity.md#pk) (like `{id: 'xyz'}`).
+| Response to `PostResource.delete({ group: 'react', id: '1' })` | Members used for the pk                                |
+| -------------------------------------------------------------- | ------------------------------------------------------ |
+| none, or a string                                              | `{ group: 'react', id: '1' }`                          |
+| `{ "message": "Post deleted" }`                                | `{ group: 'react', id: '1', message: 'Post deleted' }` |
+| `{ "id": "1", "title": "Hello" }`                              | `{ group: 'react', id: '1', title: 'Hello' }`          |
 
-If no response is provided, the `process` implementation will attempt to use the url parameters sent as an object to compute
-the [Entity.pk](./Entity.md#pk). This enables the default implementation to still work with no response, so long as standard
-arguments are used.
+The response must supply what the parameters can't: the pk's members when the [path](#path) names them differently, and the
+type member of a [Union](./Union.md). If it doesn't, add them in [process](./RestEndpoint.md#process).
 
 This allows [Invalidate](./Invalidate.md) to remove the entity from the [entity table](/docs/concepts/normalization)
 
