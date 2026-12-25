@@ -2,7 +2,7 @@
 
 # Generated OpenAPI client → @data-client/rest Migration
 
-Replace each generated function the repository calls, tests included, with an endpoint, but keep the generated types, so a field the spec renames or retypes is still a type error after the client is regenerated:
+Replace each generated function the repository calls, tests included, with an endpoint, but keep the generated types, so renaming or retyping most fields in the spec is still a type error after the client is regenerated:
 
 ```ts
 import type { ItemPublic, ItemsPublic, itemsReadItemsData } from '@/client';
