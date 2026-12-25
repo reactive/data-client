@@ -144,7 +144,9 @@ export default class CollectionSchema<
       if (typeof nonFilterArgumentKeys === 'function') {
         this.nonFilterArgumentKeys = nonFilterArgumentKeys;
       } else if (nonFilterArgumentKeys instanceof RegExp) {
-        this.nonFilterArgumentKeys = key => nonFilterArgumentKeys.test(key);
+        // unlike test(), search() starts over each time with g and y flags
+        this.nonFilterArgumentKeys = key =>
+          key.search(nonFilterArgumentKeys) >= 0;
       } else {
         this.nonFilterArgumentKeys = key => nonFilterArgumentKeys.includes(key);
       }
@@ -422,20 +424,21 @@ function normalizeCreate(
   const targetCollection =
     deletedRefs.length ? CreateDropper(this, deletedRefs) : this;
   const entities = delegate.getEntities(this.key);
-  let joined = false;
   if (entities)
     for (const collectionKey of entities.keys()) {
       if (!filterCollections(JSON.parse(collectionKey))) continue;
-      if (process.env.NODE_ENV !== 'production') joined = true;
       delegate.mergeEntity(targetCollection, collectionKey, normalizedValue);
     }
   if (
     process.env.NODE_ENV !== 'production' &&
-    !joined &&
     entities &&
     this.mergeWithStore !== removeWithStore
   )
-    warnJoinedNone(this, entities.keys(), filterCollections, args, input);
+    try {
+      warnIfJoinedNone(this, entities.keys(), filterCollections, args, input);
+    } catch {
+      // app code it reads, like a constructor or getter, must not fail the create
+    }
   return normalizedValue as any;
 }
 
@@ -448,7 +451,7 @@ const warnedJoinedNone = /* @__PURE__ */ new Set<string>();
  * they are no field of the item. Any other mismatch means the item belongs elsewhere.
  * Warns once per set of args, as optimistic creates normalize again on every store change.
  */
-function warnJoinedNone(
+function warnIfJoinedNone(
   collection: CollectionSchema<any, any>,
   collectionKeys: Iterable<string>,
   filterCollections: (collectionKey: Record<string, string>) => boolean,
@@ -461,6 +464,12 @@ function warnJoinedNone(
     (CollectionSchema.prototype as any).createCollectionFilter
   )
     return;
+  const storedLists: Record<string, string>[] = Array.from(
+    collectionKeys,
+    collectionKey => JSON.parse(collectionKey),
+  );
+  if (storedLists.some(storedArgs => filterCollections(storedArgs))) return;
+
   const items = Object.values(input).filter(item => item != null);
   if (!items.length) return;
 
@@ -471,19 +480,13 @@ function warnJoinedNone(
     ...memberSchemas.map(schema => schema.defaults),
     ...items,
   ];
-  const isIgnored = (key: string): boolean =>
-    (collection as any).nonFilterArgumentKeys(key);
   const isKnown = (key: string) =>
-    isIgnored(key) ||
+    (collection as any).nonFilterArgumentKeys(key) ||
     args[0]?.[key] !== undefined ||
     args[1]?.[key] !== undefined ||
-    // `in`, as reading a getter can throw on the empty defaults
+    // `in`, as a getter can throw on the empty defaults
     withFields.some(fields => Object(fields) === fields && key in fields);
 
-  const storedLists: Record<string, string>[] = Array.from(
-    collectionKeys,
-    collectionKey => JSON.parse(collectionKey),
-  );
   const unknown = new Set<string>();
   for (const storedArgs of storedLists) {
     const listUnknown = Object.keys(storedArgs).filter(key => !isKnown(key));
@@ -494,23 +497,19 @@ function warnJoinedNone(
   }
   if (!unknown.size) return;
 
-  const quote = (keys: Iterable<string>) =>
-    Array.from(keys, key => `'${key}'`).join(', ');
-  const names = quote([...unknown].sort());
+  const names = [...unknown]
+    .sort()
+    .map(key => `'${key}'`)
+    .join(', ');
   const warningId = `${collection.key} ${names}`;
   if (warnedJoinedNone.has(warningId)) return;
   warnedJoinedNone.add(warningId);
-  // the option replaces the current rule, so repeat the args it already ignores
-  const nonFilterKeys = new Set([
-    ...unknown,
-    ...storedLists.flatMap(Object.keys).filter(isIgnored),
-  ]);
   console.warn(
     `A created item was not added to any ${collection.key} list.
-The stored lists were fetched with ${names}, which neither the create request nor the item has.
+The stored lists are keyed by ${names}, which neither the create request nor the item has.
 
-If these only limit or sort the list, add them to nonFilterArgumentKeys, like [${quote(nonFilterKeys)}]
-If they choose which items the list holds, send them with the create, or refetch with controller.expireAll(getList)
+If these only limit or sort the list, add them to nonFilterArgumentKeys. Keep the args it already ignores: setting it replaces the default, which ignores args that start with 'order'.
+If they choose which items the list holds, send them with the create when the item belongs there, or refetch with controller.expireAll(getList).
 https://dataclient.io/rest/api/Collection#nonFilterArgumentKeys
 
 This warning will not show in production.`,

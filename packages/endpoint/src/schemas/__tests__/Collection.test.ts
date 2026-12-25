@@ -12,7 +12,7 @@ import { fromJS, Record } from 'immutable';
 
 import { SimpleMemoCache } from './denormalize';
 import { PolymorphicInterface } from '../..';
-import { schema, Collection, Union, unshift } from '../..';
+import { schema, Collection, EntityMixin, Union, unshift } from '../..';
 import PolymorphicSchema from '../Polymorphic';
 
 let dateSpy: jest.Spied<any>;
@@ -1520,25 +1520,10 @@ describe(`${schema.Collection.name} normalization`, () => {
           `not added to any [Capped-${method}] list`,
         );
         expect(warnSpy.mock.calls[0][0]).toContain(
-          "nonFilterArgumentKeys, like ['limit', 'skip']",
+          "keyed by 'limit', 'skip', which",
         );
       },
     );
-
-    it('should suggest nonFilterArgumentKeys that keep the args already ignored', () => {
-      const storedArgs = [{ orderBy: 'title', limit: 5 }];
-      const { list, create } = setup('Sorted', storedArgs);
-      expect(create(list.push, [{}])).toEqual([1]);
-      expect(warnSpy.mock.calls[0][0]).toContain("fetched with 'limit', which");
-      expect(warnSpy.mock.calls[0][0]).toContain(
-        "nonFilterArgumentKeys, like ['limit', 'orderBy']",
-      );
-
-      const suggested = setup('SortedSuggested', storedArgs, {
-        nonFilterArgumentKeys: ['limit', 'orderBy'],
-      });
-      expect(suggested.create(suggested.list.push, [{}])).toEqual([2]);
-    });
 
     it('should warn for Values', () => {
       class Stat extends IDEntity {
@@ -1624,6 +1609,29 @@ describe(`${schema.Collection.name} normalization`, () => {
       expect(warnSpy).not.toHaveBeenCalled();
     });
 
+    it('should store the item when the Entity constructor needs props', () => {
+      class SlugData {
+        id = '';
+        slug: string;
+        constructor(props: any) {
+          this.slug = props.title.toLowerCase();
+        }
+      }
+      class Slug extends EntityMixin(SlugData as any, { key: 'SlugItem' }) {}
+      const list = new Collection([Slug]);
+      const state = {
+        ...initialState,
+        ...normalize(list, [], [{ limit: 5 }], initialState),
+      };
+      const { entities } = normalize(
+        list.push,
+        { id: '2', title: 'Two' },
+        [{}],
+        state,
+      );
+      expect(entities.SlugItem?.['2']).toBeDefined();
+    });
+
     it('should warn once for the same args stored in another order', () => {
       const lists = [{ limit: 5 }, { skip: 0 }];
       const { list, create } = setup('Reordered', lists);
@@ -1648,7 +1656,8 @@ describe(`${schema.Collection.name} normalization`, () => {
         [{}],
       );
       const custom = setup('CustomOption', [{ limit: 5 }], {
-        createCollectionFilter: () => () => false,
+        createCollectionFilter: () => (collectionKey: any) =>
+          !('limit' in collectionKey),
       });
       custom.create(custom.list.push, [{}]);
       expect(warnSpy).not.toHaveBeenCalled();
@@ -1665,6 +1674,21 @@ describe(`${schema.Collection.name} normalization`, () => {
       }
       expect(warnSpy).not.toHaveBeenCalled();
     });
+  });
+
+  it('should push to every matching list with a global RegExp', () => {
+    const sch = new Collection([Todo], { nonFilterArgumentKeys: /ignored/g });
+    const lists = [{ ignoredA: '1' }, { ignoredB: '1' }, { ignoredC: '1' }];
+    const state = lists.reduce<any>(
+      (state, args) => ({ ...state, ...normalize(sch, [], [args], state) }),
+      initialState,
+    );
+    const { entities } = normalize(sch.push, { id: '1' }, [{}], state);
+    const lengths = lists.map(args => {
+      const pk = sch.pk(undefined, undefined, '', [args]);
+      return (denormalize(sch, pk, entities) as any).length;
+    });
+    expect(lengths).toEqual([1, 1, 1]);
   });
 
   describe('remove should remove only from collections matching filterArgumentKeys', () => {
