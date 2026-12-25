@@ -171,15 +171,20 @@ answers, a new item is stored under a random temporary key, but its `id` and `pk
   the store.
 - **Users see:** changes appear on click. A failed request reverts the change, so keep showing its error.
 
-**Forms in dialogs:** close the dialog on submit, and reopen it if the request fails. To keep what the user typed:
+**Forms and dialogs:** close or clear the form on submit, and bring it back with what the user typed if the request
+fails. Treat what they typed as a draft that:
 
-- Keep `isOpen` and the form's values in a component that stays mounted until the response, outside the dialog's content
-  and outside any menu that closes.
-- Fill the form only in the click that opens it. Filling it on submit, on failure or when the Entity changes would
-  overwrite what was typed, and a rollback changes the Entity.
-- Disable the button that opens it while the request runs, so a failure never replaces a second entry.
+- **Outlives the request.** Keep it and `isOpen` in a component that stays mounted until the response: outside the
+  dialog's content, a menu that closes, or a row that the change can filter out.
+- **Is a snapshot, with its target.** Fill it, including the item's id, when the user opens the form (in the button's
+  click, or in `onOpenChange` if the dialog has its own trigger), and submit only from it. An effect on the Entity would
+  overwrite it on rollback, and a current prop could send a retry to another item. Clear a create form only after it
+  succeeds.
+- **Holds one submission.** While the request runs, disable the submit button, which stays clickable during a closing
+  animation, and the button that opens the form. Then nothing is sent twice, and a failure never replaces a second entry.
 
-If submitting also leaves the page, wait for the response before navigating.
+A failure can reopen the dialog over another one the user has opened since. If that is likely, put a button that reopens
+it in the error instead. If submitting also leaves the page, wait for the response before navigating.
 
 ```tsx title="EditIssue.tsx"
 import { useController, useLoading } from '@data-client/react';
@@ -192,20 +197,21 @@ import TitleForm from './TitleForm';
 export default function EditIssue({ issue }: { issue: Issue }) {
   const ctrl = useController();
   const [isOpen, setIsOpen] = useState(false);
-  const [title, setTitle] = useState('');
+  const [draft, setDraft] = useState({ id: issue.id, title: issue.title });
 
   const [save, saving] = useLoading(async () => {
     setIsOpen(false);
     try {
-      await ctrl.fetch(IssueResource.partialUpdate, { id: issue.id }, { title });
+      const { id, ...body } = draft;
+      await ctrl.fetch(IssueResource.partialUpdate, { id }, body);
     } catch (error) {
       setIsOpen(true);
       showError(error);
     }
-  }, [ctrl, issue.id, title]);
+  }, [ctrl, draft]);
 
   const open = () => {
-    setTitle(issue.title);
+    setDraft({ id: issue.id, title: issue.title });
     setIsOpen(true);
   };
 
@@ -213,7 +219,12 @@ export default function EditIssue({ issue }: { issue: Issue }) {
     <>
       <button onClick={open} disabled={saving}>Edit</button>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
-        <TitleForm value={title} onChange={setTitle} onSubmit={save} />
+        <TitleForm
+          value={draft.title}
+          onChange={title => setDraft({ ...draft, title })}
+          onSubmit={save}
+          disabled={saving}
+        />
       </Dialog>
     </>
   );
