@@ -339,7 +339,7 @@ export function wrappedListOptimistic() {
     },
   });
   getList.push.extend({
-    getOptimisticResponse(snap, ...args) {
+    getOptimisticResponse() {
       return { id: 5, title: 'a' };
     },
   });
