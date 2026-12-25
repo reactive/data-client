@@ -67,7 +67,9 @@ Every place that shows a server object reads the same Entity, so one response up
 - **Find:** `useEffect()` that fetches; `ctrl.fetch()` of a read endpoint in route loaders or prefetch handlers.
 - **Change:** components read with `useSuspense()` or [useFetch()](https://dataclient.io/docs/api/useFetch). Only code where hooks can't
   run, such as route loaders and prefetch on hover, calls `ctrl.fetchIfStale()`. `ctrl.fetch()` always requests, even
-  when the store holds fresh data, so keep it only where the user asks for a refresh.
+  when the store holds fresh data, so keep it where the user asks for a refresh and in permission checks, such as a
+  route guard that reads the current user's role: `await ctrl.fetch(getCurrentUser)`. A cached role still lets in
+  someone who lost access elsewhere, and the page's own requests then fail.
 - **Users see:** no change; fewer requests per navigation.
 
 ## Changes with tradeoffs {#tradeoffs}
@@ -131,7 +133,9 @@ export default function IssuePage({ id }: { id: number }) {
 ### Prefetch on intent {#prefetch}
 
 - **Find:** links to pages whose data the store doesn't hold yet, on routes without a loader.
-- **Change:** call `ctrl.fetchIfStale(endpoint, args)` in the link's `onMouseEnter` and `onFocus`, or add a loader.
+- **Change:** call `ctrl.fetchIfStale(endpoint, args)` in the link's `onMouseEnter` and `onFocus`, or add a loader. For
+  a page behind a permission check, use only a loader that runs after the check: the link can outlive the user's
+  access, and an app that logs out on a 403 would log them out on hover.
 - **Users see:** the page shows without a loading state. Links that are hovered but not clicked cost a request.
 
 ### Expiry fits the data {#expiry}
