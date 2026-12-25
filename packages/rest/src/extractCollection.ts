@@ -42,7 +42,8 @@ type SchemaMembers<S> = {
 /** Replaces each wrapper in a union with the schemas inside it; Collections stay */
 type Unwrap<S> =
   S extends CollectionLike | Untyped ? S
-  : S extends schema.Object<infer T> ? SchemaMembers<T>
+  : // its members can be an interface, which the last branch rejects
+  S extends schema.Object<infer T> ? SchemaMembers<T>
   : // wrappers like Query and Lazy (Entity classes have a `prototype`)
   S extends { schema: infer Q; denormalize: any; prototype?: undefined } ? Q
   : S extends { [K: string]: unknown } ? SchemaMembers<S>

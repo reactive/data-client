@@ -449,6 +449,7 @@ export function wrappedListOptimistic() {
     schema: { data: new Collection([Todo]), count: 0 },
   });
   getList.unshift.extend({
+    searchParams: undefined,
     body: {} as { title: string },
     getOptimisticResponse(snap, body) {
       return body;
