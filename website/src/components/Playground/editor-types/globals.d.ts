@@ -1858,8 +1858,8 @@ type ExtendedOptions<O extends PartialRestGenerics, E extends RestInstanceBase> 
 };
 /** Like FromFallBack, but `undefined` unless the field is surely set.
  *
- * `E`'s member is optional so that subclasses can declare it, so reading it adds `undefined` even when
- * it is set. Then only `getPage` tells.
+ * `E`'s member is optional so that subclasses can declare it. So reading it gives `| undefined` even when
+ * it is set, but `getPage` exists only when it is.
  */
 type ExtendedPaginationField<O, E extends RestInstanceBase> = 'paginationField' extends keyof O ? O['paginationField'] : undefined extends E['paginationField'] ? E extends {
     getPage: {};

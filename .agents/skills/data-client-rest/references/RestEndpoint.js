@@ -290,9 +290,9 @@ Response (first 300 characters): ${text.substring(0, 300)}`;
   paginated(removeCursor) {
     if (typeof removeCursor === 'string') {
       const fieldName = removeCursor;
-      removeCursor = ({ ...params }) => {
+      removeCursor = ({ ...params }, ...body) => {
         delete params[fieldName];
-        return [params];
+        return [params, ...body];
       };
     }
     let found = false;
