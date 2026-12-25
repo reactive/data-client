@@ -408,8 +408,9 @@ takes the input of the schema it wraps, since `set()` normalizes that schema rat
 ctrl.set(TodoResource.getList.schema, [{ id: '5', completed: true }]);
 ```
 
-[Collection.push](https://dataclient.io/rest/api/Collection#push) and [unshift](https://dataclient.io/rest/api/Collection#unshift) take the Collection's args,
-which pick the lists to add to, and one row or a list of rows.
+[Collection.push](https://dataclient.io/rest/api/Collection#push), [unshift](https://dataclient.io/rest/api/Collection#unshift) and
+[remove](https://dataclient.io/rest/api/Collection#remove) take the Collection's args, which pick the lists to change, and one row or a list
+of rows.
 
 ```ts
 ctrl.set(TodoResource.getList.schema.push, { userId: '1' }, [

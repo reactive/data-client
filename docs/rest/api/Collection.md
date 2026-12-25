@@ -737,6 +737,11 @@ ctrl.set(getTodos.schema.remove, { userId: '1' }, { id: '123' });
 ctrl.set(getTodos.schema.remove, {}, { id: '123' });
 ```
 
+```ts
+// Remove several items at once
+ctrl.set(getTodos.schema.remove, { userId: '1' }, [{ id: '123' }, { id: '456' }]);
+```
+
 For network-based removal that also updates the entity, see [RestEndpoint.remove](./RestEndpoint.md#remove).
 
 ### move
@@ -750,8 +755,8 @@ This works for both `Collection(Array)` and `Collection(Values)`.
 // Move todo from userId '1' collection to userId '2' collection (local only)
 ctrl.set(
   getTodos.schema.move,
+  { id: '10' },
   { id: '10', userId: '2', title: 'Moved todo' },
-  [{ id: '10' }, { userId: '2' }],
 );
 ```
 

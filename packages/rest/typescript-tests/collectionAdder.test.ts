@@ -1,4 +1,5 @@
-// Type-level regression tests for adding to a Collection (push, unshift, resource().create):
+// Type-level regression tests for adding to a Collection (push, unshift, resource().create)
+// or taking items out of it (remove, move):
 // a list body resolves a list, a single body resolves one item.
 // Each @ts-expect-error line must keep erroring; plain lines must keep compiling.
 import {
@@ -188,6 +189,10 @@ export async function polymorphic() {
   expectType<(Todo | Group)[]>()(added, true);
   const one = await ctrl.fetch(members.push, { name: 'a' });
   expectType<Todo | Group>()(one, true);
+  const removed = await ctrl.fetch(members.remove, [{ id: 1 }]);
+  expectType<(Todo | Group)[]>()(removed, true);
+  const removedOne = await ctrl.fetch(members.remove, { id: 1 });
+  expectType<Todo | Group>()(removedOne, true);
   expectType<Todo | Group>()(
     {} as Denormalize<typeof members.schema.push>,
     true,
@@ -196,6 +201,51 @@ export async function polymorphic() {
     {} as DenormalizeNullable<typeof members.schema.push>,
     true,
   );
+}
+
+export async function removes() {
+  const list = new RestEndpoint({
+    path: '/todos',
+    schema: new Collection([Todo]),
+  });
+  const many = await ctrl.fetch(list.remove, [{ id: 1 }, { id: 2 }]);
+  expectType<Todo[]>()(many, true);
+  const one = await ctrl.fetch(list.remove, { id: 1 });
+  expectType<Todo>()(one, true);
+  const withParams = await ctrl.fetch(
+    TodoResource.getList.remove,
+    { userId: 1 },
+    [{ id: 1 }],
+  );
+  expectType<Todo[]>()(withParams, true);
+  // the docs' DELETE that takes the item out of its lists too
+  const deleteAndRemove = TodoResource.delete.extend({
+    schema: TodoResource.getList.schema.remove,
+  });
+  const deleted = await ctrl.fetch(deleteAndRemove, { id: 1 });
+  expectType<Todo>()(deleted, true);
+  // @ts-expect-error not a Todo field
+  ctrl.fetch(list.remove, { idd: 1 });
+  // @ts-expect-error not a Todo field
+  ctrl.fetch(list.remove, [{ id: 1, extra: 1 }]);
+}
+
+export async function moves() {
+  const one = await ctrl.fetch(
+    TodoResource.getList.move,
+    { id: 1 },
+    { userId: 2 },
+  );
+  expectType<Todo>()(one, true);
+  // getList.move takes one item, but its schema moves a list too
+  const moveMany = new RestEndpoint({
+    path: '/todos',
+    method: 'PATCH',
+    body: [] as Partial<Todo>[],
+    schema: TodoResource.getList.schema.move,
+  });
+  const many = await ctrl.fetch(moveMany, [{ id: 1, userId: 2 }]);
+  expectType<Todo[]>()(many, true);
 }
 
 export async function unionKeepsNonAdderResult(pickPush: boolean) {
@@ -248,12 +298,18 @@ export function adderSchema() {
   // adders have no previous value, so an updater function would never run
   // @ts-expect-error
   ctrl.set(push, { userId: 1 }, (prev: any) => prev);
+  // remove and move share push's type too
+  expectType<typeof push>()(TodoResource.getList.schema.remove, true);
+  expectType<typeof push>()(TodoResource.getList.schema.move, true);
   // a Collection made directly has adders too
   ctrl.set(new Collection([Todo]).push, { id: 5, title: 'a' });
   // Values Collections have no push or unshift
   const values = new Collection(new schema.Values(Todo));
   expectType<never>()(values.push, true);
   expectType<never>()(values.unshift, true);
+  // but do have remove and move
+  expectType<typeof Todo>()(values.remove, true);
+  expectType<typeof Todo>()(values.move, true);
 }
 
 export function wrapsFetch() {

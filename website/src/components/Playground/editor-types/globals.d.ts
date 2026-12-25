@@ -978,7 +978,7 @@ type CollectionOptions<Args extends any[] = DefaultArgs, Parent = any> = {
     nonFilterArgumentKeys?: ((key: string) => boolean) | string[] | RegExp;
 });
 
-/** Schema when adding to an Array Collection (push, unshift)
+/** Schema when changing an Array Collection's items (push, unshift, remove, move)
  * Denormalizes one item for a single input, or a list for a list input.
  */
 interface CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> extends Omit<CollectionInterface<S, Args, Parent>, 'denormalize' | '_denormalizeNullable' | '_normalizeNullable'> {
@@ -1003,9 +1003,11 @@ type CollectionValuesAdder<S extends PolymorphicInterface> = S extends ({
     schema: infer T;
 }) ? T : never;
 /** Schema to remove/move (by value) from a Collection(Array|Values)
- * Conceptually only returns a single item
+ * Array Collections resolve one item or a list, like push; Values conceptually only return a single item
  */
-type CollectionArrayOrValuesAdder<S extends PolymorphicInterface> = S extends ({
+type CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = S extends {
+    denormalize(...args: any): any[];
+} ? CollectionArrayAdder<S, Args, Parent> : S extends ({
     denormalize(...args: any): any;
     schema: infer T;
 }) ? T : never;
@@ -1102,11 +1104,11 @@ interface CollectionInterface<S extends PolymorphicInterface = any, Args extends
     /** Schema to remove (by value) from a Collection(Array|Values)
      * @see https://dataclient.io/rest/api/Collection#remove
      */
-    remove: CollectionArrayOrValuesAdder<S>;
+    remove: CollectionArrayOrValuesAdder<S, Args, Parent>;
     /** Schema to move items between Collections (remove from old, add to new)
      * @see https://dataclient.io/rest/api/Collection#move
      */
-    move: CollectionArrayOrValuesAdder<S>;
+    move: CollectionArrayOrValuesAdder<S, Args, Parent>;
 }
 type CollectionFromSchema<S extends any[] | PolymorphicInterface = any, Args extends any[] = DefaultArgs, Parent = any> = CollectionInterface<S extends any[] ? Array$1<S[number]> : S, Args, Parent>;
 interface CollectionConstructor {
@@ -1450,7 +1452,7 @@ declare const schema_d_All: typeof All;
 type schema_d_Collection<S extends any[] | PolymorphicInterface = any, Args extends any[] = DefaultArgs, Parent = any> = Collection<S, Args, Parent>;
 declare const schema_d_Collection: typeof Collection;
 type schema_d_CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = CollectionArrayAdder<S, Args, Parent>;
-type schema_d_CollectionArrayOrValuesAdder<S extends PolymorphicInterface> = CollectionArrayOrValuesAdder<S>;
+type schema_d_CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = CollectionArrayOrValuesAdder<S, Args, Parent>;
 type schema_d_CollectionConstructor = CollectionConstructor;
 type schema_d_CollectionFromSchema<S extends any[] | PolymorphicInterface = any, Args extends any[] = DefaultArgs, Parent = any> = CollectionFromSchema<S, Args, Parent>;
 type schema_d_CollectionInterface<S extends PolymorphicInterface = any, Args extends any[] = any[], Parent = any> = CollectionInterface<S, Args, Parent>;

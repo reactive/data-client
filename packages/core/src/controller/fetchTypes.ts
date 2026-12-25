@@ -56,8 +56,8 @@ type NoCall = readonly [
  * still reports errors over all args, like the endpoint's own union of signatures does */
 type KeepUnion<A> = A | { readonly [K in keyof A]: never };
 
-/** Args of an endpoint whose schema adds to a list (like Collection.push) and whose
- * body can be a list (like RestEndpoint.push); NoCall for every other endpoint
+/** Args of an endpoint whose schema changes a list's items (like Collection.push or remove) and
+ * whose body can be a list (like RestEndpoint.push or remove); NoCall for every other endpoint
  *
  * ListBody: true for the signatures with a list body, false for the rest */
 type AdderArgs<E extends (...args: any) => any, ListBody extends boolean> =
@@ -84,14 +84,14 @@ export interface ControllerFetch {
    */
   <E extends (...args: any) => any>(
     endpoint: E,
-    // a non-list (or `any`) body, or none, on an endpoint that adds to a list and whose body can be a list;
+    // a non-list (or `any`) body, or none, on an endpoint that changes a list's items and whose body can be a list;
     // other endpoints skip this signature by arity, so their errors stay those of the last one
     ...args: AdderArgs<E, false>
   ): Promise<SchemaResult<E>>;
   /**
    * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
    *
-   * A list body on a schema that adds to a list (like Collection.push) resolves a list.
+   * A list body on a schema that changes a list's items (like Collection.push or remove) resolves a list.
    * The body is the last argument, after at most one params argument.
    * @see https://dataclient.io/docs/api/Controller#fetch
    */

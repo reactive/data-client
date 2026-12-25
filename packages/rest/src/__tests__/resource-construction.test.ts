@@ -860,6 +860,44 @@ describe('resource()', () => {
       );
   });
 
+  it('getList.remove with a list body removes and resolves each item', async () => {
+    // MyEndpoint can't send a list body
+    const { getList } = resource({
+      path: 'http\\://test.com/groups/:group/users/:id',
+      schema: User,
+    });
+    mynock.patch(`/groups/five/users`).reply(200, (uri, body: any) => body);
+
+    const { result, controller } = renderDataClient(
+      () => useCache(getList, { group: 'five' }),
+      {
+        initialFixtures: [
+          {
+            endpoint: getList,
+            args: [{ group: 'five' }],
+            response: [
+              { id: 1, username: 'user1', group: 'five' },
+              { id: 2, username: 'user2', group: 'five' },
+              { id: 3, username: 'user3', group: 'five' },
+            ],
+          },
+        ],
+      },
+    );
+    expect(result.current).toHaveLength(3);
+
+    await act(async () => {
+      const removed = await controller.fetch(
+        getList.remove,
+        { group: 'five' },
+        [{ id: 1 }, { id: 3 }],
+      );
+      expect(removed.map(user => user.id)).toEqual([1, 3]);
+    });
+
+    expect(result.current?.map(user => user.id)).toEqual([2]);
+  });
+
   it('UserResource.getList.move should work', async () => {
     mynock.patch(`/groups/five/users/2`).reply(200, (uri, body: any) => ({
       id: 2,

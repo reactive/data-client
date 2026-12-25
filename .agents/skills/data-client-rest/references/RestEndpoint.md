@@ -1321,6 +1321,12 @@ const ctrl = useController();
 await ctrl.fetch(getTodos.remove, { id: '123', completed: true });
 ```
 
+A list body removes several items, and resolves the list the server returns:
+
+```ts
+const removed = await ctrl.fetch(getTodos.remove, [{ id: '123' }, { id: '456' }]);
+```
+
 ```tsx
 import { resource } from '@data-client/rest';
 import { useController } from '@data-client/react';

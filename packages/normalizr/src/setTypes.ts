@@ -87,7 +87,7 @@ export type SetManyValue<S> =
 export type SetValue<S> =
   InputSchema<InputSchema<InputSchema<S>>> extends infer N ?
     N extends EntityInterface ? SetRow<Denormalize<N>>
-    : // adding to a list (Collection.push) takes one item or a list
+    : // changing a list's items (Collection.push, remove) takes one item or a list
     N extends { _denormalizeList(): infer L } ?
       SetInput<Denormalize<N>> | SetInput<L>
     : SetInput<Denormalize<N>>

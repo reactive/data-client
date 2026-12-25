@@ -18,7 +18,7 @@ export { EntityMap, Invalidate };
 
 export { EntityInterface } from './interface.js';
 
-/** Schema when adding to an Array Collection (push, unshift)
+/** Schema when changing an Array Collection's items (push, unshift, remove, move)
  * Denormalizes one item for a single input, or a list for a list input.
  */
 export interface CollectionArrayAdder<
@@ -73,10 +73,16 @@ export type CollectionValuesAdder<S extends PolymorphicInterface> =
   : never;
 
 /** Schema to remove/move (by value) from a Collection(Array|Values)
- * Conceptually only returns a single item
+ * Array Collections resolve one item or a list, like push; Values conceptually only return a single item
  */
-export type CollectionArrayOrValuesAdder<S extends PolymorphicInterface> =
-  S extends (
+export type CollectionArrayOrValuesAdder<
+  S extends PolymorphicInterface,
+  Args extends any[] = any[],
+  Parent = any,
+> =
+  S extends { denormalize(...args: any): any[] } ?
+    CollectionArrayAdder<S, Args, Parent>
+  : S extends (
     {
       denormalize(...args: any): any;
       // get what we are a record of
@@ -235,12 +241,12 @@ export interface CollectionInterface<
   /** Schema to remove (by value) from a Collection(Array|Values)
    * @see https://dataclient.io/rest/api/Collection#remove
    */
-  remove: CollectionArrayOrValuesAdder<S>;
+  remove: CollectionArrayOrValuesAdder<S, Args, Parent>;
 
   /** Schema to move items between Collections (remove from old, add to new)
    * @see https://dataclient.io/rest/api/Collection#move
    */
-  move: CollectionArrayOrValuesAdder<S>;
+  move: CollectionArrayOrValuesAdder<S, Args, Parent>;
 }
 export type CollectionFromSchema<
   S extends any[] | PolymorphicInterface = any,
