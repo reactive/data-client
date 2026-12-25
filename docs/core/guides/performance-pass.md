@@ -28,6 +28,18 @@ Record a baseline before you change anything, and measure again after each chang
 
 Without a browser, count the requests each flow makes from the code and its tests, and say how you counted.
 
+## Permission checks {#permission-checks}
+
+The sections below don't apply to a check that decides whether the user may open a page, such as an admin route guard.
+These rules do:
+
+- **The check** awaits `ctrl.fetch()`, never `fetchIfStale()` or another cached read, so it asks the server and updates
+  the store. Its endpoint keeps its expiry.
+- **The requests it protects** start only after it passes: not directly from a link's hover, not beside the check, and
+  not in a loader that the router runs in parallel with it, as React Router does for nested routes.
+
+Otherwise someone who lost access elsewhere gets a 403 instead of the check's redirect, and many apps log out on a 403.
+
 ## Built-in wins {#built-in}
 
 ### Details from lists {#list-detail}
@@ -71,7 +83,8 @@ Every place that shows a server object reads the same Entity, so one response up
 
 ### Reads skip fresh data {#fetch-if-stale}
 
-- **Find:** `useEffect()` that fetches; `ctrl.fetch()` of a read endpoint in route loaders or prefetch handlers.
+- **Find:** `useEffect()` that fetches; `ctrl.fetch()` of a read endpoint in route loaders or prefetch handlers, except
+  in a [permission check](#permission-checks).
 - **Change:** components read with `useSuspense()` or [useFetch()](../api/useFetch.md). Only code where hooks can't
   run, such as route loaders and prefetch on hover, calls `ctrl.fetchIfStale()`. `ctrl.fetch()` always requests, even
   when the store holds fresh data, so keep it only where the user asks for a refresh.
@@ -152,7 +165,7 @@ Data Client refetches data older than its endpoint's [`dataExpiryLength`](/rest/
 between fetches, so most data can stay fresh longer.
 
 - **Find:** `dataExpiryLength: 0`, very short expiry or `invalidIfStale: true` copied from a TanStack Query
-  `staleTime: 0`; data that rarely changes, such as the current user, settings or option lists, left on the default.
+  `staleTime: 0`; data that rarely changes, such as settings or option lists, left on the default.
 - **Change:** remove those overrides, and raise `dataExpiryLength` on endpoints whose data changes only through this
   app.
 - **Users see:** fewer background refetches and no loading state when coming back to a page. Changes made elsewhere
