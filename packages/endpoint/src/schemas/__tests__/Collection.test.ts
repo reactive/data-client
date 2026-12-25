@@ -12,7 +12,7 @@ import { fromJS, Record } from 'immutable';
 
 import { SimpleMemoCache } from './denormalize';
 import { PolymorphicInterface } from '../..';
-import { schema, Collection, Union, unshift } from '../..';
+import { schema, Collection, EntityMixin, Union, unshift } from '../..';
 import PolymorphicSchema from '../Polymorphic';
 
 let dateSpy: jest.Spied<any>;
@@ -1461,6 +1461,234 @@ describe(`${schema.Collection.name} normalization`, () => {
       const sch = new MyCollection([Todo]);
       validate(sch);
     });
+  });
+
+  describe('a create that joins no stored list', () => {
+    let warnSpy: jest.Spied<typeof console.warn>;
+    beforeEach(() => {
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    // warnings show once per member key + list args, so each test has its own Entity
+    function setup(
+      key: string,
+      storedArgs: { [k: string]: any }[],
+      options?: ConstructorParameters<typeof Collection>[1],
+    ) {
+      class Item extends IDEntity {
+        title = '';
+        completed = false;
+        static key = key;
+      }
+      const list = new Collection([Item], options as any);
+      const state = storedArgs.reduce<State<unknown>>(
+        (state, args) => ({
+          ...state,
+          ...normalize(list, [{ id: '1', title: 'first' }], [args], state),
+        }),
+        initialState,
+      );
+      const create = (sch: any, args: any[], item: any = { id: '2' }) => {
+        const { entities } = normalize(sch, item, args, state);
+        return storedArgs.map(
+          args =>
+            (
+              denormalize(
+                list,
+                list.pk(undefined, undefined, '', [args]),
+                entities,
+              ) as any
+            ).length,
+        );
+      };
+      return { list, create };
+    }
+
+    it.each(['push', 'unshift'] as const)(
+      '%s should warn once, naming the list args that nothing matches',
+      method => {
+        const { list, create } = setup(`Capped-${method}`, [
+          { skip: 0, limit: 100 },
+        ]);
+        expect(create(list[method], [{ title: 'new' }])).toEqual([1]);
+        create(list[method], [{ title: 'another' }]);
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        expect(warnSpy.mock.calls[0][0]).toContain(
+          `not added to any [Capped-${method}] list`,
+        );
+        expect(warnSpy.mock.calls[0][0]).toContain(
+          "keyed by 'limit', 'skip', which",
+        );
+      },
+    );
+
+    it('should warn for Values', () => {
+      class Stat extends IDEntity {
+        static key = 'CappedStat';
+      }
+      const stats = new Collection(new schema.Values(Stat));
+      const state = {
+        ...initialState,
+        ...normalize(stats, { a: { id: 'a' } }, [{ limit: 5 }], initialState),
+      };
+      normalize(stats.assign, { b: { id: 'b' } }, [{}], state);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should add the item without warning when nonFilterArgumentKeys has the args', () => {
+      const { list, create } = setup('Ignored', [{ skip: 0, limit: 100 }], {
+        nonFilterArgumentKeys: ['skip', 'limit'],
+      });
+      expect(create(list.unshift, [{ title: 'new' }])).toEqual([2]);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['another stored list gets the item', [{}, { limit: 5 }], [{}], [2, 1]],
+      ['the request has another value', [{ team: 1 }], [{ team: 2 }], [1]],
+      ['the body has another value', [{ team: 1 }], [{}, { team: 2 }], [1]],
+      ['the item has another value', [{ owner: 1 }], [{}], [1]],
+      ['it is a field of the Entity', [{ completed: true }], [{}], [1]],
+      [
+        'one of its args has another value',
+        [{ team: 1, limit: 5 }],
+        [{ team: 2 }],
+        [1],
+      ],
+      ['no list is stored', [], [{}], []],
+    ])('should not warn when %s', (name, storedArgs, args, lengths) => {
+      const { list, create } = setup(`Quiet ${name}`, storedArgs);
+      expect(create(list.push, args, { id: '2', owner: 2 })).toEqual(lengths);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not warn when the arg is a field of a Union member', () => {
+      class Bug extends IDEntity {
+        type = 'bug';
+        completed = false;
+        static key = 'UnionBug';
+      }
+      const list = new Collection([new Union({ bug: Bug }, 'type')]);
+      const state = {
+        ...initialState,
+        ...normalize(
+          list,
+          [{ id: '1', type: 'bug' }],
+          [{ completed: true }],
+          initialState,
+        ),
+      };
+      normalize(list.push, { id: '2', type: 'bug' }, [{}], state);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('should store the item without warning when the arg is a getter', () => {
+      class Product extends IDEntity {
+        details = undefined as any;
+        get category() {
+          return this.details.category;
+        }
+
+        static key = 'GetterProduct';
+      }
+      const list = new Collection([Product]);
+      const state = {
+        ...initialState,
+        ...normalize(list, [], [{ category: 1 }], initialState),
+      };
+      const { entities } = normalize(
+        list.push,
+        { id: '1', details: { category: 1 } },
+        [{}],
+        state,
+      );
+      expect(entities.GetterProduct?.['1']).toBeDefined();
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('should store the item when the Entity constructor needs props', () => {
+      class SlugData {
+        id = '';
+        slug: string;
+        constructor(props: any) {
+          this.slug = props.title.toLowerCase();
+        }
+      }
+      class Slug extends EntityMixin(SlugData as any, { key: 'SlugItem' }) {}
+      const list = new Collection([Slug]);
+      const state = {
+        ...initialState,
+        ...normalize(list, [], [{ limit: 5 }], initialState),
+      };
+      const { entities } = normalize(
+        list.push,
+        { id: '2', title: 'Two' },
+        [{}],
+        state,
+      );
+      expect(entities.SlugItem?.['2']).toBeDefined();
+    });
+
+    it('should warn once for the same args stored in another order', () => {
+      const lists = [{ limit: 5 }, { skip: 0 }];
+      const { list, create } = setup('Reordered', lists);
+      create(list.push, [{}]);
+      const reversed = setup('Reordered', [...lists].reverse());
+      reversed.create(reversed.list.push, [{}]);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not warn when nothing is created', () => {
+      const { list, create } = setup('Empty', [{ limit: 5 }]);
+      expect(create(list.push, [{}], [])).toEqual([1]);
+      expect(create(list.push, [{}], [null])).toEqual([1]);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not warn for remove or a custom createCollectionFilter', () => {
+      const { list, create } = setup('Custom', [{ limit: 5 }]);
+      create(list.remove, [{}], { id: '1' });
+      create(
+        list.addWith(unshift, () => () => false),
+        [{}],
+      );
+      const custom = setup('CustomOption', [{ limit: 5 }], {
+        createCollectionFilter: () => (collectionKey: any) =>
+          !('limit' in collectionKey),
+      });
+      custom.create(custom.list.push, [{}]);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not warn in production', () => {
+      const { list, create } = setup('Production', [{ limit: 5 }]);
+      const env = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'production';
+      try {
+        create(list.push, [{}]);
+      } finally {
+        process.env.NODE_ENV = env;
+      }
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+  });
+
+  it('should push to every matching list with a global RegExp', () => {
+    const sch = new Collection([Todo], { nonFilterArgumentKeys: /ignored/g });
+    const lists = [{ ignoredA: '1' }, { ignoredB: '1' }, { ignoredC: '1' }];
+    const state = lists.reduce<any>(
+      (state, args) => ({ ...state, ...normalize(sch, [], [args], state) }),
+      initialState,
+    );
+    const { entities } = normalize(sch.push, { id: '1' }, [{}], state);
+    const lengths = lists.map(args => {
+      const pk = sch.pk(undefined, undefined, '', [args]);
+      return (denormalize(sch, pk, entities) as any).length;
+    });
+    expect(lengths).toEqual([1, 1, 1]);
   });
 
   describe('remove should remove only from collections matching filterArgumentKeys', () => {

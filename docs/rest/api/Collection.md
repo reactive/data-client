@@ -461,6 +461,28 @@ which means they will influence whether a newly created should be added
 to those lists. On the other hand, `orderBy` does not need to match
 when `push` is called.
 
+Arguments that only cap the list belong here too. Otherwise a list fetched with `getItems({ skip: 0, limit: 100 })`
+ignores a [push](#push) or [unshift](#unshift) whose request has no `skip` and `limit`. In development, a warning names
+the arguments when a new item joins no list because of them.
+
+```ts
+const getItems = new RestEndpoint({
+  path: '/items',
+  searchParams: {} as { skip?: number; limit?: number },
+  schema: new Collection([Item], {
+    // highlight-next-line
+    nonFilterArgumentKeys: ['skip', 'limit'],
+  }),
+});
+```
+
+New items then join the stored list of _every_ `skip` and `limit`, so do this when the app shows one capped list, which can
+then grow past `limit` until its next fetch. In numbered pages, a new item shifts every page: refetch them with [Controller.expireAll()](/docs/api/Controller#expireAll) instead. To append
+pages to one list, use [paginationField](./RestEndpoint.md#paginationfield).
+
+By default, arguments that start with `order` are non-filter. This option replaces that default, so include them if the
+API has any.
+
 <FrameworkPlayground fixtures={postFixtures} getInitialInterceptorData={getInitialInterceptorData} row>
 
 ```ts title="getPosts" {14}

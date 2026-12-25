@@ -144,7 +144,9 @@ export default class CollectionSchema<
       if (typeof nonFilterArgumentKeys === 'function') {
         this.nonFilterArgumentKeys = nonFilterArgumentKeys;
       } else if (nonFilterArgumentKeys instanceof RegExp) {
-        this.nonFilterArgumentKeys = key => nonFilterArgumentKeys.test(key);
+        // unlike test(), search() starts over each time with g and y flags
+        this.nonFilterArgumentKeys = key =>
+          key.search(nonFilterArgumentKeys) >= 0;
       } else {
         this.nonFilterArgumentKeys = key => nonFilterArgumentKeys.includes(key);
       }
@@ -427,7 +429,91 @@ function normalizeCreate(
       if (!filterCollections(JSON.parse(collectionKey))) continue;
       delegate.mergeEntity(targetCollection, collectionKey, normalizedValue);
     }
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    entities &&
+    this.mergeWithStore !== removeWithStore
+  )
+    try {
+      warnIfJoinedNone(this, entities.keys(), filterCollections, args, input);
+    } catch {
+      // app code it reads, like a constructor or getter, must not fail the create
+    }
   return normalizedValue as any;
+}
+
+/** Collections and args already warned about (development only) */
+const warnedJoinedNone = /* @__PURE__ */ new Set<string>();
+
+/** Explains a create that joined no stored list because of list args like `skip` and `limit`
+ *
+ * Counts only args that nothing in the create could match: the request lacks them, and
+ * they are no field of the item. Any other mismatch means the item belongs elsewhere.
+ * Warns once per set of args, as optimistic creates normalize again on every store change.
+ */
+function warnIfJoinedNone(
+  collection: CollectionSchema<any, any>,
+  collectionKeys: Iterable<string>,
+  filterCollections: (collectionKey: Record<string, string>) => boolean,
+  args: readonly any[],
+  input: any,
+) {
+  // a custom filter decides by its own rules
+  if (
+    (collection as any).createCollectionFilter !==
+    (CollectionSchema.prototype as any).createCollectionFilter
+  )
+    return;
+  const storedLists: Record<string, string>[] = Array.from(
+    collectionKeys,
+    collectionKey => JSON.parse(collectionKey),
+  );
+  if (storedLists.some(storedArgs => filterCollections(storedArgs))) return;
+
+  const items = Object.values(input).filter(item => item != null);
+  if (!items.length) return;
+
+  const { schema: members, isSingleSchema } = collection.schema;
+  const memberSchemas: any[] =
+    isSingleSchema ? [members] : Object.values(members);
+  const withFields = [
+    ...memberSchemas.map(schema => schema.defaults),
+    ...items,
+  ];
+  const isKnown = (key: string) =>
+    (collection as any).nonFilterArgumentKeys(key) ||
+    args[0]?.[key] !== undefined ||
+    args[1]?.[key] !== undefined ||
+    // `in`, as a getter can throw on the empty defaults
+    withFields.some(fields => Object(fields) === fields && key in fields);
+
+  const unknown = new Set<string>();
+  for (const storedArgs of storedLists) {
+    const listUnknown = Object.keys(storedArgs).filter(key => !isKnown(key));
+    for (const key of listUnknown) delete storedArgs[key];
+    // matches without its unknown args, so only they kept the item out
+    if (filterCollections(storedArgs))
+      for (const key of listUnknown) unknown.add(key);
+  }
+  if (!unknown.size) return;
+
+  const names = [...unknown]
+    .sort()
+    .map(key => `'${key}'`)
+    .join(', ');
+  const warningId = `${collection.key} ${names}`;
+  if (warnedJoinedNone.has(warningId)) return;
+  warnedJoinedNone.add(warningId);
+  console.warn(
+    `A created item was not added to any ${collection.key} list.
+The stored lists are keyed by ${names}, which neither the create request nor the item has.
+
+If these only limit or sort the list, add them to nonFilterArgumentKeys. Keep the args it already ignores: setting it replaces the default, which ignores args that start with 'order'.
+If they choose which items the list holds, send them with the create when the item belongs there, or refetch with controller.expireAll(getList).
+https://dataclient.io/rest/api/Collection#nonFilterArgumentKeys
+
+This warning will not show in production.`,
+  );
 }
 
 /** Indexes of the incoming items whose entity was deleted.
