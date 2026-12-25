@@ -41,7 +41,7 @@
         "After renaming a list response's own field (`ItemsPublic.data`; `MultipleArticlesResponse.articlesCount`) and regenerating, `tsc` fails in the file defining the endpoint.",
         "After changing the type of a list response's own field (`ItemsPublic.count`; `MultipleArticlesResponse.articlesCount`) from integer to string and regenerating, `tsc` fails in the file defining the endpoint.",
         "With the spec unchanged, reading a field that doesn't exist from the result of calling the list endpoint directly is a type error, so the result isn't `any`.",
-        "After renaming a query parameter (`skip`; `offset`) and regenerating, `tsc` fails.",
+        "After renaming a query parameter (`skip`; `offset`) and regenerating, calling the list endpoint directly with an inline object holding the old name is a type error.",
         "After renaming a create request's field (`ItemCreate.title`; `NewArticle.title`) and regenerating, calling the create endpoint directly with the old field is a type error.",
         "In realworld-react-fsd, `coverImage`, which is optional and not nullable, defaults to `undefined` in the Entity, not to `''`.",
         "No code calls the generated request functions, and the generator config no longer emits them.",
