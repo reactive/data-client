@@ -283,12 +283,7 @@ Commonly used with [Controller.fetch](/docs/api/Controller#fetch)
 - method: 'DELETE'
 - path: `path`
 - schema: [new Invalidate(schema)](./Invalidate.md)
-- process:
-  ```ts
-  (value, params) {
-    return value && Object.keys(value).length ? value : params;
-  },
-  ```
+- process: see [resource().delete](./resource.md#delete)
 
 ```typescript
 // DELETE //test.com/api/abc/xyz

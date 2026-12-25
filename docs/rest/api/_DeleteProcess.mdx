@@ -5,6 +5,8 @@
   if (!value || !Object.keys(value).length) return params;
   // an overridden schema gets the body as is
   if (!(this.schema instanceof Invalidate)) return value;
-  return typeof value === 'object' ? { ...params, ...value } : params;
+  return typeof value === 'object' && !Array.isArray(value) ?
+      { ...params, ...value }
+    : params;
 },
 ```

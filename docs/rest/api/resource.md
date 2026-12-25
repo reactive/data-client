@@ -775,7 +775,7 @@ The response wins where both have a member. When the parameters hold the pk, a s
 
 | Response to `PostResource.delete({ group: 'react', id: '1' })` | Members used for the pk                                |
 | -------------------------------------------------------------- | ------------------------------------------------------ |
-| none, or a string                                              | `{ group: 'react', id: '1' }`                          |
+| none, a string, or an array                                    | `{ group: 'react', id: '1' }`                          |
 | `{ "message": "Post deleted" }`                                | `{ group: 'react', id: '1', message: 'Post deleted' }` |
 | `{ "id": "1", "title": "Hello" }`                              | `{ group: 'react', id: '1', title: 'Hello' }`          |
 

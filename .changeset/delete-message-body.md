@@ -15,3 +15,5 @@ await ctrl.fetch(ItemResource.delete, { id: '5' });
 ```
 
 A `process()` override on `delete` that only returned the params is no longer needed. The response's own members still win over the params, and a `delete` extended with another `schema` still gets the response as is.
+
+Calling `ItemResource.delete()` directly now resolves to the params plus the response's members, instead of only the response.
