@@ -1014,11 +1014,13 @@ interface CollectionInterface<S extends PolymorphicInterface = any, Args extends
     addWith<P extends any[] = Args>(merge: (existing: any, incoming: any) => any, createCollectionFilter?: (...args: P) => (collectionKey: Record<string, string>) => boolean): Collection<S, P>;
     /** Constructs a custom move schema for this collection
      *
-     * Like `move`, its args identify the item instead of the Collection
+     * For a list, its args identify the item like those of `move`
      *
      * @see https://dataclient.io/rest/api/Collection#moveWith
      */
-    moveWith<P extends any[] = DefaultArgs>(merge: (existing: any, incoming: any) => any): ArrayAdder<S, P, Parent, Collection<S, P>>;
+    moveWith<P extends any[] = S extends {
+        denormalize(...args: any): any[];
+    } ? DefaultArgs : Args>(merge: (existing: any, incoming: any) => any): ArrayAdder<S, P, Parent, Collection<S, P>>;
     readonly cacheWith: object;
     readonly schema: S;
     readonly key: string;

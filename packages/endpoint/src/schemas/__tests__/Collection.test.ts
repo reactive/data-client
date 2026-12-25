@@ -2497,14 +2497,22 @@ describe(`${schema.Collection.name} normalization`, () => {
         a: { x: post, y: link },
         b: { z: otherLink },
       });
-      const moved = normalize(
-        feed.move,
-        { ...post, group: 'b' },
-        [{ id: '1' }, { group: 'b' }],
-        state,
-      );
+      const args = [{ id: '1' }, { group: 'b' }];
+      const moved = normalize(feed.move, { ...post, group: 'b' }, args, state);
       expect(refs(feed, moved, 'a')).toEqual(['link 1']);
       expect(refs(feed, moved, 'b').sort()).toEqual(['link 2', 'post 1']);
+
+      // both have the key '1' in the new list
+      const both = normalize(feed.move, { ...link, group: 'b' }, args, {
+        ...state,
+        ...moved,
+      });
+      expect(refs(feed, both, 'a')).toEqual([]);
+      expect(refs(feed, both, 'b').sort()).toEqual([
+        'link 1',
+        'link 2',
+        'post 1',
+      ]);
     });
 
     describe('unknown type', () => {

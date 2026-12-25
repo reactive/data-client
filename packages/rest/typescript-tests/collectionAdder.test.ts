@@ -268,6 +268,10 @@ export async function customMerges() {
   // Values Collections resolve items by key
   const values = new Collection(new schema.Values(Todo));
   expectType<typeof values>()(values.moveWith(Object.assign), true);
+  const valuesByUser = new Collection(new schema.Values(Todo), {
+    argsKey: ({ userId }: { userId: string }) => ({ userId }),
+  });
+  expectType<typeof valuesByUser>()(valuesByUser.moveWith(Object.assign), true);
   // addWith also adds pages, whose endpoints have no body and resolve a list
   const nextPage = TodoResource.getList.extend({
     schema: TodoResource.getList.schema.addWith(unshift),

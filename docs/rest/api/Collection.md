@@ -764,6 +764,19 @@ The remove filter uses the entity's **existing** values in the store to determin
 it currently belongs to. The add filter uses the merged entity values (existing + last arg) to determine
 where it should be placed.
 
+For a `Collection(Values)`, only the args choose the lists to add to, so include their filters in the args:
+
+```ts
+ctrl.set(
+  getTodosById.schema.move,
+  { id: '10', userId: '2' },
+  { id: '10', userId: '2', title: 'Moved todo' },
+);
+```
+
+The item's key in the new list is its [pk](./Entity.md#pk). When an item of another type already has that key, the key is
+the type and the pk, like `post:10`.
+
 For network-based moves, see [RestEndpoint.move](./RestEndpoint.md#move).
 
 ### assign

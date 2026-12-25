@@ -60,6 +60,22 @@ const valuesRemoveMerge = (
   return result;
 };
 
+/** Types can share an id, so an item whose key another type's item has gets its type in the key */
+const valuesDistinctKeys = (
+  incoming: Record<string, NormalizedRef>,
+  existing: Record<string, NormalizedRef>,
+) => {
+  const result: Record<string, NormalizedRef> = {};
+  for (const [key, ref] of Object.entries(incoming)) {
+    const taken =
+      typeof ref === 'object' &&
+      existing[key] !== undefined &&
+      !isShallowEqual(existing[key], ref);
+    result[taken ? `${ref.schema}:${key}` : key] = ref;
+  }
+  return result;
+};
+
 const createArray = (value: any) => [...value];
 const createValue = (value: any) => ({ ...value });
 
@@ -600,7 +616,16 @@ function normalizeMove(
           delegate.mergeEntity(removeSchema, collectionKey, value);
         } else if (shouldAdd && !shouldRemove) {
           // this.merge is already the addMerge function
-          delegate.mergeEntity(this, collectionKey, value);
+          delegate.mergeEntity(
+            this,
+            collectionKey,
+            isArray ? value : (
+              valuesDistinctKeys(
+                value as any,
+                delegate.getEntity(this.key, collectionKey) as any,
+              )
+            ),
+          );
         }
       }
     }

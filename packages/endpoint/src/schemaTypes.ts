@@ -104,11 +104,15 @@ export interface CollectionInterface<
 
   /** Constructs a custom move schema for this collection
    *
-   * Like `move`, its args identify the item instead of the Collection
+   * For a list, its args identify the item like those of `move`
    *
    * @see https://dataclient.io/rest/api/Collection#moveWith
    */
-  moveWith<P extends any[] = DefaultArgs>(
+  moveWith<
+    P extends any[] = S extends { denormalize(...args: any): any[] } ?
+      DefaultArgs
+    : Args,
+  >(
     merge: (existing: any, incoming: any) => any,
   ): ArrayAdder<S, P, Parent, Collection<S, P>>;
 
