@@ -1539,10 +1539,10 @@ type NI<T> = NoInfer<T>;
 
 /** Collections in S's members; Seen holds the objects being searched (see ExtractCollection) */
 type ExtractObject<S extends Record<string, any>, Seen = never> = {
-    [K in keyof S]-?: S[K] extends Schema ? ExtractCollection<S[K], Seen> : never;
+    [K in keyof S]-?: S[K] extends Schema | undefined ? ExtractCollection<S[K], Seen> : never;
 }[keyof S];
 
-/** An object type on the search path; a function so only the same type matches */
+/** An object type on the search path; a function so subtypes don't match, only equivalent types */
 type Visited<S> = (s: S) => S;
 /** Searches wrappers like Query and Lazy through their `schema` (Entity classes have a `prototype`)
  *

@@ -20,7 +20,7 @@ export default function extractCollection<
   }
 }
 
-/** An object type on the search path; a function so only the same type matches */
+/** An object type on the search path; a function so subtypes don't match, only equivalent types */
 type Visited<S> = (s: S) => S;
 
 /** Searches wrappers like Query and Lazy through their `schema` (Entity classes have a `prototype`)

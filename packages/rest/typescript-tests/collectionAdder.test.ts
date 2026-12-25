@@ -353,6 +353,13 @@ export function wrappedListMetadata() {
   });
   expectType<typeof data.push>()(mutual.push.schema, true);
 
+  const optionalList = new RestEndpoint({
+    path: '/todos',
+    schema: { data } as { data?: typeof data; count?: number },
+  });
+  expectType<typeof data.push>()(optionalList.push.schema, true);
+  optionalList.push({ title: 'a' });
+
   const noList = new RestEndpoint({
     path: '/todos/first',
     schema: { first: Todo, page, node },
