@@ -1545,7 +1545,10 @@ type ExtractObject<S extends Record<string, any>> = {
     [K in keyof S]: S[K] extends Schema ? ExtractCollection<S[K]> : never;
 }[keyof S];
 
-/** Searches wrappers like Query and Lazy through their `schema` (Entity classes have a `prototype`) */
+/** Searches wrappers like Query and Lazy through their `schema` (Entity classes have a `prototype`)
+ *
+ * Object members can be plain defaults like `count: 0`, so they match `unknown`, not Schema
+ */
 type ExtractCollection<S extends Schema | undefined> = S extends ({
     push: any;
     unshift: any;
@@ -1561,7 +1564,7 @@ type ExtractCollection<S extends Schema | undefined> = S extends ({
 }> : S extends Exclude<Schema, {
     [K: string]: any;
 }> ? never : S extends {
-    [K: string]: Schema;
+    [K: string]: unknown;
 } ? ExtractObject<S> : never;
 
 type CleanKey<S extends string> = S extends `"${string}"` ? S extends `"${infer K}"` ? K : S : S;

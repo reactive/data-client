@@ -1,0 +1,25 @@
+---
+'@data-client/rest': patch
+---
+
+Fix types of `push`, `unshift`, `assign`, `remove` and `move` when a list's response object has number or boolean members
+
+A member like `count: 0` next to the [Collection](https://dataclient.io/rest/api/Collection) kept these endpoints from
+finding its type. `getOptimisticResponse()` then had to return `never`, bodies could be rejected, and
+`controller.fetch()` resolved `any`.
+
+```ts
+const getItems = ItemResource.getList.extend({
+  schema: { data: new Collection([Item]), count: 0 },
+});
+
+const createItem = getItems.unshift.extend({
+  body: {} as { title: string },
+  getOptimisticResponse(snap, body) {
+    // Before: return body as never;
+    return body;
+  },
+});
+```
+
+These endpoints now type bodies and results from the list's items, as unwrapped lists do.

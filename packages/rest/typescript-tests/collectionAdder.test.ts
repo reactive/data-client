@@ -282,6 +282,69 @@ export class LoggingController extends Controller {
   };
 }
 
+// lists inside a response object, next to defaults that are not schemas
+export async function wrappedList() {
+  const wrapped = {
+    data: new Collection([Todo]),
+    count: 0,
+    hasMore: false,
+    next: null,
+  };
+  const getList = TodoResource.getList.extend({ schema: wrapped });
+  const added = await ctrl.fetch(getList.push, { userId: 1 }, { title: 'a' });
+  expectType<Todo>()(added, true);
+  const addedMany = await ctrl.fetch(getList.unshift, [{ title: 'a' }]);
+  expectType<Todo[]>()(addedMany, true);
+
+  const getWrapped = new RestEndpoint({ path: '/todos', schema: wrapped });
+  getWrapped.push({ title: 'a' });
+  getWrapped.remove({ id: 5 });
+  getWrapped.move({ id: 5 });
+  // @ts-expect-error not a Todo field
+  getWrapped.push({ titel: 'a' });
+
+  const getNested = new RestEndpoint({
+    path: '/todos',
+    schema: { result: wrapped, status: 200 },
+  });
+  expectType<typeof wrapped.data.push>()(getNested.push.schema, true);
+
+  const getObject = new RestEndpoint({
+    path: '/todos',
+    schema: new schema.Object(wrapped),
+  });
+  expectType<typeof wrapped.data.push>()(getObject.push.schema, true);
+
+  const getById = new RestEndpoint({
+    path: '/todos',
+    schema: { byId: new Collection(new schema.Values(Todo)), count: 0 },
+  });
+  getById.assign({ 5: { title: 'a' } });
+
+  const noList = new RestEndpoint({
+    path: '/todos/first',
+    schema: { data: Todo, count: 0 },
+  });
+  expectType<never>()(noList.push.schema, true);
+}
+
+export function wrappedListOptimistic() {
+  const getList = TodoResource.getList.extend({
+    schema: { data: new Collection([Todo]), count: 0 },
+  });
+  getList.unshift.extend({
+    body: {} as { title: string },
+    getOptimisticResponse(snap, body) {
+      return body;
+    },
+  });
+  getList.push.extend({
+    getOptimisticResponse(snap, ...args) {
+      return { id: 5, title: 'a' };
+    },
+  });
+}
+
 export async function untypedResults() {
   // with an `as any` cast, the overloads must not change what an endpoint resolves
   const get = await ctrl.fetch(TodoResource.get, { id: 5 } as any);

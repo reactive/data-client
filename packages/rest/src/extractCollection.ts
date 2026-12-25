@@ -20,7 +20,10 @@ export default function extractCollection<
   }
 }
 
-/** Searches wrappers like Query and Lazy through their `schema` (Entity classes have a `prototype`) */
+/** Searches wrappers like Query and Lazy through their `schema` (Entity classes have a `prototype`)
+ *
+ * Object members can be plain defaults like `count: 0`, so they match `unknown`, not Schema
+ */
 export type ExtractCollection<S extends Schema | undefined> =
   S extends (
     {
@@ -36,5 +39,5 @@ export type ExtractCollection<S extends Schema | undefined> =
   : S extends { schema: infer Q; denormalize: any; prototype?: undefined } ?
     ExtractObject<{ schema: Q }>
   : S extends Exclude<Schema, { [K: string]: any }> ? never
-  : S extends { [K: string]: Schema } ? ExtractObject<S>
+  : S extends { [K: string]: unknown } ? ExtractObject<S>
   : never;
