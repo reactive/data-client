@@ -1572,8 +1572,8 @@ type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends Object$1<inf
  * Levels are written out because recursion never ends on self-referencing types.
  */
 type ExtractCollection<S extends Schema | undefined> = Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<S>>>>>>>> extends (infer C) ? [
-    C
-] extends [never] ? never : [C] extends [Untyped] ? any : Extract<C, CollectionLike> : never;
+    Extract<C, CollectionLike>
+] extends [never] ? Untyped extends C ? any : never : Extract<C, CollectionLike> : never;
 
 type CleanKey<S extends string> = S extends `"${string}"` ? S extends `"${infer K}"` ? K : S : S;
 type KeyName<K extends string> = K extends `*${string}` | `${string}}` ? CleanKey<K extends `*${infer N}}` ? N : K extends `*${infer N}` ? N : K extends `${infer N}}` ? N : K> : CleanKey<K>;

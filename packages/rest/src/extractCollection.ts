@@ -65,7 +65,9 @@ export type ExtractCollection<S extends Schema | undefined> =
   Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<S>>>>>>>> extends (
     infer C
   ) ?
-    [C] extends [never] ? never
-    : [C] extends [Untyped] ? any
+    [Extract<C, CollectionLike>] extends [never] ?
+      Untyped extends C ?
+        any
+      : never
     : Extract<C, CollectionLike>
   : never;

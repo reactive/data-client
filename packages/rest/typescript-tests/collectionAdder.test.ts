@@ -335,6 +335,8 @@ export async function wrappedList() {
   getById.assign({ 5: { title: 'a' } });
 }
 
+type Node = { depth: number; parent: Node | null };
+
 // members with no list never hide the list beside them
 export function wrappedListMetadata() {
   const data = new Collection([Todo]);
@@ -344,7 +346,6 @@ export function wrappedListMetadata() {
   // @ts-expect-error not a Todo field
   optional.push({ titel: 'a' });
 
-  type Node = { depth: number; parent: Node | null };
   const node: Node = { depth: 0, parent: null };
   const recursive = new RestEndpoint({
     path: '/todos',
@@ -450,7 +451,7 @@ export function broadEndpoints(
   anySchema.push({ title: 'a' });
   const untyped = new RestEndpoint({
     path: '/todos',
-    schema: { first: Todo, extra: {} as any },
+    schema: { first: Todo, node: {} as Node, extra: {} as any },
   });
   untyped.push({ title: 'a' });
 }
