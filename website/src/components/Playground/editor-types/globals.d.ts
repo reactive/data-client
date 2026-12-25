@@ -1619,24 +1619,45 @@ type OptionsToFunction<O extends PartialRestGenerics, E extends {
     path?: string;
     searchParams?: any;
     method?: string;
-}, F extends FetchFunction> = 'path' extends keyof O ? RestFetch<PathOverrideParams<O, E>, OptionsToBodyArgument<'body' extends keyof O ? O : E, 'method' extends keyof O ? O['method'] : E['method']>, O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>> : 'body' extends keyof O ? RestFetch<'searchParams' extends keyof O ? O['searchParams'] & PathArgs<Exclude<E['path'], undefined>> : PathArgs<Exclude<E['path'], undefined>>, OptionsToBodyArgument<O, 'method' extends keyof O ? O['method'] : E['method']>, O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>> : 'searchParams' extends keyof O ? RestFetch<O['searchParams'] & PathArgs<Exclude<E['path'], undefined>>, OptionsToBodyArgument<E, 'method' extends keyof O ? O['method'] : E['method']>, O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>> : (this: ThisParameterType<F>, ...args: Parameters<F>) => Promise<O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>>;
-/** Url params of `E.extend(O)` when `O` sets `path`
+}, F extends FetchFunction> = keyof O & ArgsOptions extends never ? (this: ThisParameterType<F>, ...args: Parameters<F>) => Promise<O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>> : RestFetch<ExtendedUrlParams<O, E>, ExtendedBody<O, E>, O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>>;
+/** Options that decide the arguments of an endpoint */
+type ArgsOptions = 'path' | 'searchParams' | 'body' | 'method';
+/** Url params (first argument) of `E.extend(O)`
  *
- * Keep the conditional outermost: a top-level intersection makes TypeScript name this unexported
+ * Endpoints that never declared searchParams only accept the path's params.
+ */
+type ExtendedUrlParams<O extends {
+    path?: string;
+    searchParams?: any;
+}, E extends {
+    path?: string;
+    searchParams?: any;
+}> = UrlParams<'searchParams' extends keyof O ? O['searchParams'] : DeclaredSearchParams<ExtendedSearchParams<O, E>>, PathArgs<Exclude<FromFallBack<'path', O, E>, undefined>>>;
+/** Keep the conditional outermost: a top-level intersection makes TypeScript name this unexported
  * alias in users' declaration files (TS2883).
  */
-type PathOverrideParams<O extends {
+type UrlParams<S, P> = [S] extends [undefined] ? P : S & P;
+/** searchParams that `E.extend(O)` stores. A param that moved into the new path is typed by it instead. */
+type ExtendedSearchParams<O extends {
     path?: string;
     searchParams?: any;
 }, E extends {
     searchParams?: any;
-}, P = PathArgs<Exclude<O['path'], undefined>>> = 'searchParams' extends keyof O ? ([O['searchParams']] extends [undefined] ? unknown : O['searchParams']) & P : (InheritedSearchParams<Exclude<E['searchParams'], undefined>, P> | (E extends () => any ? undefined : never)) & P;
-/** `S` without the members that the new path's own params, `P`, now type.
- *
- * Endpoints that never declared searchParams have `any`, or getList's default Record. Those become
- * `unknown` (identity for '&'), so the new path still rejects params it doesn't have.
- */
-type InheritedSearchParams<S, P> = string extends keyof S ? unknown : S extends unknown ? keyof S & keyof P extends never ? S : Omit<S, keyof P> : never;
+}> = 'searchParams' extends keyof O ? O['searchParams'] : 'path' extends keyof O ? OmitParams<E['searchParams'], keyof PathArgs<Exclude<O['path'], undefined>>> : E['searchParams'];
+/** `S` without the members that the new path's own params now type */
+type OmitParams<S, K extends PropertyKey> = S extends unknown ? keyof S & K extends never ? S : Omit<S, K> : never;
+/** What resource().getList accepts when searchParams aren't declared */
+type DefaultSearchParams = Record<string, number | string | boolean> | undefined;
+/** `S`, or `unknown` (identity for '&') when it is only the default */
+type DeclaredSearchParams<S> = DefaultSearchParams extends S ? string extends keyof NonNullable<S> ? unknown : S : S;
+/** Body argument of `E.extend(O)` */
+type ExtendedBody<O extends {
+    body?: any;
+    method?: string;
+}, E extends {
+    body?: any;
+    method?: string;
+}> = 'body' extends keyof O ? OptionsToBodyArgument<O, FromFallBack<'method', O, E>> : 'method' extends keyof O ? OptionsToBodyArgument<E, O['method']> | (O['method'] extends 'DELETE' ? undefined : never) : OptionsToBodyArgument<E, E['method']>;
 type OptionsToBodyArgument<O extends {
     body?: any;
 }, Method extends string | undefined> = Method extends 'POST' | 'PUT' | 'PATCH' | 'DELETE' ? 'body' extends keyof O ? O['body'] : any : undefined;
@@ -1683,9 +1704,9 @@ interface RestInstanceBase<F extends FetchFunction = FetchFunction, S extends Sc
     path: string;
 }> extends EndpointInstanceInterface<F, S, M>, RestInstanceExtenders {
     /** @see https://dataclient.io/rest/api/RestEndpoint#body */
-    readonly body?: 'body' extends keyof O ? O['body'] : any;
+    readonly body: 'body' extends keyof O ? O['body'] : any;
     /** @see https://dataclient.io/rest/api/RestEndpoint#searchParams */
-    readonly searchParams?: 'searchParams' extends keyof O ? O['searchParams'] : unknown;
+    readonly searchParams: 'searchParams' extends keyof O ? O['searchParams'] : unknown;
     /** Pattern to construct url based on Url Parameters
      * @see https://dataclient.io/rest/api/RestEndpoint#path
      */
@@ -1703,7 +1724,9 @@ interface RestInstanceBase<F extends FetchFunction = FetchFunction, S extends Sc
     })['method'];
     readonly signal: AbortSignal | undefined;
     /** @see https://dataclient.io/rest/api/RestEndpoint#paginationField */
-    readonly paginationField?: string;
+    readonly paginationField?: string | undefined;
+    /** Path of `move`, when it isn't the list's own path. Declared here so extend() infers it as a literal. */
+    readonly movePath?: string | undefined;
     /** @see https://dataclient.io/rest/api/RestEndpoint#content */
     readonly content?: ContentType;
     /** Builds the URL to fetch
@@ -1748,6 +1771,14 @@ interface RestInstance<F extends FetchFunction = FetchFunction, S extends Schema
 } = {
     path: string;
 }> extends RestInstanceBase<F, S, M, O>, RestInstancePaginators {
+    /** @see https://dataclient.io/rest/api/RestEndpoint#paginationField */
+    readonly paginationField: O extends {
+        paginationField: string;
+    } ? O['paginationField'] : string | undefined;
+    /** Path of `move`, like the item path in resource().getList */
+    readonly movePath: O extends {
+        movePath: string;
+    } ? O['movePath'] : string | undefined;
     /** Concatinate the next page of results (GET)
      * @see https://dataclient.io/rest/api/RestEndpoint#getPage
      */
@@ -1783,7 +1814,9 @@ interface RestInstance<F extends FetchFunction = FetchFunction, S extends Schema
      * @see https://dataclient.io/rest/api/RestEndpoint#move
      */
     move: MoveEndpoint<F, ExtractCollection<S>['move'], {
-        path: 'movePath' extends keyof O ? O['movePath'] & string : O['path'];
+        path: O extends {
+            movePath: string;
+        } ? O['movePath'] : O['path'];
         body: Partial<OptionsToAdderBodyArgument<O, ExtractCollection<S>['move']>> | FormData;
     }>;
 }
@@ -1807,47 +1840,18 @@ type ExtendOmitKeys = KeyofRestEndpoint | keyof PartialRestGenerics | keyof Rest
 type PartialPick<T, K extends keyof T> = {
     [P in K]?: T[P];
 };
-type OptionsToRestEndpoint<O extends PartialRestGenerics, E extends RestInstanceBase & {
-    body?: any;
-    paginationField?: string;
-}, F extends FetchFunction> = 'path' extends keyof O ? RestType<PathOverrideParams<O, E>, OptionsToBodyArgument<'body' extends keyof O ? O : E, 'method' extends keyof O ? O['method'] : E['method']>, 'schema' extends keyof O ? O['schema'] : E['schema'], 'sideEffect' extends keyof O ? Extract<O['sideEffect'], boolean | undefined> : 'method' extends keyof O ? MethodToSide<O['method']> : E['sideEffect'], O['process'] extends {} ? ReturnType<O['process']> : 'content' extends keyof O ? ContentReturnType<O['content'] & ContentType> : ResolveType<F>, {
-    path: Exclude<O['path'], undefined>;
-    body: 'body' extends keyof O ? O['body'] : E['body'];
-    searchParams: 'searchParams' extends keyof O ? O['searchParams'] : E['searchParams'];
-    method: 'method' extends keyof O ? O['method'] : E['method'];
-    paginationField: 'paginationField' extends keyof O ? O['paginationField'] : E['paginationField'];
-}> : 'body' extends keyof O ? RestType<'searchParams' extends keyof O ? [
-    O['searchParams']
-] extends [undefined] ? PathArgs<Exclude<O['path'], undefined>> : O['searchParams'] & PathArgs<Exclude<E['path'], undefined>> : PathArgs<Exclude<E['path'], undefined>>, OptionsToBodyArgument<O, 'method' extends keyof O ? O['method'] : E['method']>, 'schema' extends keyof O ? O['schema'] : E['schema'], 'sideEffect' extends keyof O ? Extract<O['sideEffect'], boolean | undefined> : 'method' extends keyof O ? MethodToSide<O['method']> : E['sideEffect'], O['process'] extends {} ? ReturnType<O['process']> : 'content' extends keyof O ? ContentReturnType<O['content'] & ContentType> : ResolveType<F>, {
-    path: E['path'];
-    body: O['body'];
-    searchParams: 'searchParams' extends keyof O ? O['searchParams'] : E['searchParams'];
-    method: 'method' extends keyof O ? O['method'] : E['method'];
-    paginationField: 'paginationField' extends keyof O ? O['paginationField'] : Extract<E['paginationField'], string>;
-}> : 'searchParams' extends keyof O ? RestType<[
-    O['searchParams']
-] extends [undefined] ? PathArgs<Exclude<O['path'], undefined>> : O['searchParams'] & PathArgs<Exclude<E['path'], undefined>>, OptionsToBodyArgument<E, 'method' extends keyof O ? O['method'] : E['method']>, 'schema' extends keyof O ? O['schema'] : E['schema'], 'sideEffect' extends keyof O ? Extract<O['sideEffect'], boolean | undefined> : 'method' extends keyof O ? MethodToSide<O['method']> : E['sideEffect'], O['process'] extends {} ? ReturnType<O['process']> : 'content' extends keyof O ? ContentReturnType<O['content'] & ContentType> : ResolveType<F>, {
-    path: E['path'];
-    body: E['body'];
-    searchParams: O['searchParams'];
-    method: 'method' extends keyof O ? O['method'] : E['method'];
-    paginationField: 'paginationField' extends keyof O ? O['paginationField'] : Extract<E['paginationField'], string>;
-}> : RestInstance<F, 'schema' extends keyof O ? O['schema'] : E['schema'], 'sideEffect' extends keyof O ? Extract<O['sideEffect'], boolean | undefined> : 'method' extends keyof O ? MethodToSide<O['method']> : E['sideEffect'], {
-    path: 'path' extends keyof O ? Exclude<O['path'], undefined> : E['path'];
-    body: 'body' extends keyof O ? O['body'] : E['body'];
-    searchParams: 'searchParams' extends keyof O ? O['searchParams'] : E['searchParams'];
-    method: 'method' extends keyof O ? O['method'] : E['method'];
-    paginationField: 'paginationField' extends keyof O ? O['paginationField'] : E['paginationField'];
-}>;
-type RestExtendedEndpoint<O extends PartialRestGenerics, E extends RestInstanceBase & {
-    getPage?: unknown;
-}> = OptionsToRestEndpoint<O, E & (E extends {
-    getPage: {
-        paginationField: string;
-    };
-} ? {
-    paginationField: E['getPage']['paginationField'];
-} : unknown), RestInstance<(...args: Parameters<E>) => O['process'] extends {} ? Promise<ReturnType<O['process']>> : 'content' extends keyof O ? Promise<ContentReturnType<O['content'] & ContentType>> : ReturnType<E>, 'schema' extends keyof O ? O['schema'] : E['schema'], 'sideEffect' extends keyof O ? Extract<O['sideEffect'], boolean | undefined> : 'method' extends keyof O ? MethodToSide<O['method']> : E['sideEffect']>> & (keyof O extends KeyofRestEndpoint ? unknown : Omit<O, KeyofRestEndpoint>) & (keyof E extends KeyofRestEndpoint ? unknown : Omit<E, KeyofRestEndpoint | keyof O>);
+type OptionsToRestEndpoint<O extends PartialRestGenerics, E extends RestInstanceBase, F extends FetchFunction> = keyof O & ArgsOptions extends never ? RestInstance<F, FromFallBack<'schema', O, E>, ExtendedSideEffect<O, E>, ExtendedOptions<O, E>> : RestType<ExtendedUrlParams<O, E>, ExtendedBody<O, E>, FromFallBack<'schema', O, E>, ExtendedSideEffect<O, E>, O['process'] extends {} ? ReturnType<O['process']> : 'content' extends keyof O ? ContentReturnType<O['content'] & ContentType> : ResolveType<F>, ExtendedOptions<O, E>>;
+type ExtendedSideEffect<O extends PartialRestGenerics, E extends RestInstanceBase> = 'sideEffect' extends keyof O ? Extract<O['sideEffect'], boolean | undefined> : 'method' extends keyof O ? MethodToSide<O['method']> : E['sideEffect'];
+/** The options `E.extend(O)` stores, which its members (push, move, getPage...) are typed from */
+type ExtendedOptions<O extends PartialRestGenerics, E extends RestInstanceBase> = {
+    path: Exclude<FromFallBack<'path', O, E>, undefined>;
+    body: FromFallBack<'body', O, E>;
+    searchParams: ExtendedSearchParams<O, E>;
+    method: FromFallBack<'method', O, E>;
+    paginationField: FromFallBack<'paginationField', O, E>;
+    movePath: FromFallBack<'movePath', O, E>;
+};
+type RestExtendedEndpoint<O extends PartialRestGenerics, E extends RestInstanceBase> = OptionsToRestEndpoint<O, E, (...args: Parameters<E>) => O['process'] extends {} ? Promise<ReturnType<O['process']>> : 'content' extends keyof O ? Promise<ContentReturnType<O['content'] & ContentType>> : ReturnType<E>> & (keyof O extends KeyofRestEndpoint ? unknown : Omit<O, KeyofRestEndpoint>) & (keyof E extends KeyofRestEndpoint ? unknown : Omit<E, KeyofRestEndpoint | keyof O>);
 /** PartialRestGenerics without `process`. Options passed to the constructor, extend() and
  * resource().extend() are constrained by this, so RestEndpointOptions' typed `process` member is
  * the only contextual type for process() params.
@@ -1867,6 +1871,8 @@ interface ExtendableRestGenerics {
     searchParams?: any;
     /** @see https://dataclient.io/rest/api/RestEndpoint#paginationfield */
     readonly paginationField?: string;
+    /** Path of `move`, when it isn't the list's own path */
+    readonly movePath?: string;
     /** @see https://dataclient.io/rest/api/RestEndpoint#content */
     readonly content?: ContentType;
 }
@@ -1887,7 +1893,7 @@ interface ConstructorRestGenerics extends ExtendableRestGenerics {
 }
 type PaginationEndpoint<E extends FetchFunction & RestGenerics & {
     sideEffect?: boolean | undefined;
-}, A extends any[]> = RestInstanceBase<ParamFetchNoBody<A[0], ResolveType<E>>, E['schema'], E['sideEffect'], Pick<E, 'path' | 'searchParams' | 'body'> & {
+}, A extends any[]> = RestInstanceBase<ParamFetchNoBody<A[0], ResolveType<E>>, E['schema'], E['sideEffect'], Pick<E, 'path' | 'searchParams' | 'body' | 'method'> & {
     searchParams: Omit<A[0], keyof PathArgs<E['path']>>;
 }>;
 /** Merge pagination field C into body, making it required */
@@ -1904,7 +1910,7 @@ type PaginatedSearchParams<E extends {
 /** searchParams version: pagination in searchParams, optional body support */
 type PaginationFieldInSearchParams<E extends FetchFunction & RestGenerics & {
     sideEffect?: boolean | undefined;
-}, C extends string> = RestInstanceBase<ParamFetchNoBody<PaginatedSearchParams<E, C>, ResolveType<E>> | ParamFetchWithBody<PaginatedSearchParams<E, C>, NonNullable<E['body']>, ResolveType<E>>, E['schema'], E['sideEffect'], Pick<E, 'path' | 'searchParams' | 'body'> & {
+}, C extends string> = RestInstanceBase<ParamFetchNoBody<PaginatedSearchParams<E, C>, ResolveType<E>> | ParamFetchWithBody<PaginatedSearchParams<E, C>, NonNullable<E['body']>, ResolveType<E>>, E['schema'], E['sideEffect'], Pick<E, 'path' | 'searchParams' | 'body' | 'method'> & {
     searchParams: {
         [K in C]: string | number | boolean;
     } & E['searchParams'];
@@ -1914,7 +1920,7 @@ type PaginationFieldInSearchParams<E extends FetchFunction & RestGenerics & {
 /** body version: pagination field is in body (body required) */
 type PaginationFieldInBody<E extends FetchFunction & RestGenerics & {
     sideEffect?: boolean | undefined;
-}, C extends string> = RestInstanceBase<ParamFetchWithBody<E['searchParams'] & PathArgs<Exclude<E['path'], undefined>>, PaginationIntoBody<E['body'], C>, ResolveType<E>>, E['schema'], E['sideEffect'], Pick<E, 'path' | 'searchParams'> & {
+}, C extends string> = RestInstanceBase<ParamFetchWithBody<E['searchParams'] & PathArgs<Exclude<E['path'], undefined>>, PaginationIntoBody<E['body'], C>, ResolveType<E>>, E['schema'], E['sideEffect'], Pick<E, 'path' | 'searchParams' | 'method'> & {
     body: PaginationIntoBody<E['body'], C>;
 }> & {
     paginationField: C;
@@ -2042,7 +2048,7 @@ type RestTypeWithBody<UrlParams = any, S extends Schema | undefined = Schema | u
 }> = RestInstance<ParamFetchWithBody<UrlParams, Body, R>, S, M, O>;
 type RestTypeNoBody<UrlParams = any, S extends Schema | undefined = Schema | undefined, M extends boolean | undefined = boolean | undefined, R = any, O extends {
     path: string;
-    body?: undefined;
+    body?: any;
     searchParams?: any;
 } = {
     path: string;
@@ -2108,7 +2114,6 @@ type MutateEndpoint<O extends {
 }> = RestTypeWithBody<'searchParams' extends keyof O ? [
     O['searchParams']
 ] extends [undefined] ? PathArgs<O['path']> : O['searchParams'] & PathArgs<O['path']> : PathArgs<O['path']>, O['schema'], true, O['body'], any, O & {
-    body: any;
     method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 }>;
 
@@ -2259,9 +2264,9 @@ interface Resource<O extends ResourceGenerics = {
         path: ShortenPath<O['path']>;
         schema: Collection<[
             O['schema']
-        ], ParamToArgs<(Record<string, number | string | boolean> | undefined) & PathArgs<ShortenPath<O['path']>>>>;
+        ], ParamToArgs<DefaultSearchParams & PathArgs<ShortenPath<O['path']>>>>;
         body: 'body' extends keyof O ? O['body'] : Partial<Denormalize<O['schema']>>;
-        searchParams: Record<string, number | string | boolean> | undefined;
+        searchParams: DefaultSearchParams;
         movePath: O['path'];
     } & Pick<O, 'paginationField'>>;
     /** Create a new item (POST)
@@ -2560,4 +2565,4 @@ declare function useController(): Controller;
 declare function useLive<E extends EndpointInterface$1<FetchFunction$1, Schema$1 | undefined, undefined | false>>(endpoint: E, ...args: readonly [...Parameters<E>]): EndpointData$1<E>;
 declare function useLive<E extends EndpointInterface$1<FetchFunction$1, Schema$1 | undefined, undefined | false>>(endpoint: E, ...args: readonly [...Parameters<E>] | readonly [null]): EndpointDataNullable$1<E>;
 
-export { type AbstractInstanceType, type AddEndpoint, All, Array$1 as Array, _default as AsyncBoundary, type CheckLoop, Collection, type CollectionArrayAdder, type CollectionOptions, type ContentType, type CustomResource, DataProvider, type DefaultArgs, type Defaults, type Denormalize, type DenormalizeNullable, type DenormalizeNullableObject, type DenormalizeObject, Endpoint, type EndpointData, type EndpointDataNullable, type EndpointExtendOptions, type EndpointExtraOptions, type EndpointInstance, type EndpointInstanceInterface, type EndpointInterface, type EndpointOptions, type EndpointParam, type EndpointToFunction, type EntitiesInterface, type EntitiesPath, Entity, type EntityFields, type EntityInterface, type EntityMap, EntityMixin, type EntityPath, type EntityTable, type ErrorTypes$1 as ErrorTypes, type ExpiryStatusInterface, ExtendableEndpoint, type ExtendableRestGenerics, type ExtendedResource, type FetchFunction, type FetchGet, type FetchMutate, type FromFallBack, type GetEndpoint, type GetEntity, type GetIndex, type HookResource, type HookableEndpointInterface, type IDenormalizeDelegate, type IEntityClass, type IEntityInstance, type INormalizeDelegate, type IQueryDelegate, type RestEndpoint$1 as IRestEndpoint, type IndexPath, Invalidate, type KeyofEndpointInstance, type KeyofRestEndpoint, type KeysToArgs, Lazy, type Mergeable, type MethodToSide, type MoveEndpoint, type MutateEndpoint, type NI, NetworkError, ErrorBoundary as NetworkErrorBoundary, type Normalize, type NormalizeNullable, type NormalizeObject, type NormalizedEntity, type NormalizedIndex, type NormalizedNullableObject, Object$1 as Object, type ObjectArgs, type OptionsToFunction, type PaginationEndpoint, type PaginationFieldEndpoint, type ParamFetchNoBody, type ParamFetchWithBody, type ParamToArgs, type PartialRestGenerics, type PathArgs, type PathArgsAndSearch, type PathKeys, type PolymorphicInterface, Query, type Queryable, type ReadEndpoint, type RecordClass, type RemoveEndpoint, type ResolveType, type Resource, type ResourceEndpointExtensions, type ResourceExtension, type ResourceGenerics, type ResourceInterface, type ResourceOptions, RestEndpoint, type RestEndpointConstructor, type RestEndpointConstructorOptions, type RestEndpointExtendOptions, type RestEndpointOptions, type RestExtendedEndpoint, type RestFetch, type RestGenerics, type RestInstance, type RestInstanceBase, type RestType, type RestTypeNoBody, type RestTypeWithBody, type ResultEntry, Scalar, type Schema, type SchemaArgs, type SchemaClass, type SchemaSimple, type Serializable, type ShortenPath, type SnapshotInterface, Union, type UnknownError, Values, type Visit, resource as createResource, getUrlBase, getUrlTokens, hookifyResource, resource, schema_d as schema, unshift, useCache, useController, useDLE, useError, useFetch, useLive, useQuery, useSubscription, useSuspense, validateRequired };
+export { type AbstractInstanceType, type AddEndpoint, All, Array$1 as Array, _default as AsyncBoundary, type CheckLoop, Collection, type CollectionArrayAdder, type CollectionOptions, type ContentType, type CustomResource, DataProvider, type DefaultArgs, type DefaultSearchParams, type Defaults, type Denormalize, type DenormalizeNullable, type DenormalizeNullableObject, type DenormalizeObject, Endpoint, type EndpointData, type EndpointDataNullable, type EndpointExtendOptions, type EndpointExtraOptions, type EndpointInstance, type EndpointInstanceInterface, type EndpointInterface, type EndpointOptions, type EndpointParam, type EndpointToFunction, type EntitiesInterface, type EntitiesPath, Entity, type EntityFields, type EntityInterface, type EntityMap, EntityMixin, type EntityPath, type EntityTable, type ErrorTypes$1 as ErrorTypes, type ExpiryStatusInterface, ExtendableEndpoint, type ExtendableRestGenerics, type ExtendedResource, type FetchFunction, type FetchGet, type FetchMutate, type FromFallBack, type GetEndpoint, type GetEntity, type GetIndex, type HookResource, type HookableEndpointInterface, type IDenormalizeDelegate, type IEntityClass, type IEntityInstance, type INormalizeDelegate, type IQueryDelegate, type RestEndpoint$1 as IRestEndpoint, type IndexPath, Invalidate, type KeyofEndpointInstance, type KeyofRestEndpoint, type KeysToArgs, Lazy, type Mergeable, type MethodToSide, type MoveEndpoint, type MutateEndpoint, type NI, NetworkError, ErrorBoundary as NetworkErrorBoundary, type Normalize, type NormalizeNullable, type NormalizeObject, type NormalizedEntity, type NormalizedIndex, type NormalizedNullableObject, Object$1 as Object, type ObjectArgs, type OptionsToFunction, type PaginationEndpoint, type PaginationFieldEndpoint, type ParamFetchNoBody, type ParamFetchWithBody, type ParamToArgs, type PartialRestGenerics, type PathArgs, type PathArgsAndSearch, type PathKeys, type PolymorphicInterface, Query, type Queryable, type ReadEndpoint, type RecordClass, type RemoveEndpoint, type ResolveType, type Resource, type ResourceEndpointExtensions, type ResourceExtension, type ResourceGenerics, type ResourceInterface, type ResourceOptions, RestEndpoint, type RestEndpointConstructor, type RestEndpointConstructorOptions, type RestEndpointExtendOptions, type RestEndpointOptions, type RestExtendedEndpoint, type RestFetch, type RestGenerics, type RestInstance, type RestInstanceBase, type RestType, type RestTypeNoBody, type RestTypeWithBody, type ResultEntry, Scalar, type Schema, type SchemaArgs, type SchemaClass, type SchemaSimple, type Serializable, type ShortenPath, type SnapshotInterface, Union, type UnknownError, Values, type Visit, resource as createResource, getUrlBase, getUrlTokens, hookifyResource, resource, schema_d as schema, unshift, useCache, useController, useDLE, useError, useFetch, useLive, useQuery, useSubscription, useSuspense, validateRequired };
