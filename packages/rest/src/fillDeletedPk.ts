@@ -44,9 +44,8 @@ export function fillDeletedPk(
     type ? [type] : Object.values((invalidate as any).schema);
   // and then doesn't take a pk that is only from the args, so `body` alone has to have it
   const bodyArgs = type ? params : {};
-  // an empty response says nothing about the item, so the params are all there is;
-  // a string isn't empty, as it could be a pk
-  const isEmpty = !Object.keys(response).length;
+  // an empty response says nothing about the item, so the params are all there is
+  const isEmpty = !Object.keys(response).length; // false for a message like 'Deleted'
   const paramsHelp =
     isEmpty ||
     possibleTypes.some(entity => {
@@ -61,14 +60,18 @@ export function fillDeletedPk(
   const usesParentPk = possibleTypes.some(entity => {
     const pk = tryPk(entity, filled, params);
     if (pk === tryPk(entity, fill(body, ownParams), ownParams)) return false;
-    const otherPks = [otherItem, { [itemName]: undefined }]
-      .map(item =>
-        tryPk(entity, { ...filled, ...item }, { ...params, ...item }),
-      )
-      .filter(otherPk => otherPk !== undefined);
-    // when process() rejects both, only an empty response needs the params, if it takes those
+    const otherPks = [
+      stringPk(
+        entity,
+        { ...filled, ...otherItem },
+        { ...params, ...otherItem },
+      ),
+      stringPk(entity, omit(filled, [itemName]), omit(params, [itemName])),
+      // process() can reject the item it gets here, which then says nothing
+    ].filter(otherPk => otherPk !== undefined);
+    // when it rejects both, only an empty response needs the params, if it takes those
     if (!otherPks.length) return pk === undefined || !isEmpty;
-    return otherPks.every(otherPk => otherPk === pk);
+    return otherPks.every(otherPk => usable(otherPk) === pk);
   });
   return paramsHelp && !usesParentPk ? filled : body;
 }
@@ -110,13 +113,21 @@ function tryType(invalidate: any, value: any): any {
 /** The pk Invalidate.normalize() gives `value` (pkOf() in @data-client/endpoint);
  * undefined when there is none, or `value` lacks what process() or pk() needs */
 function tryPk(entity: any, value: any, params: any): string | undefined {
+  return usable(stringPk(entity, value, params));
+}
+
+/** undefined only when process() or pk() throws; a missing pk is 'undefined' */
+function stringPk(entity: any, value: any, params: any): string | undefined {
   const args = [params];
   try {
     // process() may change its input, which has still to be normalized
     const input = { ...value };
-    const pk = `${entity.pk(entity.process(input, undefined, undefined, args) ?? input, undefined, undefined, args)}`;
-    return ['', 'undefined', 'null'].includes(pk) ? undefined : pk;
+    return `${entity.pk(entity.process(input, undefined, undefined, args) ?? input, undefined, undefined, args)}`;
   } catch {
     return undefined;
   }
+}
+
+function usable(pk: string | undefined) {
+  return pk && pk !== 'undefined' && pk !== 'null' ? pk : undefined;
 }

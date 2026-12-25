@@ -1079,6 +1079,7 @@ describe('resource()', () => {
           offset = 0;
 
           pk() {
+            if (this.offset == null) return undefined;
             return `${this.book},${Math.floor(Number(this.offset) / size)}`;
           }
         }
@@ -1285,7 +1286,7 @@ describe('resource()', () => {
             `123e4567-e89b-42d3-a456-42661417400${end}`;
           class StrictPost extends Post {
             static process(value: any): any {
-              if (value.entryId && !/^.{14}4.{21}$/.test(value.entryId))
+              if ('entryId' in value && !/^.{14}4.{21}$/.test(value.entryId))
                 throw new Error('not a v4 UUID');
               return { ...value };
             }
@@ -1315,13 +1316,10 @@ describe('resource()', () => {
               id: uuid(1),
             }),
           ).toMatchObject(list);
-          expect(
-            (EntryResource.delete as any).getOptimisticResponse?.call(
-              EntryResource.delete,
-              {},
-              params,
-            ) ?? {},
-          ).toEqual({});
+          if (optimistic)
+            expect(
+              (EntryResource.delete as any).getOptimisticResponse({}, params),
+            ).toEqual({});
         },
       );
 
