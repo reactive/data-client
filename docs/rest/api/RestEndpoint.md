@@ -1027,8 +1027,11 @@ const UserDetailNormalized = getUser.extend({
 These convenience accessors create new endpoints for common [Collection](./Collection.md) operations.
 They only work when the `RestEndpoint`'s schema contains a [Collection](./Collection.md).
 
-When a schema contains several Collections, they use the first one in key order, looking inside each
-member before the next. To add to another, use its [push](./Collection.md#push) as the schema of a new endpoint:
+When a schema contains several Collections, each accessor uses the first one that supports it, in key order,
+looking inside each member before the next. For example, [assign](#assign) skips Collections of arrays.
+Types can't tell which comes first, so they accept items of any of them.
+
+To add to another Collection, use its [push](./Collection.md#push) as the schema of a new endpoint:
 
 ```ts
 const getDashboard = new RestEndpoint({

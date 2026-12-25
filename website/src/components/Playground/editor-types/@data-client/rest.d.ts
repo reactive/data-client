@@ -1546,18 +1546,19 @@ type CollectionLike = {
     move: any;
     schema: Schema;
 };
-/** Stands in for `any` members, as `any` would replace the types beside it */
+/** Stands in for `any`, which would replace the types beside it */
 type Untyped = symbol;
-/** Schemas among an object's members. Others, like `count: 0`, are only defaults. */
+/** Schemas among an object's members. Others, like `count: 0`, are only defaults.
+ * `unknown` has its own check because it extends Schema when `strict` is off. */
 type SchemaMembers<S> = {
-    [K in keyof S]: unknown extends S[K] ? Untyped : S[K] extends Schema ? S[K] : never;
+    [K in keyof S]: 0 extends 1 & S[K] ? Untyped : unknown extends S[K] ? never : S[K] extends Schema ? S[K] : never;
 }[keyof S];
 /** Replaces each wrapper in a union with the schemas inside it; Collections stay */
 type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends Object$1<infer T> ? SchemaMembers<T> : S extends {
     schema: infer Q;
     denormalize: any;
     prototype?: undefined;
-} ? Q : S extends {
+} ? 0 extends 1 & Q ? Untyped : Q : S extends {
     [K: string]: unknown;
 } ? SchemaMembers<S> : never;
 /** Collections in a schema, up to eight wrappers deep.

@@ -25,7 +25,8 @@ const createItem = getItems.unshift.extend({
 These endpoints now type bodies and results from the list's items, as unwrapped lists do. Code
 that relied on the `any` result can get new type errors where it doesn't match the item. With a second
 Collection in the response, the type is a union of both, though these endpoints use only
-[the first one](https://dataclient.io/rest/api/RestEndpoint#specialized-extenders).
+[the first one that supports the operation](https://dataclient.io/rest/api/RestEndpoint#specialized-extenders).
+Collections more than eight objects deep are no longer found.
 
 New exports:
 

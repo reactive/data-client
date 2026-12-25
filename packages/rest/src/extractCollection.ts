@@ -29,12 +29,14 @@ type CollectionLike = {
   schema: Schema;
 };
 
-/** Stands in for `any` members, as `any` would replace the types beside it */
+/** Stands in for `any`, which would replace the types beside it */
 type Untyped = symbol;
 
-/** Schemas among an object's members. Others, like `count: 0`, are only defaults. */
+/** Schemas among an object's members. Others, like `count: 0`, are only defaults.
+ * `unknown` has its own check because it extends Schema when `strict` is off. */
 type SchemaMembers<S> = {
-  [K in keyof S]: unknown extends S[K] ? Untyped
+  [K in keyof S]: 0 extends 1 & S[K] ? Untyped
+  : unknown extends S[K] ? never
   : S[K] extends Schema ? S[K]
   : never;
 }[keyof S];
@@ -45,7 +47,10 @@ type Unwrap<S> =
   : // its members can be an interface, which the last branch rejects
   S extends schema.Object<infer T> ? SchemaMembers<T>
   : // wrappers like Query and Lazy (Entity classes have a `prototype`)
-  S extends { schema: infer Q; denormalize: any; prototype?: undefined } ? Q
+  S extends { schema: infer Q; denormalize: any; prototype?: undefined } ?
+    0 extends 1 & Q ?
+      Untyped
+    : Q
   : S extends { [K: string]: unknown } ? SchemaMembers<S>
   : never;
 

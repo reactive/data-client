@@ -381,13 +381,24 @@ export function wrappedListMetadata() {
 
   const untyped = new RestEndpoint({
     path: '/todos',
-    schema: { data, extra: {} as any, meta: {} as Record<string, any> },
+    schema: {
+      data,
+      extra: {} as any,
+      meta: {} as Record<string, any>,
+      values: new schema.Values(Todo) as schema.Values,
+    },
   });
   expectType<typeof data.push>()(untyped.push.schema, true);
 
   type Page = { result: { result: null; data: typeof data } | null };
   const sameKeys = new RestEndpoint({ path: '/todos', schema: {} as Page });
   expectType<typeof data.push>()(sameKeys.push.schema, true);
+
+  const deepest = new RestEndpoint({
+    path: '/todos',
+    schema: { a: { b: { c: { d: { e: { f: { g: { data } } } } } } } },
+  });
+  expectType<typeof data.push>()(deepest.push.schema, true);
 
   // the list may be missing, so there may be nothing to push to
   const optionalList = new RestEndpoint({
@@ -398,7 +409,7 @@ export function wrappedListMetadata() {
 
   const noList = new RestEndpoint({
     path: '/todos/first',
-    schema: { first: Todo, page, node },
+    schema: { first: Todo, page, node, payload: null as unknown },
   });
   expectType<never>()(noList.push.schema, true);
 }
