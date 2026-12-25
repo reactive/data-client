@@ -2541,25 +2541,6 @@ describe(`${schema.Collection.name} normalization`, () => {
       });
     });
 
-    it('moves an item repeated in a list to its last place', () => {
-      const feed = new Collection([new Union(members, 'type')]);
-      const state = store(feed, { a: [post, link], b: [], c: [] });
-      const move = (...groups: string[]) =>
-        normalize(
-          feed.move,
-          groups.map(group => ({ ...post, group })),
-          [{}],
-          state,
-        );
-
-      const last = move('b', 'c');
-      expect(refs(feed, last, 'a')).toEqual(['link 1']);
-      expect(refs(feed, last, 'b')).toEqual([]);
-      expect(refs(feed, last, 'c')).toEqual(['post 1']);
-
-      expect(refs(feed, move('b', 'b'), 'b')).toEqual(['post 1']);
-    });
-
     it('keeps the key of an item already in the Values list', () => {
       const feed = new Collection(new schema.Values(members, 'type'));
       let state = store(feed, { a: {}, b: { x: post } });

@@ -561,7 +561,6 @@ function normalizeMove(
     const pk = `${entitySchema.pk(processed, parent, key, args)}`;
     return {
       pk,
-      entityKey: `${entitySchema.key}:${pk}`,
       processed,
       existingEntity: pk ? delegate.getEntity(entitySchema.key, pk) : undefined,
     };
@@ -582,21 +581,17 @@ function normalizeMove(
 
   // Process each entity's collection membership individually
   if (collections) {
-    // a repeated entity moves on from where its earlier item put it
-    const moved = new Map<string, any>();
     for (let i = 0; i < existingEntities.length; i++) {
       const existing = existingEntities[i];
       // without an Entity it can't be found in the lists to take it out of
       if (!existing) continue;
-      const { pk, entityKey, processed } = existing;
-      const existingEntity = moved.get(entityKey) ?? existing.existingEntity;
+      const { pk, processed, existingEntity } = existing;
       const value = isArray ? [(normalizedValue as any[])[i]] : normalizedValue;
       // For arrays, per-entity fields determine membership;
       // lastArg fills in shared path params not on the entity
       const newValues = isArray ? { ...lastArg, ...processed } : lastArg;
       const mergedValues =
         existingEntity ? { ...existingEntity, ...newValues } : newValues;
-      moved.set(entityKey, mergedValues);
 
       const removeFilter =
         existingEntity ?

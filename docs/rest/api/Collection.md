@@ -747,7 +747,7 @@ For network-based removal that also updates the entity, see [RestEndpoint.remove
 ### move
 
 A schema that moves item(s) between collections. It removes the entity from collections matching
-its _existing_ state and adds it to collections matching the entity's _new_ state (derived from the last arg).
+its _existing_ state and adds it to collections matching the entity's _new_ state.
 
 This works for both `Collection(Array)` and `Collection(Values)`.
 
@@ -761,8 +761,8 @@ ctrl.set(
 ```
 
 The remove filter uses the entity's **existing** values in the store to determine which collections
-it currently belongs to. The add filter uses the merged entity values (existing + last arg) to determine
-where it should be placed.
+it currently belongs to. The add filter uses the merged entity values to determine where it should be placed:
+the item's own fields win over the last arg, which wins over the existing values.
 
 For a `Collection(Values)`, only the args choose the lists to add to, so include their filters in the args:
 
@@ -775,7 +775,7 @@ ctrl.set(
 ```
 
 The item's key in the new list is its [pk](./Entity.md#pk). When an item of another type already has that key, the type is
-added to it, like `post:10`.
+added in front until the key is free, like `post:10`.
 
 For network-based moves, see [RestEndpoint.move](./RestEndpoint.md#move).
 
