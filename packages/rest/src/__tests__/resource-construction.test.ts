@@ -1152,6 +1152,13 @@ describe('resource()', () => {
         'falls back to the params',
         (item: any, params: any) => item.id || params?.id,
       ],
+      [
+        'needs one param and falls back to another',
+        (item: any, params: any) => {
+          const id = item.id || params?.id;
+          return params?.tenant && id ? `${params.tenant},${id}` : undefined;
+        },
+      ],
     ])('when pk() %s', async (_, getPk) => {
       class SharedByArgs extends Shared {
         pk(_parent?: any, _key?: string, args?: readonly any[]) {
@@ -1168,28 +1175,37 @@ describe('resource()', () => {
           classify,
         ),
       });
-      mynock.delete(`/acme/users/8/items/5`).reply(200, { id: '5' });
-      expect(
-        await listAfterDelete(
-          ArgsResource,
-          [{ id: '5' }, { id: '5', userId: '8' }],
-          { tenant: 'acme', userId: '8', id: '5' },
-          { tenant: 'acme', userId: '8' },
-        ),
-      ).toEqual([PersonalByArgs.fromJS({ id: '5', userId: '8' })]);
+      // the server may repeat some of the params
+      for (const body of [{ id: '5' }, { id: '5', tenant: 'acme' }]) {
+        mynock.delete(`/acme/users/8/items/5`).reply(200, body);
+        expect(
+          await listAfterDelete(
+            ArgsResource,
+            [{ id: '5' }, { id: '5', userId: '8' }],
+            { tenant: 'acme', userId: '8', id: '5' },
+            { tenant: 'acme', userId: '8' },
+          ),
+        ).toEqual([PersonalByArgs.fromJS({ id: '5', userId: '8' })]);
+      }
     });
 
-    it('unless the body has no pk, so it describes no entity', async () => {
-      mynock.delete(`/users/8/items/5`).reply(200, { message: 'Deleted' });
-      expect(
-        await listAfterDelete(
-          UnionResource,
-          [{ id: '5', userId: '8' }, { id: '6' }],
-          { userId: '8', id: '5' },
-          { userId: '8' },
-        ),
-      ).toEqual([Shared.fromJS({ id: '6' })]);
-    });
+    it.each([
+      ['no', { message: 'Deleted' }],
+      ['a null', { id: null }],
+    ])(
+      'unless the body has %s pk, so it describes no entity',
+      async (_, body) => {
+        mynock.delete(`/users/8/items/5`).reply(200, JSON.stringify(body));
+        expect(
+          await listAfterDelete(
+            UnionResource,
+            [{ id: '5', userId: '8' }, { id: '6' }],
+            { userId: '8', id: '5' },
+            { userId: '8' },
+          ),
+        ).toEqual([Shared.fromJS({ id: '6' })]);
+      },
+    );
   });
 
   it('UserResource.get should work', async () => {

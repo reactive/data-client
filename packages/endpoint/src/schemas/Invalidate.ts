@@ -90,9 +90,14 @@ export default class Invalidate<
 
   /** What `schemaAttribute` gives, or undefined when `input` doesn't say its type */
   private typeOf(input: any, parent?: any, key?: any): string | undefined {
-    // a pk by itself has no members to tell its type from
-    if (typeof input !== 'object') return undefined;
-    return this.getSchemaAttribute(input, parent, key) ?? undefined;
+    if (typeof input === 'object')
+      return this.getSchemaAttribute(input, parent, key) ?? undefined;
+    // a pk by itself has no members, but its parent might say its type
+    try {
+      return this.getSchemaAttribute(input, parent, key) ?? undefined;
+    } catch {
+      return undefined;
+    }
   }
 
   /** The type whose entity is in the store, for input that doesn't say its type.
@@ -143,7 +148,7 @@ https://dataclient.io/rest/api/Invalidate#with-union-schema`,
       !this.isSingleSchema &&
       !(id as any).schema &&
       !isImmutable(id) &&
-      this.typeOf(id) === undefined
+      (typeof id !== 'object' || this.typeOf(id) === undefined)
     )
       return id as any;
     // denormalizeValue handles both single entity and polymorphic cases

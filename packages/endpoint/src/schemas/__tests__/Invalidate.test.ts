@@ -197,6 +197,49 @@ describe(`${schema.Invalidate.name} normalization`, () => {
         expect(Object.keys(entities.User ?? {})).toEqual(['1', '2']);
       });
 
+      test.each([
+        ['one type is', [{ id: '3', type: 'groups' }]],
+        [
+          'both types are',
+          [
+            { id: '3', type: 'groups' },
+            { id: '3', type: 'users' },
+          ],
+        ],
+      ])('uses the type its parent gives a pk when %s stored', (_, list) => {
+        const { result, entities } = normalize(
+          {
+            id: new Invalidate(
+              { users: User, groups: Group },
+              (_input: any, parent: any) => parent.type,
+            ),
+          },
+          { id: '3', type: 'users' },
+          [],
+          store(list),
+        );
+        expect(result).toEqual({
+          id: { id: '3', schema: 'users' },
+          type: 'users',
+        });
+        expect(entities.User?.['3']).toEqual(expect.any(Symbol));
+        expect(entities.Group?.['3']).toMatchObject({ id: '3' });
+      });
+
+      test("looks in the store when the type function can't read a pk", () => {
+        const { result } = normalize(
+          [
+            new Invalidate({ users: User, groups: Group }, (input: any) =>
+              input.type.toLowerCase(),
+            ),
+          ],
+          ['1'],
+          [],
+          store(users),
+        );
+        expect(result).toEqual([{ id: '1', schema: 'users' }]);
+      });
+
       test('returns input when no entity is stored', () => {
         const state = store(users);
         const once = normalize(invalidateMembers, ['1', '9'], [], state);

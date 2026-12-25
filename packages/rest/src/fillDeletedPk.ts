@@ -21,14 +21,17 @@ export function fillDeletedPk(
 
   const type = tryType(invalidate, filled);
   const bodyType = tryType(invalidate, body);
-  // a response with a pk also decides which type of a Union was deleted.
-  // Its own members must matter to the pk, as pk() can also read the params (instead of
-  // `value`, or when `value` lacks a member), or work with no members at all.
-  const bodyHasPk = [params, {}].some(args => {
-    const pk = tryPk(bodyType, body, args);
-    return pk !== undefined && pk !== tryPk(bodyType, {}, args);
-  });
-  if (bodyHasPk && bodyType !== type) return body;
+  // A response with a pk also decides which type of a Union was deleted. It has one when
+  // the pk would differ without its members. pk() can read the params too, so it's also
+  // tried without each one that the response has, which would hide the difference.
+  const bodyHasPk = () =>
+    [params, ...Object.keys(body).map(name => omit(params, [name]))].some(
+      args => {
+        const pk = tryPk(bodyType, body, args);
+        return pk !== undefined && pk !== tryPk(bodyType, {}, args);
+      },
+    );
+  if (bodyType && bodyType !== type && bodyHasPk()) return body;
 
   // the last path param sent names the item; those before it name its parents
   const sentNames = [...getUrlTokens(path)].filter(
@@ -85,7 +88,7 @@ function tryPk(entity: any, value: any, params: any): string | undefined {
   const args = [params];
   try {
     const pk = `${entity.pk(entity.process(value, undefined, undefined, args) ?? value, undefined, undefined, args)}`;
-    return pk === '' || pk === 'undefined' ? undefined : pk;
+    return ['', 'undefined', 'null'].includes(pk) ? undefined : pk;
   } catch {
     return undefined;
   }
