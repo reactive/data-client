@@ -507,3 +507,11 @@ For the small price of 9kb brotli. &nbsp;&nbsp; [🏁Get started now](https://da
 <td align="center">🛑</td>
 </tr>
 </tbody></table>
+
+<!-- factory: Contributing with Claude (process updates merge here; keep both markers) -->
+## Contributing with Claude
+
+Agents in a Claude project on claude.ai can take a change to this repository from idea to a pull request that is ready to merge: you ask for it in the project chat, and a worker opens the pull request, reviews it, and tells you once the checks and reviews pass.
+
+[Contributing with Claude](docs/contributing-with-claude.md) shows how to set up a project and work in it.
+<!-- /factory: Contributing with Claude -->
