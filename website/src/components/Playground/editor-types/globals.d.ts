@@ -747,6 +747,8 @@ declare class Invalidate<E extends ProcessableEntity | Record<string, Processabl
     };
     /** What `schemaAttribute` gives, or undefined when `input` doesn't say its type */
     private typeOf;
+    /** undefined when `schemaAttribute` needs an object, or its parent */
+    private tryTypeOf;
     /** The type whose entity is in the store, for input that doesn't say its type.
      *
      * undefined when none is, as there is then nothing to invalidate.
