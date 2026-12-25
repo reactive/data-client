@@ -255,7 +255,9 @@ Decide what to do with each `invalidateQueries()` and `refetchQueries()` call fr
   `?state=open` list or add it to a `?state=closed` one; keep those right with `ctrl.expireAll(Resource.getList)`.
 - **Create**: fetch the list's `push` (or `unshift`) endpoint instead of the plain `POST`, and the new Entity joins every
   matching list. This needs a [Collection](https://dataclient.io/rest/api/Collection) in the list's schema: `resource()` has one by default,
-  and an envelope needs it inside, like `results: new Collection([Issue])`. For lists split into
+  and an envelope needs it inside, like `results: new Collection([Issue])`. If the app shows one list with a fixed cap,
+  like `{ skip: 0, limit: 100 }`, it takes new items only when those args are its
+  [nonFilterArgumentKeys](https://dataclient.io/rest/api/Collection#nonFilterArgumentKeys): `['skip', 'limit']`. For lists split into
   numbered pages, where a new item shifts every page, add a plain `POST` endpoint (`create` in the
   [envelope example](#envelope-responses): `Base.getList.push.extend({ schema: Issue })`), then call
   `ctrl.expireAll(Resource.getList)`.

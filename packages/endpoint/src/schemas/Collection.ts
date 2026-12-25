@@ -427,7 +427,73 @@ function normalizeCreate(
       if (!filterCollections(JSON.parse(collectionKey))) continue;
       delegate.mergeEntity(targetCollection, collectionKey, normalizedValue);
     }
+  if (
+    process.env.NODE_ENV !== 'production' &&
+    entities &&
+    this.mergeWithStore !== removeWithStore
+  )
+    warnIfJoinedNone(this, entities.keys(), filterCollections, args, input);
   return normalizedValue as any;
+}
+
+/** Collections and args already warned about (development only) */
+const warnedJoinedNone = /* @__PURE__ */ new Set<string>();
+
+/** Explains a create that joined no stored list because of list args like `skip` and `limit`
+ *
+ * Counts only args that nothing in the create could match: the request lacks them, and
+ * they are no field of the item. Any other mismatch means the item belongs elsewhere.
+ * Warns once per set of args, as optimistic creates normalize again on every store change.
+ */
+function warnIfJoinedNone(
+  collection: CollectionSchema<any, any>,
+  collectionKeys: Iterable<string>,
+  filterCollections: (collectionKey: Record<string, string>) => boolean,
+  args: readonly any[],
+  input: any,
+) {
+  // a custom filter decides by its own rules
+  if (
+    (collection as any).createCollectionFilter !==
+    (CollectionSchema.prototype as any).createCollectionFilter
+  )
+    return;
+  const knownValues = [
+    args[0],
+    args[1],
+    collection.schema.schema.defaults,
+    ...Object.values(input),
+  ];
+  const isKnown = (key: string) =>
+    (collection as any).nonFilterArgumentKeys(key) ||
+    knownValues.some(values => values?.[key] !== undefined);
+
+  const unknown = new Set<string>();
+  for (const collectionKey of collectionKeys) {
+    const storedArgs = JSON.parse(collectionKey);
+    if (filterCollections(storedArgs)) return;
+    const listArgs = Object.entries<string>(storedArgs);
+    const known = listArgs.filter(([key]) => isKnown(key));
+    // matches without its unknown args, so only they kept the item out
+    if (filterCollections(Object.fromEntries(known)))
+      for (const [key] of listArgs) if (!isKnown(key)) unknown.add(key);
+  }
+  if (!unknown.size) return;
+
+  const names = [...unknown].map(key => `'${key}'`).join(', ');
+  const warningId = `${collection.key} ${names}`;
+  if (warnedJoinedNone.has(warningId)) return;
+  warnedJoinedNone.add(warningId);
+  console.warn(
+    `A created item was not added to any ${collection.key} list.
+The stored lists were fetched with ${names}, which neither the create request nor the item has.
+
+If these only limit or sort the list, set nonFilterArgumentKeys: [${names}]
+If they choose which items the list holds, send them with the create, or refetch with controller.expireAll()
+https://dataclient.io/rest/api/Collection#nonFilterArgumentKeys
+
+This warning will not show in production.`,
+  );
 }
 
 /** Indexes of the incoming items whose entity was deleted.

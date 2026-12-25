@@ -1463,6 +1463,135 @@ describe(`${schema.Collection.name} normalization`, () => {
     });
   });
 
+  describe('a create that joins no stored list', () => {
+    let warnSpy: jest.Spied<typeof console.warn>;
+    beforeEach(() => {
+      warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+    });
+    afterEach(() => {
+      warnSpy.mockRestore();
+    });
+
+    // warnings show once per member key + list args, so each test has its own Entity
+    function setup(
+      key: string,
+      storedArgs: { [k: string]: any }[],
+      options?: ConstructorParameters<typeof Collection>[1],
+    ) {
+      class Item extends IDEntity {
+        title = '';
+        completed = false;
+        static key = key;
+      }
+      const list = new Collection([Item], options as any);
+      const state = storedArgs.reduce<State<unknown>>(
+        (state, args) => ({
+          ...state,
+          ...normalize(list, [{ id: '1', title: 'first' }], [args], state),
+        }),
+        initialState,
+      );
+      const create = (sch: any, args: any[], item: any = { id: '2' }) => {
+        const { entities } = normalize(sch, item, args, state);
+        return storedArgs.map(
+          args =>
+            (
+              denormalize(
+                list,
+                list.pk(undefined, undefined, '', [args]),
+                entities,
+              ) as any
+            ).length,
+        );
+      };
+      return { list, create };
+    }
+
+    it.each(['push', 'unshift'] as const)(
+      '%s should warn once, naming the list args that nothing matches',
+      method => {
+        const { list, create } = setup(`Capped-${method}`, [
+          { skip: 0, limit: 100 },
+        ]);
+        expect(create(list[method], [{ title: 'new' }])).toEqual([1]);
+        create(list[method], [{ title: 'another' }]);
+        expect(warnSpy).toHaveBeenCalledTimes(1);
+        expect(warnSpy.mock.calls[0][0]).toContain(
+          `not added to any [Capped-${method}] list`,
+        );
+        expect(warnSpy.mock.calls[0][0]).toContain(
+          "nonFilterArgumentKeys: ['limit', 'skip']",
+        );
+      },
+    );
+
+    it('should warn for Values', () => {
+      class Stat extends IDEntity {
+        static key = 'CappedStat';
+      }
+      const stats = new Collection(new schema.Values(Stat));
+      const state = {
+        ...initialState,
+        ...normalize(stats, { a: { id: 'a' } }, [{ limit: 5 }], initialState),
+      };
+      normalize(stats.assign, { b: { id: 'b' } }, [{}], state);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should add the item without warning when nonFilterArgumentKeys has the args', () => {
+      const { list, create } = setup('Ignored', [{ skip: 0, limit: 100 }], {
+        nonFilterArgumentKeys: ['skip', 'limit'],
+      });
+      expect(create(list.unshift, [{ title: 'new' }])).toEqual([2]);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['another stored list gets the item', [{}, { limit: 5 }], [{}], [2, 1]],
+      ['the request has another value', [{ team: 1 }], [{ team: 2 }], [1]],
+      ['the body has another value', [{ team: 1 }], [{}, { team: 2 }], [1]],
+      ['the item has another value', [{ owner: 1 }], [{}], [1]],
+      ['it is a field of the Entity', [{ completed: true }], [{}], [1]],
+      [
+        'one of its args has another value',
+        [{ team: 1, limit: 5 }],
+        [{ team: 2 }],
+        [1],
+      ],
+      ['no list is stored', [], [{}], []],
+    ])('should not warn when %s', (name, storedArgs, args, lengths) => {
+      const { list, create } = setup(`Quiet ${name}`, storedArgs);
+      expect(create(list.push, args, { id: '2', owner: 2 })).toEqual(lengths);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not warn for remove or a custom createCollectionFilter', () => {
+      const { list, create } = setup('Custom', [{ limit: 5 }]);
+      create(list.remove, [{}], { id: '1' });
+      create(
+        list.addWith(unshift, () => () => false),
+        [{}],
+      );
+      const custom = setup('CustomOption', [{ limit: 5 }], {
+        createCollectionFilter: () => () => false,
+      });
+      custom.create(custom.list.push, [{}]);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+
+    it('should not warn in production', () => {
+      const { list, create } = setup('Production', [{ limit: 5 }]);
+      const env = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'production';
+      try {
+        create(list.push, [{}]);
+      } finally {
+        process.env.NODE_ENV = env;
+      }
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
+  });
+
   describe('remove should remove only from collections matching filterArgumentKeys', () => {
     const initializingSchema = new Collection([Todo]);
     let state = {
