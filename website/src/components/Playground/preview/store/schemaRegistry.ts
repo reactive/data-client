@@ -3,10 +3,12 @@ import {
   type ActionTypes,
   type Manager,
   type Middleware,
+  type NetworkManager,
 } from '@data-client/react';
 
 import ActionLog, { type LogOptions } from './actionLog';
 import { forEachChildSchema, isEntityLike } from './refs';
+import type { Wrap } from './wrapManager';
 
 export interface EndpointRecord {
   readonly endpoint: any;
@@ -61,4 +63,48 @@ export default class SchemaRegistry implements Manager<ActionTypes> {
     }
     forEachChildSchema(schema, child => this.learn(child, seen));
   }
+}
+
+/** One store's manager chain: its own `managers`, with what `registry` needs
+ * around them to learn its schemas and log its actions */
+export function loggedManagers(
+  registry: SchemaRegistry,
+  {
+    history,
+    replacedHistory,
+    managers,
+    network,
+    observer,
+    reportFor,
+  }: {
+    /** Where the store's actions go in `registry.log` */
+    history: number;
+    /** A history that may still come back; the log drops any other */
+    replacedHistory?: number;
+    /** The store's own, in order */
+    managers: readonly Manager[];
+    /** The one of `managers` that fetches, so the log can tell which fetches
+     * it shares with a request in flight */
+    network?: NetworkManager;
+    /** Watches actions before `managers`; the log doesn't credit it */
+    observer?: Manager;
+    /** Where a manager's errors go, if it's guarded (see `wrapManager`) */
+    reportFor?: (manager: Manager) => Wrap['report'];
+  },
+): Manager[] {
+  const log = registry.log.connect(
+    history,
+    replacedHistory,
+    network && (action => network.skipLogging(action)),
+  );
+  // the head goes first: it credits each action to the manager whose
+  // controller call sent it. The tail goes last: it sees what reaches the
+  // store
+  return [
+    log.head,
+    registry,
+    ...(observer ? [observer] : []),
+    ...log.track(managers, reportFor),
+    log.tail,
+  ];
 }

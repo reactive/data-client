@@ -17,6 +17,7 @@ import SchemaRegistry from '../store/schemaRegistry';
 import type { ShowStore } from '../store/storeView';
 import { StoreHeaderToggle, StoreToggle, useStoreOpen } from '../StoreToggle';
 import { InspectedPanel } from '../testing/inspected';
+import { crumbs, press, top } from '../testing/panelQueries';
 
 jest.mock('../../../../utils/tabStorage', () => ({
   useTabStorage: () => require('react').useState(null),
@@ -101,13 +102,6 @@ function registry() {
   r.learn(comments);
   return r;
 }
-
-const top = () =>
-  document.querySelector<HTMLElement>('[data-level]:not([data-covered])')!;
-const crumbs = () =>
-  [...top().querySelectorAll('nav > *')].map(el => el.textContent);
-const press = (key: string) =>
-  fireEvent.keyDown(document.activeElement ?? top(), { key });
 
 function mount(s = state, r = registry()) {
   return render(

@@ -30,7 +30,7 @@ import {
   type ManagerStage,
 } from '../store/attribution';
 import type { Caller } from '../store/fetchCause';
-import SchemaRegistry from '../store/schemaRegistry';
+import SchemaRegistry, { loggedManagers } from '../store/schemaRegistry';
 import { InspectedPanel } from '../testing/inspected';
 
 jest.mock('../../../../utils/tabStorage', () => ({
@@ -116,7 +116,6 @@ function connectStore(
   own: Manager[],
   children: React.ReactNode = null,
 ) {
-  const log = registry.log.connect(0);
   const ref: { ctrl?: Controller } = {};
   function Grab() {
     ref.ctrl = useController();
@@ -124,7 +123,7 @@ function connectStore(
   }
   const view = render(
     <DataProvider
-      managers={() => [log.head, registry, ...log.track(own), log.tail]}
+      managers={() => loggedManagers(registry, { history: 0, managers: own })}
       devButton={null}
     >
       <Grab />

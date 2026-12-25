@@ -14,7 +14,7 @@ import { ManagerError, ManagersSync } from './ManagersSync';
 import PendingSheet from './PendingSheet';
 import type { PreviewErrorProps } from './PreviewError';
 import { previewSurfaceClassName } from './PreviewWrapper';
-import SchemaRegistry from './store/schemaRegistry';
+import SchemaRegistry, { loggedManagers } from './store/schemaRegistry';
 import StoreInspector from './StoreInspector';
 import type { PreviewProps } from '../types';
 
@@ -59,21 +59,13 @@ function Preview<T>({
   }) {
   // DataProvider calls this once for each store
   // (create() runs the code's getManagers() and clears the last error)
-  const createManagers = (): Manager[] => {
-    const { managers, network, reportFor } = managerHost.create();
-    const log = registry.log.connect(history, replacedHistory, action =>
-      network.skipLogging(action),
-    );
-    // the head goes first: it credits each action to the manager whose
-    // controller call sent it
-    return [
-      log.head,
-      registry,
-      ...(observer ? [observer] : []),
-      ...log.track(managers, reportFor),
-      log.tail,
-    ];
-  };
+  const createManagers = (): Manager[] =>
+    loggedManagers(registry, {
+      history,
+      replacedHistory,
+      observer,
+      ...managerHost.create(),
+    });
 
   return (
     // devButton: getDefaultManagers() includes DevToolsManager in development

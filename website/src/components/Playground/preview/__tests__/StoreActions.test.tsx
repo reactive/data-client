@@ -38,8 +38,9 @@ import ActionLog, {
 } from '../store/actionLog';
 import { byData } from '../store/dom';
 import { endpointId, entityId } from '../store/model';
-import SchemaRegistry from '../store/schemaRegistry';
+import SchemaRegistry, { loggedManagers } from '../store/schemaRegistry';
 import { InspectedPanel } from '../testing/inspected';
+import { scrubber } from '../testing/panelQueries';
 
 jest.mock('../../../../utils/tabStorage', () =>
   require('../../testing/tabStorage'),
@@ -87,17 +88,12 @@ const updatePost = new Endpoint(
 /** `preview` renders beside the panel, as the live preview does */
 function mount(preview?: React.ReactNode, limit?: number) {
   const registry = new SchemaRegistry({ trimEvery: 1, limit });
-  // wired as the preview wires it (see Preview.tsx)
   const network = new NetworkManager();
-  const log = registry.log.connect(0, undefined, action =>
-    network.skipLogging(action),
-  );
-  const managers = [
-    log.head,
-    registry,
-    ...log.track([network, new SubscriptionManager(PollingSubscription)]),
-    log.tail,
-  ];
+  const managers = loggedManagers(registry, {
+    history: 0,
+    managers: [network, new SubscriptionManager(PollingSubscription)],
+    network,
+  });
   const ref: { ctrl?: Controller } = {};
   function Grab() {
     ref.ctrl = useController();
@@ -242,8 +238,6 @@ const marked = () =>
   [
     ...pane().querySelectorAll<HTMLElement>('[data-seq][aria-current="true"]'),
   ].map(el => el.textContent);
-/** The scrubber on top: ‹ › and the marks, and the moment's action */
-const scrubber = () => screen.getByRole('group', { name: /^Scrubber/ });
 const previous = () =>
   fireEvent.click(screen.getByRole('button', { name: 'Previous change' }));
 /** The shown level's breadcrumb */
