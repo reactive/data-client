@@ -50,22 +50,14 @@ describe.each([true, false])(`Endpoint (CSP %s)`, mockCSP => {
       .reply(200, { ...payload, username: 'moreusers' })
       .get(`/asset/${assetPayload.symbol}`)
       .reply(200, assetPayload);
-    nock(/.*/, { reqheaders: { Auth: 'password' } })
+    jsonNock({ reqheaders: { Auth: 'password' } })
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .options(/.*/)
       .reply(200)
       .get(`/users/current`)
       .reply(200, payload);
-    nock(/.*/, { reqheaders: { Auth: 'password2' } })
+    jsonNock({ reqheaders: { Auth: 'password2' } })
       .persist()
-      .defaultReplyHeaders({
-        'Access-Control-Allow-Origin': '*',
-        'Content-Type': 'application/json',
-      })
       .options(/.*/)
       .reply(200)
       .get(`/users/current`)

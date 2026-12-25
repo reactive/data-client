@@ -29,7 +29,7 @@ import useDLE from '../useDLE';
 
 async function testDispatchFetch(
   Component: React.FunctionComponent<any>,
-  payloads: any[],
+  fetchCount: number,
 ) {
   const dispatch = jest.fn();
   const controller = new Controller({ dispatch });
@@ -43,7 +43,7 @@ async function testDispatchFetch(
   );
   await render(tree);
   expect(dispatch).toHaveBeenCalled();
-  expect(dispatch.mock.calls.length).toBe(payloads.length);
+  expect(dispatch.mock.calls.length).toBe(fetchCount);
   for (const call of dispatch.mock.calls) {
     delete call[0]?.meta?.fetchedAt;
     delete call[0]?.meta?.promise;
@@ -121,7 +121,7 @@ describe('useDLE', () => {
       useDLE(CoolerArticleResource.get, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, [payload]);
+    await testDispatchFetch(FetchTester, 1);
   });
 
   it('should not dispatch will null params', () => {
@@ -143,7 +143,7 @@ describe('useDLE', () => {
       useDLE(StaticArticleResource.get, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, [payload]);
+    await testDispatchFetch(FetchTester, 1);
   });
 
   it('should dispatch with fetch shape defined dataExpiryLength', async () => {
@@ -151,7 +151,7 @@ describe('useDLE', () => {
       useDLE(StaticArticleResource.longLiving, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, [payload]);
+    await testDispatchFetch(FetchTester, 1);
   });
 
   it('should dispatch with fetch shape defined errorExpiryLength', async () => {
@@ -159,7 +159,7 @@ describe('useDLE', () => {
       useDLE(StaticArticleResource.neverRetryOnError, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, [payload]);
+    await testDispatchFetch(FetchTester, 1);
   });
 
   it('should not refetch after expiry and render', async () => {

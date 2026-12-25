@@ -9,22 +9,12 @@ import {
   PaginatedArticleResource,
   TypedArticleResource,
 } from '__tests__/new';
-import { jsonNock } from '__tests__/utils';
+import { jsonNock, silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import useDLE from '../useDLE';
 
-function onError(e: any) {
-  e.preventDefault();
-}
-beforeAll(() => {
-  if (typeof addEventListener === 'function')
-    addEventListener('error', onError);
-});
-afterAll(() => {
-  if (typeof removeEventListener === 'function')
-    removeEventListener('error', onError);
-});
+silenceErrorEvents();
 
 describe('useDLE()', () => {
   let renderDataClient: ReturnType<typeof makeRenderDataClient>;

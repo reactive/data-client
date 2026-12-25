@@ -38,8 +38,8 @@ export function createEntityMeta(
 }
 
 /** Intercepts any host, replying with CORS and JSON headers */
-export function jsonNock() {
-  return nock(/.*/).defaultReplyHeaders({
+export function jsonNock(options?: nock.Options) {
+  return nock(/.*/, options).defaultReplyHeaders({
     'Access-Control-Allow-Origin': '*',
     'Content-Type': 'application/json',
   });
