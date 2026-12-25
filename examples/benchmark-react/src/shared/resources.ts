@@ -93,7 +93,7 @@ class IssueCollection<
 > extends Collection<S, Parent> {
   constructor(schema: S, options?: any) {
     super(schema, options);
-    this.move = this.moveWith(unshift);
+    this.move = this.moveWith(unshift) as this['move'];
   }
 
   nonFilterArgumentKeys(key: string) {

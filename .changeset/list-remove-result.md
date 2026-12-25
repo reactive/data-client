@@ -26,6 +26,3 @@ params, like a path param the item doesn't have. An updater function is now a ty
 ```ts
 ctrl.set(getTodos.schema.remove, { userId: '1' }, [{ id: '1' }, { id: '2' }]);
 ```
-
-[moveWith()](https://dataclient.io/rest/api/Collection#moveWith) on a list now returns the type of `move`, so
-`this.move = this.moveWith(unshift)` in a subclass needs no cast.

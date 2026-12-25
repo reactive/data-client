@@ -524,6 +524,8 @@ ctrl.set(
 );
 ```
 
+List each item only once per call.
+
 An item new to the list gets its [pk](./Entity.vue.md#pk) as key. An item already in the list keeps its key. In a list of
 several Entity types, when another item already has that key, the type is added in front until the key is free, like `post:10`.
 
@@ -599,7 +601,7 @@ class MyCollection<
   constructor(schema: S, options?: CollectionOptions<Args, Parent>) {
     super(schema, options);
     // Prepend moved items instead of appending
-    this.move = this.moveWith(unshift);
+    this.move = this.moveWith(unshift) as this['move'];
   }
 }
 ```

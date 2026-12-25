@@ -251,8 +251,16 @@ export async function moves() {
 }
 
 export async function customMerges() {
+  // like addWith, moveWith resolves what the Collection does, also inside other schemas
   const todos = new Collection([Todo]);
-  expectType<typeof todos.move>()(todos.moveWith(unshift), true);
+  const moveMany = new RestEndpoint({
+    path: '/todos/batch',
+    method: 'PATCH',
+    body: [] as Partial<Todo>[],
+    schema: { moved: todos.moveWith(unshift) },
+  });
+  const { moved } = await ctrl.fetch(moveMany, [{ id: 1, userId: 2 }]);
+  expectType<Todo[]>()(moved, true);
   // the docs' subclass that changes where moved items go
   class PrependMoved<
     S extends any[] | PolymorphicInterface = any,
@@ -261,7 +269,7 @@ export async function customMerges() {
   > extends Collection<S, Args, Parent> {
     constructor(value: S, options?: CollectionOptions<Args, Parent>) {
       super(value, options);
-      this.move = this.moveWith(unshift);
+      this.move = this.moveWith(unshift) as this['move'];
     }
   }
   new PrependMoved([Todo]);
