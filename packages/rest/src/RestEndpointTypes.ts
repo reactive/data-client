@@ -11,6 +11,7 @@ import type { ExtractCollection } from './extractCollection.js';
 import {
   OptionsToBodyArgument,
   OptionsToFunction,
+  PathOverrideParams,
 } from './OptionsToFunction.js';
 import { PathArgs, SoftPathArgs } from './pathTypes.js';
 import { EndpointUpdateFunction } from './RestEndpointTypeHelp.js';
@@ -266,7 +267,13 @@ export interface RestInstance<
 
 export type RestEndpointExtendOptions<
   O extends PartialRestGenerics,
-  E extends { body?: any; path?: string; schema?: Schema; method?: string },
+  E extends {
+    body?: any;
+    path?: string;
+    searchParams?: any;
+    schema?: Schema;
+    method?: string;
+  },
   F extends FetchFunction,
 > = RestEndpointOptions<
   OptionsToFunction<O, E, F>,
@@ -303,11 +310,7 @@ type OptionsToRestEndpoint<
 > =
   'path' extends keyof O ?
     RestType<
-      'searchParams' extends keyof O ?
-        [O['searchParams']] extends [undefined] ?
-          PathArgs<Exclude<O['path'], undefined>>
-        : O['searchParams'] & PathArgs<Exclude<O['path'], undefined>>
-      : PathArgs<Exclude<O['path'], undefined>>,
+      PathOverrideParams<O, E>,
       OptionsToBodyArgument<
         'body' extends keyof O ? O : E,
         'method' extends keyof O ? O['method'] : E['method']

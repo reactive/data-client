@@ -1,0 +1,143 @@
+// extend({ path }) keeps the searchParams an endpoint already declared.
+// Each @ts-expect-error line must keep erroring; plain lines must keep compiling.
+import { Collection, Entity, RestEndpoint, resource } from '@data-client/rest';
+
+class Item extends Entity {
+  id = '';
+  title = '';
+}
+const ItemResource = resource({
+  path: '/items/:id',
+  schema: Item,
+  searchParams: {} as { skip?: number; limit?: number },
+  body: {} as { title: string },
+});
+
+/* ---------------- path override keeps searchParams ---------------- */
+const getList = ItemResource.getList.extend({ path: '/items/' });
+export const lists = [
+  getList({ skip: 1 }),
+  // every declared param is optional
+  getList(),
+];
+// @ts-expect-error skip is a number
+getList({ skip: 'one' });
+// @ts-expect-error not a param
+getList({ page: 1 });
+
+// with another option in the same call
+ItemResource.getList.extend({
+  path: '/items/',
+  schema: { data: new Collection([Item]), count: 0 },
+})({ limit: 10 });
+
+// joined with the new path's params
+const byOwner = ItemResource.getList.extend({ path: '/owners/:owner/items' });
+byOwner({ owner: 'bob' });
+byOwner({ owner: 'bob', skip: 1 });
+// @ts-expect-error owner is required
+byOwner({ skip: 1 });
+
+// through every form of extend()
+ItemResource.extend('getList', { path: '/items/' }).getList({ skip: 1 });
+ItemResource.extend('mine', { path: '/mine' }).mine();
+ItemResource.extend({ getList: { path: '/items/' } }).getList({ skip: 1 });
+ItemResource.extend(Base => ({
+  search: Base.getList.extend({ path: '/search' }),
+})).search({ skip: 1 });
+getList.extend({ path: '/v2/items' }).extend({ dataExpiryLength: 5 })({
+  skip: 1,
+});
+getList.paginated('cursor')({ skip: 1, cursor: 'next' });
+
+// getList.push sends the same searchParams
+const create = ItemResource.getList.push.extend({ path: '/owners/:owner' });
+create({ owner: 'bob', skip: 1 }, { title: 'hi' });
+create({ owner: 'bob' }, { title: 'hi' });
+// @ts-expect-error not a param
+create({ owner: 'bob', page: 1 }, { title: 'hi' });
+
+/* ---------------- required searchParams stay required ---------------- */
+const search = new RestEndpoint({
+  path: '/search/:type',
+  searchParams: {} as { q: string },
+});
+const searchAll = search.extend({ path: '/search' });
+searchAll({ q: 'hi' });
+// @ts-expect-error q is required
+searchAll();
+// @ts-expect-error old path's param is gone
+searchAll({ q: 'hi', type: 'user' });
+
+/* ---------------- options are typed with the kept searchParams ---------------- */
+ItemResource.getList.extend({
+  path: '/owners/:owner/items',
+  process(value, params) {
+    const s: number | undefined = params.skip;
+    const o: string | number = params.owner;
+    // @ts-expect-error old path's param is gone
+    params.id;
+    return [s, o];
+  },
+});
+ItemResource.getList.extend({
+  path: '/owners/:owner/items',
+  getOptimisticResponse(snap, params) {
+    const s: number | undefined = params.skip;
+    return [{ id: `${params.owner}${s}` }];
+  },
+});
+ItemResource.extend({
+  getList: {
+    path: '/items/',
+    process(value, params) {
+      const s: number | undefined = params?.skip;
+      return s;
+    },
+  },
+});
+
+/* ---------------- searchParams in the same call replace them ---------------- */
+const replaced = ItemResource.getList.extend({
+  path: '/items/',
+  searchParams: {} as { page: number },
+});
+replaced({ page: 1 });
+// @ts-expect-error skip was replaced
+replaced({ page: 1, skip: 1 });
+
+const cleared = search.extend({
+  path: '/recent/:type',
+  searchParams: undefined,
+  process(value, params) {
+    return params.type;
+  },
+});
+cleared({ type: 'user' });
+// @ts-expect-error q was cleared
+cleared({ type: 'user', q: 'hi' });
+
+// so a mutation's callbacks take only the body
+ItemResource.getList.push.extend({
+  path: '/items/import',
+  searchParams: undefined,
+  body: {} as { title: string },
+  getOptimisticResponse(snap, body) {
+    return { id: 'new', title: body.title };
+  },
+});
+
+/* ---------------- endpoints that never declared searchParams ---------------- */
+// getList accepts any param by default, but its new path only accepts its own
+const OpenResource = resource({ path: '/items/:id', schema: Item });
+OpenResource.getList({ anything: 1 });
+const openByOwner = OpenResource.getList.extend({ path: '/owners/:owner' });
+openByOwner({ owner: 'bob' });
+// @ts-expect-error not a param
+openByOwner({ owner: 'bob', anything: 1 });
+OpenResource.getList.extend({ path: '/files/*path' })({ path: ['a', 'b'] });
+
+const get = new RestEndpoint({ path: '/items/:id' });
+get.extend({ path: '/items' })();
+// @ts-expect-error not a param
+get.extend({ path: '/items' })({ anything: 1 });
