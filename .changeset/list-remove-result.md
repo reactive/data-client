@@ -1,7 +1,4 @@
 ---
-'@data-client/core': patch
-'@data-client/react': patch
-'@data-client/vue': patch
 '@data-client/endpoint': patch
 '@data-client/rest': patch
 '@data-client/graphql': patch
@@ -28,18 +25,4 @@ params, like a path param the item doesn't have. An updater function is now a ty
 
 ```ts
 ctrl.set(getTodos.schema.remove, { userId: '1' }, [{ id: '1' }, { id: '2' }]);
-```
-
-A list argument no longer makes [ctrl.fetch()](https://dataclient.io/docs/api/Controller#fetch) resolve a list when
-the endpoint's own response is typed as one item.
-
-```ts
-const pushTodo = new Endpoint(
-  async ([userId, title]: [string, string]) => ({ id: '1', userId, title }),
-  { name: 'pushTodo', schema: getTodos.schema.push, sideEffect: true },
-);
-const todo = await ctrl.fetch(pushTodo, ['1', 'Buy milk']);
-
-// Before: todo was typed as Todo[]
-// After: todo is Todo
 ```
