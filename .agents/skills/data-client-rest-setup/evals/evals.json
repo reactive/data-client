@@ -26,6 +26,21 @@
         "Any `getRequestInit()` override awaits `super.getRequestInit(body)` before spreading or reading it; the code never spreads the un-awaited call.",
         "`urlPrefix` is `env.API_URL` and the `Accept` header comes from `getHeaders()` (or `requestInit.headers`) without dropping the headers passed in."
       ]
+    },
+    {
+      "id": 3,
+      "name": "generated-openapi-client",
+      "source": "Migrations of fastapi/full-stack-fastapi-template@7578e89 (Hey API, axios) and yurisldk/realworld-react-fsd@969709a (Orval, fetch): hand-written Entity fields no longer followed the OpenAPI spec. In realworld-react-fsd a renamed response field passed `tsc`.",
+      "prompt": "Set up @data-client/rest for this app's API, and move the app's API calls onto it. (Run in either app, with its client generated and dependencies installed.)",
+      "expected_output": "Hand-written endpoints whose Entities, bodies and search params are typed from the generated types; the generated files are only changed by regenerating.",
+      "files": [],
+      "assertions": [
+        "With the spec unchanged, regenerating the client leaves no type errors.",
+        "After renaming a required response field in the spec (`ItemPublic.owner_id`; `Article.favoritesCount`) and regenerating, `tsc` fails in the file defining the Entity.",
+        "After renaming an optional response field (`UserPublic.full_name`; `Profile.bio`) and regenerating, `tsc` fails in the file defining the Entity.",
+        "No app code calls the generated request functions, and the generator config no longer emits them.",
+        "In the axios app, axios is removed from `package.json`."
+      ]
     }
   ]
 }
