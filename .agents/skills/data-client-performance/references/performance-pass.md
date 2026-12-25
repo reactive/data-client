@@ -28,8 +28,8 @@ These rules do:
 
 - **The check** awaits `ctrl.fetch()`, never `fetchIfStale()` or another cached read, so it asks the server and updates
   the store. Its endpoint keeps its expiry.
-- **The requests it protects** start only after it passes: not from a link's hover, not beside the check, and not in a
-  loader that the router runs in parallel with it, as React Router does for nested routes.
+- **The requests it protects** start only after it passes: not directly from a link's hover, not beside the check, and
+  not in a loader that the router runs in parallel with it, as React Router does for nested routes.
 
 Otherwise someone who lost access elsewhere gets a 403 instead of the check's redirect, and many apps log out on a 403.
 
