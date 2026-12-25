@@ -1857,8 +1857,12 @@ type ExtendedOptions<O extends PartialRestGenerics, E extends RestInstanceBase> 
     paginationField: ExtendedLiteral<'paginationField', O, E>;
     movePath: ExtendedLiteral<'movePath', O, E>;
 };
-/** Like FromFallBack, but exact: `E`'s member is optional, so that subclasses can declare it */
-type ExtendedLiteral<K extends 'paginationField' | 'movePath', O, E extends RestInstanceBase> = K extends keyof O ? O[K] : string extends E[K] ? undefined : [E[K]] extends [undefined] ? undefined : Exclude<E[K], undefined>;
+/** Like FromFallBack, but `undefined` when `E` doesn't set the option.
+ *
+ * `E`'s member is optional so that subclasses can declare it: unset reads as `string | undefined`,
+ * and set as `'literal' | undefined`, or `string` from a subclass.
+ */
+type ExtendedLiteral<K extends 'paginationField' | 'movePath', O, E extends RestInstanceBase> = K extends keyof O ? O[K] : string | undefined extends E[K] ? undefined : [E[K]] extends [undefined] ? undefined : Exclude<E[K], undefined>;
 type RestExtendedEndpoint<O extends PartialRestGenerics, E extends RestInstanceBase> = OptionsToRestEndpoint<O, E, (...args: Parameters<E>) => O['process'] extends {} ? Promise<ReturnType<O['process']>> : 'content' extends keyof O ? Promise<ContentReturnType<O['content'] & ContentType>> : ReturnType<E>> & (keyof O extends KeyofRestEndpoint ? unknown : Omit<O, KeyofRestEndpoint>) & (keyof E extends KeyofRestEndpoint ? unknown : Omit<E, KeyofRestEndpoint | keyof O>);
 /** PartialRestGenerics without `process`. Options passed to the constructor, extend() and
  * resource().extend() are constrained by this, so RestEndpointOptions' typed `process` member is

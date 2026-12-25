@@ -1,5 +1,6 @@
 // Subclasses that set options as members keep compiling and extending.
 import {
+  Collection,
   Entity,
   resource,
   RestEndpoint,
@@ -28,3 +29,10 @@ for (const Endpoint of [PagedEndpoint, MovableEndpoint]) {
   // @ts-expect-error skip is a number
   getList.extend({ path: '/items/' })({ skip: 'one' });
 }
+
+// extend() knows the subclass sets them, though not which param it is
+const list = new PagedEndpoint({
+  path: '/items',
+  schema: new Collection([Item]),
+}).extend({ path: '/v2/items' });
+list.getPage({ cursor: 'a' });

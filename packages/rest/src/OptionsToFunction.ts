@@ -70,7 +70,8 @@ type OmitParams<S, P> =
     keyof S & keyof P extends never ?
       S
     : {
-        // not Omit, which drops every named member next to an index signature
+        // Not Omit, which drops every named member next to an index signature.
+        // The index signature covers the path's params too, so it must accept their types.
         [
           K in keyof S as string extends K ? K
           : K extends keyof P ? never

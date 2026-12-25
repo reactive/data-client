@@ -361,14 +361,18 @@ type ExtendedOptions<
   movePath: ExtendedLiteral<'movePath', O, E>;
 };
 
-/** Like FromFallBack, but exact: `E`'s member is optional, so that subclasses can declare it */
+/** Like FromFallBack, but `undefined` when `E` doesn't set the option.
+ *
+ * `E`'s member is optional so that subclasses can declare it: unset reads as `string | undefined`,
+ * and set as `'literal' | undefined`, or `string` from a subclass.
+ */
 type ExtendedLiteral<
   K extends 'paginationField' | 'movePath',
   O,
   E extends RestInstanceBase,
 > =
   K extends keyof O ? O[K]
-  : string extends E[K] ? undefined
+  : string | undefined extends E[K] ? undefined
   : [E[K]] extends [undefined] ? undefined
   : Exclude<E[K], undefined>;
 
