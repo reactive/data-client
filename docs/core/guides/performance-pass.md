@@ -171,6 +171,55 @@ answers, a new item is stored under a random temporary key, but its `id` and `pk
   the store.
 - **Users see:** changes appear on click. A failed request reverts the change, so keep showing its error.
 
+**Forms in dialogs:** close the dialog on submit, and reopen it if the request fails. To keep what the user typed:
+
+- Keep `isOpen` and the form's values in a component that stays mounted until the response, outside the dialog's content
+  and outside any menu that closes.
+- Fill the form only in the click that opens it. Filling it on submit, on failure or when the Entity changes would
+  overwrite what was typed, and a rollback changes the Entity.
+- Disable the button that opens it while the request runs, so a failure never replaces a second entry.
+
+If submitting also leaves the page, wait for the response before navigating.
+
+```tsx title="EditIssue.tsx"
+import { useController, useLoading } from '@data-client/react';
+import { useState } from 'react';
+import { Dialog } from './Dialog';
+import { type Issue, IssueResource } from './resources';
+import { showError } from './showError';
+import TitleForm from './TitleForm';
+
+export default function EditIssue({ issue }: { issue: Issue }) {
+  const ctrl = useController();
+  const [isOpen, setIsOpen] = useState(false);
+  const [title, setTitle] = useState('');
+
+  const [save, saving] = useLoading(async () => {
+    setIsOpen(false);
+    try {
+      await ctrl.fetch(IssueResource.partialUpdate, { id: issue.id }, { title });
+    } catch (error) {
+      setIsOpen(true);
+      showError(error);
+    }
+  }, [ctrl, issue.id, title]);
+
+  const open = () => {
+    setTitle(issue.title);
+    setIsOpen(true);
+  };
+
+  return (
+    <>
+      <button onClick={open} disabled={saving}>Edit</button>
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <TitleForm value={title} onChange={setTitle} onSubmit={save} />
+      </Dialog>
+    </>
+  );
+}
+```
+
 ### Derived views in Query {#query}
 
 - **Find:** sorting, filtering or grouping of fetched data in render or `useMemo()`.
