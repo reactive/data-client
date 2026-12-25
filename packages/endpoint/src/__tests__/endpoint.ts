@@ -1,4 +1,4 @@
-import { jsonNock } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 
 import type { default as TEndpoint } from '../endpoint';

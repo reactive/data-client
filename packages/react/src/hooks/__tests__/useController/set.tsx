@@ -11,7 +11,7 @@ import {
   UnionSchema,
   User,
 } from '__tests__/new';
-import { jsonNock } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 
 import { useQuery } from '../..';

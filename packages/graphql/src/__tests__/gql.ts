@@ -1,5 +1,6 @@
 import { schema } from '@data-client/endpoint';
-import { jsonNock, silenceErrorEvents } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
+import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import GQLEndpoint from '../GQLEndpoint';

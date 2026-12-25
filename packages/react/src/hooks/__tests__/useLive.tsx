@@ -6,7 +6,8 @@ import {
   Article,
 } from '__tests__/new';
 import { reactMajor } from '__tests__/reactVersion';
-import { jsonNock, silenceErrorEvents } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
+import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import { act, makeRenderDataClient } from '../../../../test';

@@ -6,7 +6,8 @@ import {
   valuesFixture,
 } from '__tests__/fixtures';
 import { IndexedUser, IndexedUserResource, User } from '__tests__/new';
-import { jsonNock, silenceErrorEvents } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
+import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 import { useContext } from 'react';
 

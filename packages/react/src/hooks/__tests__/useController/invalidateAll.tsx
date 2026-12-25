@@ -3,7 +3,7 @@ import { makeRenderDataClient, renderHook, act } from '@data-client/test';
 import { FixtureEndpoint } from '@data-client/test';
 import { payload } from '__tests__/fixtures';
 import { CoolerArticleResource, GetPhoto } from '__tests__/new';
-import { jsonNock } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 import { useEffect } from 'react';
 

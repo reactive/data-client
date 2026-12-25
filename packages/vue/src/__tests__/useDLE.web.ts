@@ -1,5 +1,5 @@
 import { Endpoint } from '@data-client/endpoint';
-import { jsonNock } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 import { computed, nextTick, reactive } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';

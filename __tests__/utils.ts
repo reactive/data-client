@@ -1,5 +1,3 @@
-import nock from 'nock';
-
 export function mockEventHandlers() {
   const eventMap: {
     [k: string]: Set<EventListener>;
@@ -35,14 +33,6 @@ export function createEntityMeta(
     }
   }
   return entitiesMeta;
-}
-
-/** Intercepts any host, replying with CORS and JSON headers */
-export function jsonNock(options?: nock.Options) {
-  return nock(/.*/, options).defaultReplyHeaders({
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  });
 }
 
 /**

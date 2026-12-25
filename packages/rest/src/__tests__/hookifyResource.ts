@@ -1,7 +1,8 @@
 import { useController, useSuspense } from '@data-client/react';
 import { CacheProvider } from '@data-client/react';
 import { CoolerArticleResource, CoolerArticle, User } from '__tests__/new';
-import { jsonNock, silenceErrorEvents } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
+import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import { makeRenderDataClient } from '../../../test';

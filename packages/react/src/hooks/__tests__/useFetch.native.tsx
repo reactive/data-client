@@ -11,45 +11,22 @@ import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { act, render } from '@testing-library/react-native';
 import { users, payload } from '__tests__/fixtures';
+import { jsonNock } from '__tests__/jsonNock';
+import { expectOneFetchDispatched } from '__tests__/nativeDispatchFetch';
 import {
   CoolerArticle,
   CoolerArticleResource,
   StaticArticleResource,
 } from '__tests__/new';
-import { createEntityMeta, jsonNock } from '__tests__/utils';
+import { createEntityMeta } from '__tests__/utils';
 import nock from 'nock';
-import React, { Suspense } from 'react';
+import React from 'react';
 // relative imports to avoid circular dependency in tsconfig references
-import { Text, View } from 'react-native';
+import { Text } from 'react-native';
 
 import { AsyncBoundary } from '../..';
 import { StateContext, ControllerContext } from '../../context';
 import useFetch from '../useFetch';
-
-async function testDispatchFetch(
-  Component: React.FunctionComponent<any>,
-  fetchCount: number,
-) {
-  const dispatch = jest.fn();
-  const controller = new Controller({ dispatch });
-
-  const tree = (
-    <ControllerContext.Provider value={controller}>
-      <Suspense fallback={<Text></Text>}>
-        <Component />
-      </Suspense>
-    </ControllerContext.Provider>
-  );
-  await render(tree);
-  expect(dispatch).toHaveBeenCalled();
-  expect(dispatch.mock.calls.length).toBe(fetchCount);
-  for (const call of dispatch.mock.calls) {
-    delete call[0]?.meta?.fetchedAt;
-    delete call[0]?.meta?.promise;
-    expect(call[0]).toMatchSnapshot();
-    // resolved value isn't checked: nock can't intercept native fetch, so calling the endpoint would hit the network
-  }
-}
 
 function testDataClient<T>(
   callback: () => T,
@@ -102,7 +79,7 @@ describe('useFetch', () => {
       useFetch(CoolerArticleResource.get, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, 1);
+    await expectOneFetchDispatched(FetchTester);
   });
 
   it('should not dispatch will null params', () => {
@@ -126,7 +103,7 @@ describe('useFetch', () => {
       useFetch(StaticArticleResource.get, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, 1);
+    await expectOneFetchDispatched(FetchTester);
   });
 
   it('should dispatch with fetch shape defined dataExpiryLength', async () => {
@@ -134,7 +111,7 @@ describe('useFetch', () => {
       useFetch(StaticArticleResource.longLiving, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, 1);
+    await expectOneFetchDispatched(FetchTester);
   });
 
   it('should dispatch with fetch shape defined errorExpiryLength', async () => {
@@ -142,7 +119,7 @@ describe('useFetch', () => {
       useFetch(StaticArticleResource.neverRetryOnError, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, 1);
+    await expectOneFetchDispatched(FetchTester);
   });
 
   it('should not refetch after expiry and render', async () => {

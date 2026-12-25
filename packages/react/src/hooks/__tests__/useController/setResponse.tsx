@@ -2,7 +2,7 @@ import { CacheProvider } from '@data-client/react';
 import { act, FixtureEndpoint } from '@data-client/test';
 import { payload } from '__tests__/fixtures';
 import { CoolerArticle, FutureArticleResource } from '__tests__/new';
-import { jsonNock } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 
 import { useCache, useController, useError } from '../..';

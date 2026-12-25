@@ -2,7 +2,8 @@ import { CacheProvider } from '@data-client/react';
 import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
 import { payload, createPayload, users, nested } from '__tests__/fixtures';
 import { TypedArticleResource } from '__tests__/new';
-import { jsonNock, silenceErrorEvents } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
+import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import { act, makeRenderDataClient } from '../../../test';

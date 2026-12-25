@@ -4,7 +4,7 @@ import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
 import { render, act } from '@testing-library/react';
 import { articlesPages, createPayload, payload } from '__tests__/fixtures';
 import { CoolerArticleResource, PaginatedArticleResource } from '__tests__/new';
-import { jsonNock } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 import React, { Suspense, useContext, useEffect } from 'react';
 

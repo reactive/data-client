@@ -5,7 +5,7 @@ import { FixtureEndpoint } from '@data-client/test';
 import { waitFor } from '@testing-library/react';
 import { payload } from '__tests__/fixtures';
 import { CoolerArticleDetail, FutureArticleResource } from '__tests__/new';
-import { jsonNock } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 import { useEffect } from 'react';
 

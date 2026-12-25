@@ -6,7 +6,8 @@ import {
   ArticleResource,
   Article,
 } from '__tests__/new';
-import { jsonNock, silenceErrorEvents } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
+import { silenceErrorEvents } from '__tests__/utils';
 import nock from 'nock';
 
 import { act, makeRenderDataClient, renderHook } from '../../../test';

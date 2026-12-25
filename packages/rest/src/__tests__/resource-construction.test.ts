@@ -15,7 +15,7 @@ import {
   useQuery,
 } from '@data-client/react';
 import { makeRenderDataClient, act } from '@data-client/test';
-import { jsonNock } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
 import nock, { ReplyHeaders } from 'nock';
 
 import resource from '../resource';

@@ -38,7 +38,8 @@ import {
   CoolerArticleDetail,
 } from '__tests__/new';
 import { reactMajor } from '__tests__/reactVersion';
-import { createEntityMeta, jsonNock } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
+import { createEntityMeta } from '__tests__/utils';
 import nock from 'nock';
 import { use } from 'react';
 import React, { Suspense } from 'react';

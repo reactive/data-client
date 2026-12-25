@@ -11,7 +11,7 @@ import {
   dataPaginatedFirstPage,
   dataPaginatedSecondPage,
 } from '__tests__/fixtures';
-import { jsonNock } from '__tests__/utils';
+import { jsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 
 import { makeRenderDataClient } from '../../../test';
