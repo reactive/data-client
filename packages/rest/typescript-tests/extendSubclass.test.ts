@@ -36,3 +36,14 @@ const list = new PagedEndpoint({
   schema: new Collection([Item]),
 }).extend({ path: '/v2/items' });
 list.getPage({ cursor: 'a' });
+
+// `move` uses the subclass's movePath, not the new path
+const { move } = new MovableEndpoint({
+  path: '/items',
+  schema: new Collection([Item]),
+})
+  .extend({ path: '/teams/:team' })
+  .extend({ dataExpiryLength: 5 });
+move({ id: '1' }, { title: 'x' });
+// @ts-expect-error movePath has no team
+move({ team: 'a' }, { title: 'x' });

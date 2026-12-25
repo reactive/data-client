@@ -1618,7 +1618,7 @@ type OptionsToFunction<O extends PartialRestGenerics, E extends {
 }, F extends FetchFunction> = keyof O & ArgsOptions extends never ? (this: ThisParameterType<F>, ...args: Parameters<F>) => Promise<O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>> : RestFetch<ExtendedUrlParams<O, E>, ExtendedBody<O, E>, O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>>;
 /** Options whose override changes the arguments of an endpoint. `method` alone doesn't, by design. */
 type ArgsOptions = 'path' | 'searchParams' | 'body';
-/** Url params (first argument) of `E.extend(O)`
+/** Url params (first argument) of `E.extend(O)`. `ExtendedUrlParams<E, E>` is for `E` itself.
  *
  * Endpoints that never declared searchParams only accept the path's params.
  */
@@ -1628,20 +1628,13 @@ type ExtendedUrlParams<O extends {
 }, E extends {
     path?: string;
     searchParams?: any;
-}> = UrlParams<ExtendedSearchParams<O, {
-    searchParams: DeclaredSearchParams<E['searchParams']>;
-}>, PathArgs<Exclude<FromFallBack<'path', O, E>, undefined>>>;
-/** Keep the conditional outermost: a top-level intersection makes TypeScript name this unexported
+}> = UrlParams<'searchParams' extends keyof O ? O['searchParams'] : DeclaredSearchParams<E['searchParams']>, PathArgs<Exclude<FromFallBack<'path', O, E>, undefined>>>;
+/** Url params of an endpoint that declares searchParams `S`. The path's own params `P` win.
+ *
+ * Keep the conditional outermost: a top-level intersection makes TypeScript name this unexported
  * alias in users' declaration files (TS2883).
  */
-type UrlParams<S, P> = [S] extends [undefined] ? P : S & P;
-/** searchParams that `E.extend(O)` stores. A param that moved into the new path is typed by it instead. */
-type ExtendedSearchParams<O extends {
-    path?: string;
-    searchParams?: any;
-}, E extends {
-    searchParams?: any;
-}> = 'searchParams' extends keyof O ? O['searchParams'] : 'path' extends keyof O ? OmitParams<E['searchParams'], PathArgs<Exclude<O['path'], undefined>>> : E['searchParams'];
+type UrlParams<S, P> = [S] extends [undefined] ? P : OmitParams<S, P> & P;
 /** `S` without the members that the new path's own params `P` now type */
 type OmitParams<S, P> = S extends unknown ? keyof S & keyof P extends never ? S : {
     [K in keyof S as string extends K ? K : K extends keyof P ? never : K]: string extends K ? S[K] | P[keyof P] : S[K];
@@ -1708,10 +1701,10 @@ interface RestInstanceBase<F extends FetchFunction = FetchFunction, S extends Sc
 } = {
     path: string;
 }> extends EndpointInstanceInterface<F, S, M>, RestInstanceExtenders {
-    /** Only used for types; reading it at runtime is unsafe
+    /** Only carries types: at runtime it is often `undefined`
      * @see https://dataclient.io/rest/api/RestEndpoint#body */
     readonly body: 'body' extends keyof O ? O['body'] : any;
-    /** Only used for types; reading it at runtime is unsafe
+    /** Only carries types: at runtime it is often `undefined`
      * @see https://dataclient.io/rest/api/RestEndpoint#searchParams */
     readonly searchParams: 'searchParams' extends keyof O ? O['searchParams'] : unknown;
     /** Pattern to construct url based on Url Parameters
@@ -1854,20 +1847,21 @@ type ExtendedSideEffect<O extends PartialRestGenerics, E extends RestInstanceBas
 type ExtendedOptions<O extends PartialRestGenerics, E extends RestInstanceBase> = {
     path: Exclude<FromFallBack<'path', O, E>, undefined>;
     body: FromFallBack<'body', O, E>;
-    searchParams: ExtendedSearchParams<O, E>;
+    searchParams: FromFallBack<'searchParams', O, E>;
     method: FromFallBack<'method', O, E>;
-    paginationField: ExtendedLiteral<'paginationField', O, E>;
-    movePath: ExtendedLiteral<'movePath', O, E>;
+    paginationField: ExtendedPaginationField<O, E>;
+    movePath: ExtendedMovePath<O, E>;
 };
-/** Like FromFallBack, but `undefined` when `E` doesn't set the option.
+/** Like FromFallBack, but `undefined` unless the field is surely set.
  *
- * `E`'s member is optional so that subclasses can declare it: unset reads as `string | undefined`,
- * and set as `'literal' | undefined`, or `string` from a subclass. An option typed as plain `string`
- * reads like an unset one, but `getPage` exists.
+ * `E`'s member is optional so that subclasses can declare it, so reading it adds `undefined` even when
+ * it is set. Then only `getPage` tells.
  */
-type ExtendedLiteral<K extends 'paginationField' | 'movePath', O, E extends RestInstanceBase> = K extends keyof O ? O[K] : string | undefined extends E[K] ? K extends 'paginationField' ? E extends {
+type ExtendedPaginationField<O, E extends RestInstanceBase> = 'paginationField' extends keyof O ? O['paginationField'] : undefined extends E['paginationField'] ? E extends {
     getPage: {};
-} ? string : undefined : undefined : [E[K]] extends [undefined] ? undefined : Exclude<E[K], undefined>;
+} ? Exclude<E['paginationField'], undefined> : undefined : E['paginationField'];
+/** Like FromFallBack, but `undefined` when `E` doesn't set it */
+type ExtendedMovePath<O, E extends RestInstanceBase> = 'movePath' extends keyof O ? O['movePath'] : string | undefined extends E['movePath'] ? undefined : [E['movePath']] extends [undefined] ? undefined : Exclude<E['movePath'], undefined>;
 type RestExtendedEndpoint<O extends PartialRestGenerics, E extends RestInstanceBase> = OptionsToRestEndpoint<O, E, (...args: Parameters<E>) => O['process'] extends {} ? Promise<ReturnType<O['process']>> : 'content' extends keyof O ? Promise<ContentReturnType<O['content'] & ContentType>> : ReturnType<E>> & (keyof O extends KeyofRestEndpoint ? unknown : Omit<O, KeyofRestEndpoint>) & (keyof E extends KeyofRestEndpoint ? unknown : Omit<E, KeyofRestEndpoint | keyof O>);
 /** PartialRestGenerics without `process`. Options passed to the constructor, extend() and
  * resource().extend() are constrained by this, so RestEndpointOptions' typed `process` member is
@@ -1923,7 +1917,7 @@ type PaginatedSearchParams<E extends {
     path?: string;
 }, C extends string> = {
     [K in C]: string | number | boolean;
-} & E['searchParams'] & PathArgs<Exclude<E['path'], undefined>>;
+} & ExtendedUrlParams<E, E>;
 /** searchParams version: pagination in searchParams, optional body support */
 type PaginationFieldInSearchParams<E extends FetchFunction & RestGenerics & {
     sideEffect?: boolean | undefined;
@@ -1937,7 +1931,7 @@ type PaginationFieldInSearchParams<E extends FetchFunction & RestGenerics & {
 /** body version: pagination field is in body (body required) */
 type PaginationFieldInBody<E extends FetchFunction & RestGenerics & {
     sideEffect?: boolean | undefined;
-}, C extends string> = RestInstanceBase<ParamFetchWithBody<E['searchParams'] & PathArgs<Exclude<E['path'], undefined>>, PaginationIntoBody<E['body'], C>, ResolveType<E>>, E['schema'], E['sideEffect'], Pick<E, 'path' | 'searchParams' | 'method'> & {
+}, C extends string> = RestInstanceBase<ParamFetchWithBody<ExtendedUrlParams<E, E>, PaginationIntoBody<E['body'], C>, ResolveType<E>>, E['schema'], E['sideEffect'], Pick<E, 'path' | 'searchParams' | 'method'> & {
     body: PaginationIntoBody<E['body'], C>;
 }> & {
     paginationField: C;
@@ -1953,9 +1947,7 @@ type AddEndpoint<F extends FetchFunction = FetchFunction, S extends Schema | und
 } = {
     path: string;
     body: any;
-}> = RestInstanceBase<RestFetch<'searchParams' extends keyof O ? [
-    O['searchParams']
-] extends [undefined] ? PathArgs<Exclude<O['path'], undefined>> : O['searchParams'] & PathArgs<Exclude<O['path'], undefined>> : PathArgs<Exclude<O['path'], undefined>>, O['body'], ResolveType<F>>, S, true, Omit<O, 'method'> & {
+}> = RestInstanceBase<RestFetch<ExtendedUrlParams<O, O>, O['body'], ResolveType<F>>, S, true, Omit<O, 'method'> & {
     method: 'POST';
 }>;
 type RemoveEndpoint<F extends FetchFunction = FetchFunction, S extends Schema | undefined = any, O extends {
@@ -1965,9 +1957,7 @@ type RemoveEndpoint<F extends FetchFunction = FetchFunction, S extends Schema | 
 } = {
     path: string;
     body: any;
-}> = RestInstanceBase<RestFetch<'searchParams' extends keyof O ? [
-    O['searchParams']
-] extends [undefined] ? PathArgs<Exclude<O['path'], undefined>> : O['searchParams'] & PathArgs<Exclude<O['path'], undefined>> : PathArgs<Exclude<O['path'], undefined>>, O['body'], ResolveType<F>>, S, true, Omit<O, 'method'> & {
+}> = RestInstanceBase<RestFetch<ExtendedUrlParams<O, O>, O['body'], ResolveType<F>>, S, true, Omit<O, 'method'> & {
     method: 'PATCH';
 }>;
 type MoveEndpoint<F extends FetchFunction = FetchFunction, S extends Schema | undefined = any, O extends {

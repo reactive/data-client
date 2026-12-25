@@ -50,3 +50,50 @@ describe('getPage responses older than the stored list', () => {
     expect(list(state)).toEqual(['0', '1', '2', '3']);
   });
 });
+
+describe('getPage of a list that sends a body', () => {
+  const fetchResponse = jest.fn((url: any, init: any) =>
+    Promise.resolve(
+      new Response('[]', { headers: { 'content-type': 'application/json' } }),
+    ),
+  );
+  const search = new RestEndpoint({
+    path: '/teams/:team/search',
+    method: 'POST',
+    body: {} as { filter: string },
+    paginationField: 'cursor',
+    schema: new Collection([Todo], {
+      argsKey: (
+        { team }: { team: string },
+        { filter }: { filter: string },
+      ) => ({
+        team,
+        filter,
+      }),
+    }),
+    fetchResponse,
+  });
+  const pageArgs = [{ team: 'a', cursor: '2' }, { filter: 'new' }] as const;
+
+  it('sends the cursor and body, with the key of the list', async () => {
+    await search.getPage(...pageArgs);
+    const [url, init] = fetchResponse.mock.calls[0];
+    expect(url).toBe('/teams/a/search?cursor=2');
+    expect(init.body).toBe('{"filter":"new"}');
+    expect(search.getPage.key(...pageArgs)).toBe('POST /teams/a/search');
+  });
+
+  it('adds to the list with the same body', () => {
+    const listArgs = [{ team: 'a' }, { filter: 'new' }];
+    const state = normalize(
+      search.getPage.schema,
+      [{ id: '3' }],
+      pageArgs,
+      normalize(search.schema, [{ id: '1' }], listArgs, undefined, at(0)),
+      at(10),
+    );
+    expect(Object.values(state.entities[search.schema.key] as any)).toEqual([
+      ['1', '3'],
+    ]);
+  });
+});

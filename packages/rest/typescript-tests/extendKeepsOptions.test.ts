@@ -124,6 +124,23 @@ Dynamic.getList.extend({ path: '/v2/items' }).getPage({ cursor: 'a' });
 // @ts-expect-error no paginationField
 getList.extend({ dataExpiryLength: 5 }).getPage({ cursor: 'a' });
 
+// the field may not be set
+declare const maybeField: 'cursor' | undefined;
+const maybePaged = new RestEndpoint({
+  path: '/items',
+  schema: new Collection([Item]),
+  paginationField: maybeField,
+});
+// @ts-expect-error getPage may be undefined
+maybePaged.extend({ dataExpiryLength: 5 }).getPage({ cursor: 'a' });
+const MaybePaged = resource({
+  path: '/items/:id',
+  schema: Item,
+  paginationField: maybeField,
+});
+// @ts-expect-error getPage may be undefined
+MaybePaged.getList.extend({ dataExpiryLength: 5 }).getPage({ cursor: 'a' });
+
 /* ---------------- a searchParam that the new path types ---------------- */
 const after = getList.extend({ path: '/items/after/:skip' });
 after.push({ skip: 'one' }, { title: 'x' });
@@ -181,3 +198,29 @@ const queryPage = new RestEndpoint({
   paginationField: 'cursor',
 }).getPage.extend({ path: '/v2/query' });
 queryPage({ cursor: 'a' }, { filter: 'x' });
+
+/* ---------------- a searchParam that was in the path for one override ---------------- */
+const Tagged = resource({
+  path: '/items/:id',
+  schema: Item,
+  paginationField: 'cursor',
+  searchParams: {} as { tag: string },
+  body: {} as { title: string },
+});
+const tagged = Tagged.getList
+  .extend({ path: '/:tag' })
+  .extend({ path: '/list' });
+tagged({ tag: 'x' });
+tagged.push({ tag: 'x' }, { title: 'x' });
+tagged.getPage({ cursor: 'a', tag: 'x' });
+// @ts-expect-error tag is required
+tagged({});
+// @ts-expect-error tag is required
+tagged.push({}, { title: 'x' });
+// @ts-expect-error tag is required
+tagged.getPage({ cursor: 'a' });
+const undeclared = resource({ path: '/items/:id', schema: Item })
+  .getList.extend({ path: '/files/*file' })
+  .extend({ path: '/list' });
+// @ts-expect-error no searchParams are declared
+undeclared({ color: 1 });

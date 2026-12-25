@@ -27,11 +27,6 @@ export type ExtendedUrlParams<
 
 type UrlParams<S, P> = [S] extends [undefined] ? P : S & P;
 
-export type ExtendedSearchParams<
-  O extends { searchParams?: any },
-  E extends { searchParams?: any },
-> = 'searchParams' extends keyof O ? O['searchParams'] : E['searchParams'];
-
 /** What resource().getList accepts when searchParams aren't declared */
 export type DefaultSearchParams =
   Record<string, number | string | boolean> | undefined;

@@ -33,7 +33,7 @@ export type OptionsToFunction<
 /** Options whose override changes the arguments of an endpoint. `method` alone doesn't, by design. */
 export type ArgsOptions = 'path' | 'searchParams' | 'body';
 
-/** Url params (first argument) of `E.extend(O)`
+/** Url params (first argument) of `E.extend(O)`. `ExtendedUrlParams<E, E>` is for `E` itself.
  *
  * Endpoints that never declared searchParams only accept the path's params.
  */
@@ -41,27 +41,17 @@ export type ExtendedUrlParams<
   O extends { path?: string; searchParams?: any },
   E extends { path?: string; searchParams?: any },
 > = UrlParams<
-  ExtendedSearchParams<
-    O,
-    { searchParams: DeclaredSearchParams<E['searchParams']> }
-  >,
+  'searchParams' extends keyof O ? O['searchParams']
+  : DeclaredSearchParams<E['searchParams']>,
   PathArgs<Exclude<FromFallBack<'path', O, E>, undefined>>
 >;
 
-/** Keep the conditional outermost: a top-level intersection makes TypeScript name this unexported
+/** Url params of an endpoint that declares searchParams `S`. The path's own params `P` win.
+ *
+ * Keep the conditional outermost: a top-level intersection makes TypeScript name this unexported
  * alias in users' declaration files (TS2883).
  */
-type UrlParams<S, P> = [S] extends [undefined] ? P : S & P;
-
-/** searchParams that `E.extend(O)` stores. A param that moved into the new path is typed by it instead. */
-export type ExtendedSearchParams<
-  O extends { path?: string; searchParams?: any },
-  E extends { searchParams?: any },
-> =
-  'searchParams' extends keyof O ? O['searchParams']
-  : 'path' extends keyof O ?
-    OmitParams<E['searchParams'], PathArgs<Exclude<O['path'], undefined>>>
-  : E['searchParams'];
+type UrlParams<S, P> = [S] extends [undefined] ? P : OmitParams<S, P> & P;
 
 /** `S` without the members that the new path's own params `P` now type */
 type OmitParams<S, P> =
