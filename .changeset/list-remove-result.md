@@ -26,3 +26,6 @@ params, like a path param the item doesn't have. An updater function is now a ty
 ```ts
 ctrl.set(getTodos.schema.remove, { userId: '1' }, [{ id: '1' }, { id: '2' }]);
 ```
+
+The first argument of an [update](https://dataclient.io/rest/api/RestEndpoint#update) callback on `remove` or `move` is
+now typed as a list, which is what it always was, even for one item.

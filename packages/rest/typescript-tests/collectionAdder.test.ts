@@ -16,6 +16,7 @@ import {
   RestEndpoint,
   resource,
   schema,
+  Union,
   unshift,
   type CollectionOptions,
   type Denormalize,
@@ -250,6 +251,59 @@ export async function moves() {
   expectType<Todo[]>()(many, true);
 }
 
+// a list argument isn't always a list of items; the typed response tells
+export async function listArguments(response: unknown) {
+  const { move, push } = TodoResource.getList.schema;
+  const moveOne = new Endpoint(
+    async ([id, userId]: [number, number]) => ({ id, userId }),
+    { schema: move, sideEffect: true },
+  );
+  const one = await ctrl.fetch(moveOne, [1, 2]);
+  expectType<Todo>()(one, true);
+  // @ts-expect-error takes two numbers
+  ctrl.fetch(moveOne, [1, '2']);
+  const moveMany = new Endpoint(
+    async (ids: number[]) => ids.map(id => ({ id, userId: 2 })),
+    { schema: move, sideEffect: true },
+  );
+  const many = await ctrl.fetch(moveMany, [1, 2]);
+  expectType<Todo[]>()(many, true);
+  const pushUntyped = new Endpoint(async (todos: Partial<Todo>[]) => response, {
+    schema: push,
+    sideEffect: true,
+  });
+  const untyped = await ctrl.fetch(pushUntyped, [{ title: 'a' }]);
+  expectType<Todo[]>()(untyped, true);
+}
+
+// the store gives update the refs of all removed or moved items, also for one item
+export function updateCallbacks() {
+  const todos = new Collection([Todo]);
+  const feed = new Collection([
+    new Union(
+      { todo: Todo, group: Group },
+      (input: { type: 'todo' | 'group' }) => input.type,
+    ),
+  ]);
+  const removeTodo = new Endpoint(async (body: any) => body, {
+    schema: todos.remove,
+    sideEffect: true,
+  });
+  const moveMember = new Endpoint(async (body: any) => body, {
+    schema: feed.move,
+    sideEffect: true,
+  });
+  const onRemove: EndpointUpdateFunction<typeof removeTodo> = ids => {
+    expectType<string[]>()(ids, true);
+    return {};
+  };
+  const onMove: EndpointUpdateFunction<typeof moveMember> = refs => {
+    expectType<{ id: string; schema: 'todo' | 'group' }[]>()(refs, true);
+    return {};
+  };
+  return [onRemove, onMove];
+}
+
 // push takes process() from its list, so that response type says nothing about push's own
 export async function pushFromTypedPage() {
   const page = new RestEndpoint({
@@ -351,8 +405,13 @@ export function adderSchema() {
   // adders have no previous value, so an updater function would never run
   // @ts-expect-error
   ctrl.set(push, { userId: 1 }, (prev: any) => prev);
-  // remove shares push's type too
-  expectType<typeof push>()(TodoResource.getList.schema.remove, true);
+  const { remove } = TodoResource.getList.schema;
+  ctrl.set(remove, { userId: 1 }, { id: 5 });
+  ctrl.set(remove, { userId: 1 }, [{ id: 5 }, { id: 6 }]);
+  // @ts-expect-error not a Todo field
+  ctrl.set(remove, { userId: 1 }, [{ idd: 5 }]);
+  // @ts-expect-error an updater function would never run
+  ctrl.set(remove, { userId: 1 }, (prev: any) => prev);
   // move takes the args of getList.move, which identify the item instead of a list
   const { move } = TodoResource.getList.schema;
   ctrl.set(move, { id: 5 }, { id: 5, userId: 2 });

@@ -592,7 +592,7 @@ function normalizeMove(
       // lastArg fills in shared path params not on the entity
       const newValues = isArray ? { ...lastArg, ...processed } : lastArg;
       if (isArray) {
-        // a nested entity is an id in collection keys, like in the store
+        // collection keys hold a nested entity's id, which normalize() above stored
         const stored: any = delegate.getEntity(entitySchema.key, pk);
         for (const field of Object.keys(entitySchema.schema)) {
           if (typeof processed[field] === 'object')

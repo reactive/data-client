@@ -2571,6 +2571,31 @@ describe(`${schema.Collection.name} normalization`, () => {
       }
     });
 
+    it('moves an item without an id in production', () => {
+      class Group extends IDEntity {}
+      class GroupPost extends IDEntity {
+        group = new Group();
+
+        static key = 'GroupPost';
+        static schema = { group: Group };
+      }
+      const feed = new Collection([GroupPost]);
+      const state = store(feed, { a: [{ id: '1', group: { id: 'a' } }] });
+      const env = process.env.NODE_ENV;
+      process.env.NODE_ENV = 'production';
+      try {
+        const moved: any = normalize(
+          feed.move,
+          { group: { id: 'a' } },
+          [{}],
+          state,
+        );
+        expect(moved.entities[feed.key]['{"group":"a"}']).toEqual(['1']);
+      } finally {
+        process.env.NODE_ENV = env;
+      }
+    });
+
     it('keeps the key of an item already in the Values list', () => {
       const feed = new Collection(new schema.Values(members, 'type'));
       let state = store(feed, { a: {}, b: { x: post } });

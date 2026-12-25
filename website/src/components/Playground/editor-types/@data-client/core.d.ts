@@ -552,7 +552,12 @@ type AdderArgs<E extends (...args: any) => any, ListBody extends boolean> = E ex
     };
 } ? [
     BodyArgs<Parameters<E>, true>
-] extends [never] ? NoCall : KeepUnion<BodyArgs<Parameters<E>, ListBody>> : NoCall;
+] extends [never] ? NoCall : ListResponse<E> extends true ? KeepUnion<BodyArgs<Parameters<E>, ListBody>> : NoCall : NoCall;
+/** false when a list argument isn't a list of items: the endpoint has no `body` member, and its
+ * response is typed as something other than a list
+ *
+ * A RestEndpoint's response type can't tell: push takes process() from its list, which may give a page */
+type ListResponse<E extends (...args: any) => any> = 'body' extends keyof E ? true : unknown extends ResolveType<E> ? true : [Extract<ResolveType<E>, readonly any[]>] extends [never] ? false : true;
 /** Resolved value of a (union member) endpoint: its schema's, or its own when it has none
  *
  * Not EndpointData: this also covers plain functions with no `schema` member */

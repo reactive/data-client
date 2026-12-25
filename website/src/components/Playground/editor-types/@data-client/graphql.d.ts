@@ -979,7 +979,8 @@ type CollectionOptions<Args extends any[] = DefaultArgs, Parent = any> = {
 /** Schema when changing an Array Collection's items (push, unshift, remove, move)
  * Denormalizes one item for a single input, or a list for a list input.
  */
-interface CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> extends Omit<CollectionInterface<S, Args, Parent>, 'denormalize' | '_denormalizeNullable' | '_normalizeNullable'> {
+interface CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any, Normalized = string> extends Omit<CollectionInterface<S, Args, Parent>, 'normalize' | 'denormalize' | '_denormalizeNullable' | '_normalizeNullable'> {
+    normalize(input: any, parent: Parent, key: string, delegate: INormalizeDelegate, parentEntity?: any): Normalized;
     /** A list input denormalizes to a list, like the Collection's */
     denormalize(input: readonly any[], delegate: IDenormalizeDelegate): ReturnType<S['denormalize']>;
     denormalize(input: any, delegate: IDenormalizeDelegate): ReturnType<S['denormalize']>[number];
@@ -990,9 +991,9 @@ interface CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[
     _denormalizeList(): ReturnType<S['denormalize']>;
 }
 /** CollectionArrayAdder for Array Collections; NotArray for Values Collections */
-type ArrayAdder<S extends PolymorphicInterface, Args extends any[], Parent, NotArray = never> = S extends {
+type ArrayAdder<S extends PolymorphicInterface, Args extends any[], Parent, NotArray = never, Normalized = string> = S extends {
     denormalize(...args: any): any[];
-} ? CollectionArrayAdder<S, Args, Parent> : NotArray;
+} ? CollectionArrayAdder<S, Args, Parent, Normalized> : NotArray;
 /** Schema when assigning to a Values Collection
  * Conceptually only returns a single item
  */
@@ -1003,7 +1004,7 @@ type CollectionValuesAdder<S extends PolymorphicInterface> = S extends ({
 /** Schema to remove/move (by value) from a Collection(Array|Values)
  * Array Collections resolve one item or a list, like push; Values conceptually only return a single item
  */
-type CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = ArrayAdder<S, Args, Parent, S['schema']>;
+type CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = ArrayAdder<S, Args, Parent, S['schema'], ReturnType<S['normalize']>>;
 interface CollectionInterface<S extends PolymorphicInterface = any, Args extends any[] = any[], Parent = any> {
     /** Constructs a custom creation schema for this collection
      *
@@ -1446,7 +1447,7 @@ type schema_d_All<S extends EntityMap | EntityInterface = EntityMap | EntityInte
 declare const schema_d_All: typeof All;
 type schema_d_Collection<S extends any[] | PolymorphicInterface = any, Args extends any[] = DefaultArgs, Parent = any> = Collection<S, Args, Parent>;
 declare const schema_d_Collection: typeof Collection;
-type schema_d_CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = CollectionArrayAdder<S, Args, Parent>;
+type schema_d_CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any, Normalized = string> = CollectionArrayAdder<S, Args, Parent, Normalized>;
 type schema_d_CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = CollectionArrayOrValuesAdder<S, Args, Parent>;
 type schema_d_CollectionConstructor = CollectionConstructor;
 type schema_d_CollectionFromSchema<S extends any[] | PolymorphicInterface = any, Args extends any[] = DefaultArgs, Parent = any> = CollectionFromSchema<S, Args, Parent>;

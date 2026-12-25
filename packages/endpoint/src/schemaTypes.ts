@@ -25,10 +25,18 @@ export interface CollectionArrayAdder<
   S extends PolymorphicInterface,
   Args extends any[] = any[],
   Parent = any,
+  Normalized = string,
 > extends Omit<
   CollectionInterface<S, Args, Parent>,
-  'denormalize' | '_denormalizeNullable' | '_normalizeNullable'
+  'normalize' | 'denormalize' | '_denormalizeNullable' | '_normalizeNullable'
 > {
+  normalize(
+    input: any,
+    parent: Parent,
+    key: string,
+    delegate: INormalizeDelegate,
+    parentEntity?: any,
+  ): Normalized;
   // results come from the Collection's denormalize, since S['schema'] of a polymorphic Collection is its entity map
   /** A list input denormalizes to a list, like the Collection's */
   denormalize(
@@ -59,9 +67,10 @@ type ArrayAdder<
   Args extends any[],
   Parent,
   NotArray = never,
+  Normalized = string,
 > =
   S extends { denormalize(...args: any): any[] } ?
-    CollectionArrayAdder<S, Args, Parent>
+    CollectionArrayAdder<S, Args, Parent, Normalized>
   : NotArray;
 
 /** Schema when assigning to a Values Collection
@@ -84,7 +93,7 @@ export type CollectionArrayOrValuesAdder<
   S extends PolymorphicInterface,
   Args extends any[] = any[],
   Parent = any,
-> = ArrayAdder<S, Args, Parent, S['schema']>;
+> = ArrayAdder<S, Args, Parent, S['schema'], ReturnType<S['normalize']>>;
 
 export interface CollectionInterface<
   S extends PolymorphicInterface = any,
