@@ -40,7 +40,7 @@ import { byData } from '../store/dom';
 import { endpointId, entityId } from '../store/model';
 import SchemaRegistry, { loggedManagers } from '../store/schemaRegistry';
 import { InspectedPanel } from '../testing/inspected';
-import { scrubber } from '../testing/panelQueries';
+import { scrubber, visibleTop as top } from '../testing/panelQueries';
 
 jest.mock('../../../../utils/tabStorage', () =>
   require('../../testing/tabStorage'),
@@ -250,11 +250,6 @@ const openPost = (pk: string) =>
   fireEvent.click(
     top().querySelector<HTMLElement>(`tr[data-id="${entityId('Post', pk)}"]`)!,
   );
-/** The shown level */
-const top = () =>
-  [...document.querySelectorAll<HTMLElement>('[data-level]')].find(
-    el => !el.closest('[hidden]') && !el.hasAttribute('data-covered'),
-  )!;
 
 /** Rows lay out below a 100px tall scroller, out of its view */
 function rowsBelow() {

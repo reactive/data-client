@@ -1,4 +1,5 @@
 import { mount } from '@vue/test-utils';
+import { payload } from '__tests__/fixtures';
 import nock from 'nock';
 import { defineComponent, h, nextTick, Suspense, inject } from 'vue';
 
@@ -6,14 +7,6 @@ import { PollingArticleResource } from '../../../../__tests__/new';
 import useLive from '../consumers/useLive';
 import { ControllerKey } from '../context';
 import { DataClientPlugin } from '../providers/DataClientPlugin';
-
-// Minimal shared fixture (copied from React test fixtures)
-const payload = {
-  id: 5,
-  title: 'hi ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
 
 // Mutable payload to simulate server-side updates with polling
 let currentPollingPayload: typeof payload = { ...payload };

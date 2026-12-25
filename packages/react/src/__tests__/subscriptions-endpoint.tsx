@@ -1,6 +1,7 @@
 import { Controller } from '@data-client/core';
 import { CacheProvider } from '@data-client/react';
 import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
+import { payload as articlePayload } from '__tests__/fixtures';
 import {
   PollingArticleResource,
   ArticleResource,
@@ -18,12 +19,6 @@ describe.each([
   ['CacheProvider', CacheProvider],
   ['ExternalDataProvider', ExternalDataProvider],
 ] as const)(`%s with subscriptions`, (_, makeProvider) => {
-  const articlePayload = {
-    id: 5,
-    title: 'hi ho',
-    content: 'whatever',
-    tags: ['a', 'best', 'react'],
-  };
   let renderDataClient: ReturnType<typeof makeRenderDataClient>;
 
   async function validateSubscription(

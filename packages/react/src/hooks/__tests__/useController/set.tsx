@@ -11,21 +11,14 @@ import {
   UnionSchema,
   User,
 } from '__tests__/new';
-import { jsonNock } from '__tests__/jsonNock';
-import nock from 'nock';
 
 import { useQuery } from '../..';
 import { makeRenderDataClient, act } from '../../../../../test';
 
 let renderDataClient: ReturnType<typeof makeRenderDataClient>;
-let mynock: nock.Scope;
 
 beforeEach(() => {
   renderDataClient = makeRenderDataClient(DataProvider);
-  mynock = jsonNock();
-});
-afterEach(() => {
-  nock.cleanAll();
 });
 
 describe('set', () => {

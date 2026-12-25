@@ -1,5 +1,6 @@
 import { Endpoint } from '@data-client/endpoint';
 import { jsonNock } from '__tests__/jsonNock';
+import { nested, payload, payload2 } from '__tests__/fixtures';
 import nock from 'nock';
 import { computed, nextTick, reactive } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
@@ -20,47 +21,9 @@ const argForms: [string, <T>(fn: () => T) => MaybeRefOrGetter<T>][] = [
   ['getter', fn => fn],
 ];
 
-// Minimal shared fixtures (copied from React test fixtures)
-const payload = {
-  id: 5,
-  title: 'hi ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
-
-const payload2 = {
-  id: 6,
-  title: 'next',
-  content: 'my best content yet',
-  tags: ['b'],
-};
-
 const users = [
   { id: 23, username: 'bob' },
   { id: 24, username: 'alice' },
-];
-
-const nested = [
-  {
-    id: 5,
-    title: 'hi ho',
-    content: 'whatever',
-    tags: ['a', 'best', 'react'],
-    author: {
-      id: 23,
-      username: 'bob',
-    },
-  },
-  {
-    id: 3,
-    title: 'the next time',
-    content: 'whatever',
-    author: {
-      id: 23,
-      username: 'charles',
-      email: 'bob@bob.com',
-    },
-  },
 ];
 
 describe('vue useDLE()', () => {

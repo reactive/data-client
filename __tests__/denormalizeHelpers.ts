@@ -10,7 +10,7 @@ import {
 } from '@data-client/normalizr';
 
 export class SimpleMemoCache {
-  private memo = new MemoCache();
+  private readonly memo: MemoCache;
 
   constructor(D: IMemoPolicy = MemoPolicy) {
     this.memo = new MemoCache(D);

@@ -2,10 +2,12 @@
 import { Endpoint } from '@data-client/endpoint';
 import React, { Suspense } from 'react';
 import * as ReactDOMServer from 'react-dom/server';
+import { reactMajor } from '__tests__/reactVersion';
 
 import { useSuspense } from '../../hooks';
 import DataProvider from '../DataProvider';
-import { LegacyReact } from '../LegacyReact';
+
+const legacyReact = reactMajor === 16 || reactMajor === 17;
 
 describe('<DataProvider />', () => {
   let warnspy: jest.Spied<any>;
@@ -35,7 +37,7 @@ describe('<DataProvider />', () => {
 
     expect(ssrWarnings()).toEqual([]);
 
-    if (!LegacyReact) {
+    if (!legacyReact) {
       expect(msg).toMatchInlineSnapshot(
         `"<!--$--><div>hi</div><!--/$--><!--$--><!--/$-->"`,
       );

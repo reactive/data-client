@@ -1,55 +1,15 @@
 import { CacheProvider } from '@data-client/react';
-import { FixtureEndpoint } from '@data-client/test';
 import { payload } from '__tests__/fixtures';
 import { FutureArticleResource } from '__tests__/new';
-import { jsonNock } from '__tests__/jsonNock';
-import nock from 'nock';
 
 import { makeRenderDataClient, act } from '../../../../../test';
 import useCache from '../../useCache';
 import useController from '../../useController';
 
-export const detail: FixtureEndpoint = {
-  endpoint: FutureArticleResource.get,
-  args: [5],
-  response: payload,
-};
-
-export const nested: FixtureEndpoint = {
-  endpoint: FutureArticleResource.getList,
-  args: [{}],
-  response: [
-    {
-      id: 5,
-      title: 'hi ho',
-      content: 'whatever',
-      tags: ['a', 'best', 'react'],
-      author: {
-        id: 23,
-        username: 'bob',
-      },
-    },
-    {
-      id: 3,
-      title: 'the next time',
-      content: 'whatever',
-      author: {
-        id: 23,
-        username: 'charles',
-        email: 'bob@bob.com',
-      },
-    },
-  ],
-};
 let renderDataClient: ReturnType<typeof makeRenderDataClient>;
-let mynock: nock.Scope;
 
 beforeEach(() => {
   renderDataClient = makeRenderDataClient(CacheProvider);
-  mynock = jsonNock();
-});
-afterEach(() => {
-  nock.cleanAll();
 });
 
 describe('subscribe', () => {

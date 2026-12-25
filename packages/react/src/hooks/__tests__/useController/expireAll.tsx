@@ -3,46 +3,17 @@ import { makeRenderDataClient, renderHook, act } from '@data-client/test';
 import { FixtureEndpoint } from '@data-client/test';
 import { payload } from '__tests__/fixtures';
 import { CoolerArticleResource, GetPhoto } from '__tests__/new';
-import { jsonNock } from '__tests__/jsonNock';
-import nock from 'nock';
 import { useEffect } from 'react';
 
 import { useCache, useController, useSuspense } from '../..';
 
-export const detail: FixtureEndpoint = {
+const detail: FixtureEndpoint = {
   endpoint: CoolerArticleResource.get,
   args: [{ id: 5 }],
   response: payload,
 };
 
-export const nested: FixtureEndpoint = {
-  endpoint: CoolerArticleResource.getList,
-  args: [],
-  response: [
-    {
-      id: 5,
-      title: 'hi ho',
-      content: 'whatever',
-      tags: ['a', 'best', 'react'],
-      author: {
-        id: 23,
-        username: 'bob',
-      },
-    },
-    {
-      id: 3,
-      title: 'the next time',
-      content: 'whatever',
-      author: {
-        id: 23,
-        username: 'charles',
-        email: 'bob@bob.com',
-      },
-    },
-  ],
-};
 let renderDataClient: ReturnType<typeof makeRenderDataClient>;
-let mynock: nock.Scope;
 
 let errorSpy: jest.SpyInstance;
 beforeAll(() => {
@@ -53,10 +24,6 @@ afterAll(() => {
 });
 beforeEach(() => {
   renderDataClient = makeRenderDataClient(CacheProvider);
-  mynock = jsonNock();
-});
-afterEach(() => {
-  nock.cleanAll();
 });
 
 describe('expireAll', () => {

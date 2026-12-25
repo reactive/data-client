@@ -1,5 +1,6 @@
 import { schema, All, Collection } from '@data-client/endpoint';
 import { resource } from '@data-client/rest';
+import { nested, payloadSlug } from '__tests__/fixtures';
 import { reactive, computed } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
 
@@ -20,38 +21,6 @@ import { renderDataCompose } from '../test';
 const argForms: [string, <T>(fn: () => T) => MaybeRefOrGetter<T>][] = [
   ['computed', fn => computed(fn)],
   ['getter', fn => fn],
-];
-
-// Inline fixtures (duplicated from React tests to avoid cross-project imports)
-const payloadSlug = {
-  id: 5,
-  title: 'hi ho',
-  slug: 'hi-ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
-
-const nested = [
-  {
-    id: 5,
-    title: 'hi ho',
-    content: 'whatever',
-    tags: ['a', 'best', 'react'],
-    author: {
-      id: 23,
-      username: 'bob',
-    },
-  },
-  {
-    id: 3,
-    title: 'the next time',
-    content: 'whatever',
-    author: {
-      id: 23,
-      username: 'charles',
-      email: 'bob@bob.com',
-    },
-  },
 ];
 
 describe('vue useQuery()', () => {

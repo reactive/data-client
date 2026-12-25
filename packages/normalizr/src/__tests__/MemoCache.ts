@@ -1,6 +1,7 @@
 // eslint-env jest
 import { Entity } from '@data-client/endpoint';
 import { schema as schemas } from '@data-client/endpoint';
+import { fromJSState } from '__tests__/denormalizeHelpers';
 import {
   UnionResource,
   CoolerArticle,
@@ -9,7 +10,6 @@ import {
   Article,
 } from '__tests__/new';
 
-import { fromJSState } from './immutable.test';
 import { INVALID } from '../denormalize/symbol';
 import { IQueryDelegate } from '../interface';
 import MemoCache from '../memo/MemoCache';
