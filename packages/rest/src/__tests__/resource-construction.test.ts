@@ -582,7 +582,9 @@ describe('resource()', () => {
       .delete(`/groups/five/users/6`)
       .reply(204)
       .delete(`/groups/five/users/7`)
-      .reply(200, { data: null });
+      .reply(200, { data: null })
+      .delete(`/groups/five/users/8`)
+      .reply(200, { data: [{ id: 5 }] });
     await expect(
       EnvelopeResource.delete({ group: 'five', id: '5' }),
     ).resolves.toEqual({ group: 'five', id: 5 });
@@ -593,6 +595,10 @@ describe('resource()', () => {
     await expect(
       EnvelopeResource.delete({ group: 'five', id: '7' }),
     ).resolves.toEqual({ group: 'five', id: '7' });
+    // so does an array, which has no members of the deleted entity
+    await expect(
+      EnvelopeResource.delete({ group: 'five', id: '8' }),
+    ).resolves.toEqual({ group: 'five', id: '8' });
   });
 
   describe.each(['development', 'production'])('delete in %s', env => {

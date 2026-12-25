@@ -13,7 +13,7 @@ import RestEndpoint, {
   RestEndpointOptions,
   RestInstanceBase,
 } from './RestEndpoint.js';
-import { shortenPath } from './RestHelpers.js';
+import { isPojo, shortenPath } from './RestHelpers.js';
 
 const { Invalidate, Collection: BaseCollection } = schema;
 
@@ -157,9 +157,7 @@ This warning will not show in production.`,
         if (!res || !Object.keys(res).length) return params;
         if (!(this.schema instanceof Invalidate)) return res;
         // Invalidate only needs the pk; params hold what a body like `{ message }` leaves out
-        return typeof res === 'object' && !Array.isArray(res) ?
-            { ...params, ...res }
-          : params;
+        return isPojo(res) ? { ...params, ...res } : params;
       },
       getOptimisticResponse: optimistic ? (optimisticDelete as any) : undefined,
     }),
