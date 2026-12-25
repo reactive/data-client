@@ -1066,34 +1066,39 @@ describe('resource()', () => {
       },
     );
 
-    it.each([1735689600000, '1735689600000'])(
+    it.each([
+      [1735689600000, 1735776000000, 86400000],
+      ['1735689600000', 1735776000000, 86400000],
+      [0, 100, 100],
+      [20, 100, 100],
+    ])(
       'when the pk has a parent and a rounded param (%p)',
-      async time => {
-        class Day extends Entity {
-          sensor = '';
-          time = 0;
+      async (offset, other, size) => {
+        class Page extends Entity {
+          book = '';
+          offset = 0;
 
           pk() {
-            return `${this.sensor},${Math.floor(Number(this.time) / 86400000)}`;
+            return `${this.book},${Math.floor(Number(this.offset) / size)}`;
           }
         }
-        const DayResource = resource({
-          path: 'http\\://test.com/sensors/:sensor/days/:time',
-          schema: Day,
+        const PageResource = resource({
+          path: 'http\\://test.com/books/:book/pages/:offset',
+          schema: Page,
         });
-        mynock.delete(`/sensors/a/days/${time}`).reply(204);
-        const sensor = 'a';
+        mynock.delete(`/books/a/pages/${offset}`).reply(204);
+        const book = 'a';
         expect(
           await listAfterDelete(
-            DayResource,
+            PageResource,
             [
-              { sensor, time: 1735689600000 },
-              { sensor, time: 1735776000000 },
+              { book, offset: +offset },
+              { book, offset: other },
             ],
-            { sensor, time },
-            { sensor },
+            { book, offset },
+            { book },
           ),
-        ).toMatchObject([{ time: 1735776000000 }]);
+        ).toMatchObject([{ offset: other }]);
       },
     );
 
@@ -1272,6 +1277,53 @@ describe('resource()', () => {
           },
         );
       });
+
+      it.each([true, false])(
+        "not by a parent's id when process() rejects another item id (optimistic: %p)",
+        async optimistic => {
+          const uuid = (end: number) =>
+            `123e4567-e89b-42d3-a456-42661417400${end}`;
+          class StrictPost extends Post {
+            static process(value: any): any {
+              if (value.entryId && !/^.{14}4.{21}$/.test(value.entryId))
+                throw new Error('not a v4 UUID');
+              return { ...value };
+            }
+          }
+          class Reply extends Entity {
+            entryId = '';
+            type = '';
+
+            pk() {
+              return this.entryId;
+            }
+          }
+          const EntryResource = resource({
+            path: 'http\\://test.com/posts/:id/entries/:entryId',
+            schema: new Union({ post: StrictPost, reply: Reply }, 'type'),
+            optimistic,
+          });
+          const list = [
+            { id: uuid(1), type: 'post' },
+            { id: uuid(2), type: 'post' },
+            { entryId: uuid(3), type: 'reply' },
+          ];
+          const params = { id: uuid(1), entryId: uuid(2) };
+          mynock.delete(`/posts/${uuid(1)}/entries/${uuid(2)}`).reply(204);
+          expect(
+            await listAfterDelete(EntryResource, list, params, {
+              id: uuid(1),
+            }),
+          ).toMatchObject(list);
+          expect(
+            (EntryResource.delete as any).getOptimisticResponse?.call(
+              EntryResource.delete,
+              {},
+              params,
+            ) ?? {},
+          ).toEqual({});
+        },
+      );
 
       it('by the url when another type needs more than the url has', async () => {
         class Reading extends Item {

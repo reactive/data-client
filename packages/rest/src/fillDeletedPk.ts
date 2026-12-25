@@ -44,7 +44,8 @@ export function fillDeletedPk(
     type ? [type] : Object.values((invalidate as any).schema);
   // and then doesn't take a pk that is only from the args, so `body` alone has to have it
   const bodyArgs = type ? params : {};
-  // an empty response says nothing about the item, so the params are all there is
+  // an empty response says nothing about the item, so the params are all there is;
+  // a string isn't empty, as it could be a pk
   const isEmpty = !Object.keys(response).length;
   const paramsHelp =
     isEmpty ||
@@ -56,17 +57,18 @@ export function fillDeletedPk(
       );
     });
   // in /users/:id/avatars/:name, `id` is the user's, so it can't be the avatar's pk:
-  // the pk changes without it, but not with another `name`
+  // the pk changes without it, but not with another `name` or none
   const usesParentPk = possibleTypes.some(entity => {
     const pk = tryPk(entity, filled, params);
     if (pk === tryPk(entity, fill(body, ownParams), ownParams)) return false;
-    const otherPk = tryPk(
-      entity,
-      { ...filled, ...otherItem },
-      { ...params, ...otherItem },
-    );
-    // when process() rejects the other name, only an empty response needs the params
-    return otherPk === pk || (otherPk === undefined && !isEmpty);
+    const otherPks = [otherItem, { [itemName]: undefined }]
+      .map(item =>
+        tryPk(entity, { ...filled, ...item }, { ...params, ...item }),
+      )
+      .filter(otherPk => otherPk !== undefined);
+    // when process() rejects both, only an empty response needs the params, if it takes those
+    if (!otherPks.length) return pk === undefined || !isEmpty;
+    return otherPks.every(otherPk => otherPk === pk);
   });
   return paramsHelp && !usesParentPk ? filled : body;
 }
