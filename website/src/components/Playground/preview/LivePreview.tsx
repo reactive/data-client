@@ -37,6 +37,11 @@ export interface LivePreviewProps<T> extends PreviewProps<T> {
   hidden?: boolean;
 }
 
+/** The program `documents` make: a function of its own, as the compiler drops
+ * the memo of a string built inline */
+const programOf = (documents: readonly CodeDocument[]) =>
+  joinDocuments(documents) + routerTrailer(documents);
+
 export default function LivePreview<T>({
   documents,
   fixtureContent,
@@ -59,10 +64,7 @@ export default function LivePreview<T>({
   usePlaygroundConsoleDemotion();
   const { onCommit, badge } = useRenderCount(renderCount);
   const inFlightCount = useInFlightCount(inFlight);
-  const code = useMemo(
-    () => joinDocuments(documents) + routerTrailer(documents),
-    [documents],
-  );
+  const code = useMemo(() => programOf(documents), [documents]);
   const routerStart = routerStartOf(documents);
   const {
     key,
