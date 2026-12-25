@@ -104,7 +104,7 @@ function omit(from: any, names: string[]) {
 /** undefined when `value` doesn't say its type, or lacks what schemaAttribute() needs */
 function tryType(invalidate: any, value: any): any {
   try {
-    return invalidate.inferSchema(value, undefined, undefined);
+    return invalidate.inferSchema(value, value, undefined);
   } catch {
     return undefined;
   }
@@ -120,9 +120,10 @@ function tryPk(entity: any, value: any, params: any): string | undefined {
 function stringPk(entity: any, value: any, params: any): string | undefined {
   const args = [params];
   try {
-    // process() may change its input, which has still to be normalized
+    // process() may change its input, which has still to be normalized.
+    // normalize() gives the response as its own parent
     const input = { ...value };
-    return `${entity.pk(entity.process(input, undefined, undefined, args) ?? input, undefined, undefined, args)}`;
+    return `${entity.pk(entity.process(input, input, undefined, args) ?? input, input, undefined, args)}`;
   } catch {
     return undefined;
   }

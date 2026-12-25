@@ -852,6 +852,35 @@ describe('resource()', () => {
       });
       const params = { id: '6', commentId: '5' };
 
+      it.each([
+        ['nothing of it', message, ['5', '6']],
+        ['the pk', { commentId: '5' }, ['6']],
+      ])(
+        'when pk() reads its parent, and the body has %s',
+        async (_, body, left) => {
+          class ParentComment extends Entity {
+            commentId = '';
+
+            pk(parent?: any) {
+              return parent?.id ?? this.commentId;
+            }
+          }
+          const ParentResource = resource({
+            path: CommentResource.delete.path,
+            schema: ParentComment,
+          });
+          mynock.delete(`/posts/6/comments/5`).reply(200, body);
+          expect(
+            await listAfterDelete(
+              ParentResource,
+              [{ commentId: '5' }, { commentId: '6' }],
+              params,
+              { id: '6' },
+            ),
+          ).toMatchObject(left.map(commentId => ({ commentId })));
+        },
+      );
+
       it('when the body has the pk', async () => {
         mynock.delete(`/posts/6/comments/5`).reply(200, { commentId: '5' });
         expect(
