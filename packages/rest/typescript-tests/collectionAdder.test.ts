@@ -366,7 +366,10 @@ export function memberIdentity() {
   ctrl.set(cells.remove, { lens: 'a' }, { id: 1 });
   ctrl.set(cells.push, { lens: 'a' }, [{ id: 1, score: 5 }]);
   ctrl.set(cells.push, { lens: 'a' }, { id: 1, call: 5 });
-  // Scalar rows are untyped
+  // @ts-expect-error a row is an object, not its id
+  ctrl.set(cells.remove, { lens: 'a' }, 1);
+  // @ts-expect-error
+  ctrl.set(cells.remove, { lens: 'a' }, '1');
   // @ts-expect-error remove and push never run an updater
   ctrl.set(cells.remove, { lens: 'a' }, () => [{ id: 1 }]);
   // @ts-expect-error

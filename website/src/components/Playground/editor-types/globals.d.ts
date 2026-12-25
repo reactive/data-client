@@ -134,7 +134,7 @@ type InputSchema<S> = S extends ({
 /** One untyped item (like Scalar's) or a list
  *
  * Not an updater function, as push and remove never run it: only functions have Symbol.hasInstance */
-type UntypedInput = string | number | {
+type UntypedInput = {
     readonly [k: string]: any;
     readonly [Symbol.hasInstance]?: never;
 };
