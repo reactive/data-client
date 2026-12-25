@@ -1,3 +1,4 @@
+import { isImmutable } from './ImmutableUtils.js';
 import PolymorphicSchema from './Polymorphic.js';
 import { pkOf } from './utils.js';
 import type {
@@ -53,55 +54,85 @@ export default class Invalidate<
     return this.schemaKey();
   }
 
+  /** Lets `new Invalidate(Post)` take a pk by itself, like `'5'` */
+  readonly acceptsPrimitives = true;
+
   normalize(
     input: any,
     parent: any,
     key: string | undefined,
     delegate: INormalizeDelegate,
   ): string | { id: string; schema: string } {
+    // like an Entity's, a falsy pk is "no reference"
+    if (!input) return input;
+
     const args = delegate.args;
-    const entitySchema = this.inferSchema(input, parent, key);
+    const isPk = typeof input !== 'object';
+    const pkFor = (entity: any): string =>
+      isPk ? `${input}` : pkOf(entity, input, parent, key, args);
+
+    let type: string | undefined;
+    let entitySchema = this.schema;
+    if (!this.isSingleSchema) {
+      type =
+        this.typeOf(input, parent, key) ??
+        this.findStoredType(pkFor, input, delegate);
+      entitySchema = type === undefined ? undefined : this.schema[type];
+    }
     if (!entitySchema) return input;
 
-    // Handle string/number input (already processed pk)
-    // Note: This branch is typically not reached through public API as getVisit
-    // handles primitives before calling schema.normalize()
-    let pk: string | number | undefined;
-    /* istanbul ignore if */
-    if (typeof input === 'string' || typeof input === 'number') {
-      pk = input;
-    } else {
-      pk = pkOf(entitySchema, input, parent, key, args);
-
-      if (
-        process.env.NODE_ENV !== 'production' &&
-        (pk === '' || pk === 'undefined')
-      ) {
-        const error = new Error(
-          `Missing usable primary key when normalizing response.
-
-  This is likely due to a malformed response.
-  Try inspecting the network response or fetch() return value.
-  Or use debugging tools: https://dataclient.io/docs/getting-started/debugging
-  Learn more about schemas: https://dataclient.io/docs/api/schema
-
-  Invalidate(Entity): Invalidate(${entitySchema.key})
-  Value (processed): ${input && JSON.stringify(input, null, 2)}
-  `,
-        );
-        (error as any).status = 400;
-        throw error;
-      }
+    const pk = pkFor(entitySchema);
+    if (process.env.NODE_ENV !== 'production' && isMissing(pk)) {
+      throw missingPkError(entitySchema.key, input);
     }
-    pk = `${pk}`; // ensure pk is a string
 
     // any queued updates are meaningless with delete, so we should just set it
     // and creates will have a different pk
     delegate.invalidate(entitySchema, pk);
 
-    return this.isSingleSchema ? pk : (
-        { id: pk, schema: this.getSchemaAttribute(input, parent, key) }
+    return type === undefined ? pk : { id: pk, schema: type };
+  }
+
+  /** What `schemaAttribute` gives, or undefined when `input` doesn't say its type */
+  private typeOf(input: any, parent?: any, key?: any): string | undefined {
+    // a pk by itself has no members to tell its type from
+    if (typeof input !== 'object') return undefined;
+    return this.getSchemaAttribute(input, parent, key) ?? undefined;
+  }
+
+  /** The type whose entity is in the store, for input that doesn't say its type.
+   *
+   * undefined when none is, as there is then nothing to invalidate.
+   */
+  private findStoredType(
+    pkFor: (entity: any) => string,
+    input: any,
+    delegate: INormalizeDelegate,
+  ): string | undefined {
+    const types = Object.keys(this.schema);
+    if (
+      process.env.NODE_ENV !== 'production' &&
+      types.every(type => isMissing(pkFor(this.schema[type])))
+    ) {
+      throw missingPkError(types.join(' | '), input);
+    }
+    const stored = types.filter(type => {
+      const entity = this.schema[type];
+      const value = delegate.getEntity(entity.key, pkFor(entity));
+      return value && value !== delegate.INVALID;
+    });
+    // guessing could remove an item that still exists
+    if (stored.length > 1) {
+      throw new Error(
+        `Invalidate cannot tell which type to invalidate: ${stored.join(', ')} all have this pk in the store.
+
+  Include what the Union's schemaAttribute reads, for example with process().
+  https://dataclient.io/rest/api/Invalidate#polymorphic-types
+
+  Value: ${JSON.stringify(input, null, 2)}`,
       );
+    }
+    return stored[0];
   }
 
   queryKey(_args: any, _unvisit: unknown, _delegate: unknown): undefined {
@@ -113,6 +144,14 @@ export default class Invalidate<
     delegate: IDenormalizeDelegate,
   ): E extends ProcessableEntity ? AbstractInstanceType<E>
   : AbstractInstanceType<E[keyof E]> {
+    // fetch() resolves what the server sent, which might not say its type
+    if (
+      !this.isSingleSchema &&
+      !(id as any).schema &&
+      !isImmutable(id) &&
+      this.typeOf(id) === undefined
+    )
+      return id as any;
     // denormalizeValue handles both single entity and polymorphic cases
     return this.denormalizeValue(id, delegate.unvisit) as any;
   }
@@ -129,4 +168,23 @@ export default class Invalidate<
   _normalizeNullable(): string | undefined {
     return {} as any;
   }
+}
+
+const isMissing = (pk: string) => pk === '' || pk === 'undefined';
+
+function missingPkError(schemaKey: string, input: any) {
+  const error = new Error(
+    `Missing usable primary key when normalizing response.
+
+  This is likely due to a malformed response.
+  Try inspecting the network response or fetch() return value.
+  Or use debugging tools: https://dataclient.io/docs/getting-started/debugging
+  Learn more about schemas: https://dataclient.io/docs/api/schema
+
+  Invalidate(Entity): Invalidate(${schemaKey})
+  Value (processed): ${input && JSON.stringify(input, null, 2)}
+  `,
+  );
+  (error as any).status = 400;
+  return error;
 }

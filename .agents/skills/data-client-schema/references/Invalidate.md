@@ -147,6 +147,8 @@ import { PostResource } from './Resource';
 PostResource.deleteMany({ ids: ['5', '13', '7'] });
 ```
 
+The response can also be a list of [pks](./Entity.md#pk), like `["5", "13", "7"]`.
+
 To delete many entities without an endpoint, such as from a websocket message, pass the same schema to
 [Controller.set()](https://dataclient.io/docs/api/Controller#set-array):
 
@@ -193,6 +195,9 @@ const deleteMember = new RestEndpoint({
   schema: new Invalidate(MemberUnion),
 });
 ```
+
+When the response doesn't say its type (`{ "id": "5" }` or just `"5"`), the entity with that [pk](./Entity.md#pk) in the store is invalidated.
+If entities of several types have that pk, none are invalidated. Development logs this as an error.
 
 #### string schemaAttribute
 

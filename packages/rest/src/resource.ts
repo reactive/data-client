@@ -1,6 +1,7 @@
 import { schema } from '@data-client/endpoint';
 import type { SnapshotInterface, Queryable } from '@data-client/endpoint';
 
+import { fillDeletedPk } from './fillDeletedPk.js';
 import {
   ResourceGenerics,
   ResourceOptions,
@@ -112,12 +113,6 @@ This warning will not show in production.`,
     ),
     name: getName('getList'),
   });
-  const isEntity = !!(schema as any).process;
-  const deleteSchema =
-    // Entity || Union
-    isEntity || (schema as any)._hoistable ?
-      new Invalidate(schema as any)
-    : schema;
   const ret = {
     get,
     getList,
@@ -141,12 +136,16 @@ This warning will not show in production.`,
     delete: new Endpoint({
       ...extraMutateOptions,
       path,
-      schema: deleteSchema,
+      schema:
+        // Entity || Union
+        (schema as any).process || (schema as any)._hoistable ?
+          new Invalidate(schema as any)
+        : schema,
       method: 'DELETE',
       // a `body` in the resource's options is for its other mutations
       body: undefined,
       name: getName('delete'),
-      // runs the resource's or Endpoint class's process(); an empty result becomes params
+      // runs the resource's or Endpoint class's process(), then lets the params say what it leaves out
       process(res: any, params: any) {
         res =
           res &&
@@ -156,13 +155,15 @@ This warning will not show in production.`,
             res,
             params,
           );
-        if (!res || !Object.keys(res).length) return params;
-        // params could change which entity type a Union or custom schema picks
-        if (!isEntity || this.schema !== deleteSchema) return res;
-        // only the pk is needed; params hold what a body like `{ message }` leaves out
-        return typeof res === 'object' && !Array.isArray(res) ?
-            { ...params, ...res }
-          : params;
+        const isEmpty = !res || !Object.keys(res).length;
+        if (this.schema instanceof Invalidate)
+          return fillDeletedPk(
+            this.schema,
+            this.path,
+            isEmpty ? {} : res,
+            params,
+          );
+        return isEmpty ? params : res;
       },
       getOptimisticResponse: optimistic ? (optimisticDelete as any) : undefined,
     }),

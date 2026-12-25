@@ -636,41 +636,43 @@ import { PostResource } from './Resource';
 PostResource.delete({ group: 'react', id: '1' });
 ```
 
-|  Field  | Value                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| :-----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|  method | 'DELETE'                                                                                                                                                                                                                                                                                                                                                                                                                     |
-|   path  | [path](#path)                                                                                                                                                                                                                                                                                                                                                                                                                |
-|  schema | [new Invalidate(schema)](https://dataclient.io/rest/api/Invalidate)                                                                                                                                                                                                                                                                                                                                                          |
-| process | ```ts
-(value, params) {
-  // the resource's or Endpoint class's process()
-  value = value && Object.keys(value).length && super.process(value, params);
-  if (!value || !Object.keys(value).length) return params;
-  // a Union, or a schema set by extend(), returns value as is instead of this last step
-  return typeof value === 'object' && !Array.isArray(value) ?
-      { ...params, ...value }
-    : params;
-},
-``` |
+|  Field  | Value                                                               |
+| :-----: | ------------------------------------------------------------------- |
+|  method | 'DELETE'                                                            |
+|   path  | [path](#path)                                                       |
+|  schema | [new Invalidate(schema)](https://dataclient.io/rest/api/Invalidate) |
+| process | adds the [url params the response leaves out](#delete-response)     |
 
 Commonly used with [Controller.fetch](https://dataclient.io/docs/api/Controller#fetch)
 
-#### Response
+#### Response {#delete-response}
 
-`delete` computes the [pk](https://dataclient.io/rest/api/Entity#pk) of the entity to remove from the url parameters sent plus the response's members.
-The response wins where both have a member, even when it holds `null`. When the
-parameters hold the pk, a successful response needs no particular shape:
+Any successful response removes the entity when the url parameters hold its [pk](https://dataclient.io/rest/api/Entity#pk). They fill in what the
+response leaves out:
 
 | Response to `PostResource.delete({ group: 'react', id: '1' })` | Members used for the pk                                |
 | -------------------------------------------------------------- | ------------------------------------------------------ |
 | none, a string, or an array                                    | `{ group: 'react', id: '1' }`                          |
-| `{ "message": "Post deleted" }`                                | `{ group: 'react', id: '1', message: 'Post deleted' }` |
-| `{ "id": "1", "title": "Hello" }`                              | `{ group: 'react', id: '1', title: 'Hello' }`          |
+| `{ "id": null, "message": "Post deleted" }`                    | `{ group: 'react', id: '1', message: 'Post deleted' }` |
+| `{ "id": "1", "title": "Hello" }`                              | `{ id: '1', title: 'Hello' }`                          |
 
-When the [path](#path) names the pk's members differently, the response must have them. A [Union](https://dataclient.io/rest/api/Union) reads
-a non-empty response alone, so it must have both the pk and the type member. If it doesn't, add them in [process](./RestEndpoint.md#process).
+If the server answers a delete it did not complete with a success status, like `{ "success": false }`, throw from
+[process](./RestEndpoint.md#process) to keep the entity.
 
-This allows [Invalidate](https://dataclient.io/rest/api/Invalidate) to remove the entity from the [entity table](https://dataclient.io/docs/concepts/normalization)
+The last parameter in the [path](#path) must be a member of the pk. In `/posts/:id/comments/:commentId` it isn't when the comment's pk
+is `id`, and the path's `id` is the post's. The parameters aren't used then, so nothing is removed unless
+the response has the pk. Otherwise return it from [process](./RestEndpoint.md#process):
+
+```ts
+export const CommentResource = resource({
+  path: '/posts/:id/comments/:commentId',
+  schema: Comment,
+}).extend({
+  delete: { process: (value, { commentId }) => ({ id: commentId }) },
+});
+```
+
+For a [Union](https://dataclient.io/rest/api/Union), a response that doesn't say its type removes the entity [found in the store](https://dataclient.io/rest/api/Invalidate#with-union-schema).
 
 ### extend() {#extend}
 

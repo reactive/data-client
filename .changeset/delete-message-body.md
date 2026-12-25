@@ -14,6 +14,12 @@ await ctrl.fetch(ItemResource.delete, { id: '5' });
 // item 5 is gone from ItemResource.getList
 ```
 
-A `process()` override on `delete` that only returned the params is no longer needed, unless the server sends a placeholder like `{ "id": null }`: the response's own members win over the params. A `Union` resource, or a `delete` extended with another `schema`, still gets the response as is.
+A `process()` override on `delete` that only returned the params is no longer needed.
 
-Calling `ItemResource.delete()` directly now resolves to the params plus the response's members, instead of only the response.
+Three things to check when upgrading:
+
+- **Failures sent as a success:** any successful response now removes the item, including a `200` with `{ "success": false }` or a `202` for a queued delete. Throw from `process()` to keep it.
+- **A parent's id in the path:** with an empty response, `/posts/:id/comments/:commentId` used to remove the comment whose `id` is the post's. It now removes nothing, and development logs an error. Return the comment's pk from `process()`: `(value, { commentId }) => ({ id: commentId })`.
+- **Calling `ItemResource.delete()` directly:** when the response has no pk, the call now resolves to the params plus the response's members. A string or array response is replaced by the params.
+
+When `delete` is extended with a `schema` that isn't an `Invalidate`, the response is still used as is.

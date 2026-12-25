@@ -37,7 +37,7 @@ describe(`${schema.Invalidate.name} normalization`, () => {
     ).toMatchSnapshot();
   });
 
-  test('normalizes already processed entities', () => {
+  test('invalidates pks given by themselves', () => {
     class MyEntity extends IDEntity {}
     expect(normalize(new Invalidate(MyEntity), '1')).toMatchSnapshot();
     expect(
@@ -45,12 +45,22 @@ describe(`${schema.Invalidate.name} normalization`, () => {
     ).toMatchSnapshot();
   });
 
-  test('normalizes number input within array (already processed pk)', () => {
+  test('invalidates number pks within array', () => {
     class MyEntity extends IDEntity {}
     // Numbers work when inside arrays (bypasses entry-point type validation)
     expect(
       normalize(new schema.Array(new Invalidate(MyEntity)), [1, 2, 3]),
     ).toMatchSnapshot();
+  });
+
+  test('passes falsy values through, like an Entity', () => {
+    class MyEntity extends IDEntity {}
+    const { result, entities } = normalize(
+      { a: new Invalidate(MyEntity), b: new Invalidate(MyEntity) },
+      { a: '', b: 0 },
+    );
+    expect(result).toEqual({ a: '', b: 0 });
+    expect(entities).toEqual({});
   });
 
   test('does not query', () => {
@@ -155,6 +165,56 @@ describe(`${schema.Invalidate.name} normalization`, () => {
       });
       expect(result.result).toEqual({ id: '1', type: 'unknown' });
       expect(result.entities).toEqual({});
+    });
+
+    describe('when the input has no type', () => {
+      const members = new Union({ users: User, groups: Group }, 'type');
+      const invalidateMembers = [new Invalidate(members)];
+      const store = (list: { id: string; type: string }[]) =>
+        normalize([members], list);
+      const users = [
+        { id: '1', type: 'users' },
+        { id: '2', type: 'users' },
+      ];
+
+      test.each([
+        ['an object', { id: '3' }],
+        ['a string', '3'],
+        ['a number', 3],
+      ])('invalidates the stored entity given %s', (_, input) => {
+        const { result, entities } = normalize(
+          invalidateMembers,
+          [input],
+          [],
+          store([...users, { id: '3', type: 'groups' }]),
+        );
+        expect(result).toEqual([{ id: '3', schema: 'groups' }]);
+        expect(entities.Group?.['3']).toEqual(expect.any(Symbol));
+        expect(Object.keys(entities.User ?? {})).toEqual(['1', '2']);
+      });
+
+      test('returns input when no entity is stored', () => {
+        const state = store(users);
+        const once = normalize(invalidateMembers, ['1', '9'], [], state);
+        expect(once.result).toEqual([{ id: '1', schema: 'users' }, '9']);
+        // already invalid
+        expect(normalize(invalidateMembers, ['1'], [], once).result).toEqual([
+          '1',
+        ]);
+      });
+
+      test('throws when several types have the pk stored', () => {
+        const state = store([...users, { id: '1', type: 'groups' }]);
+        expect(() => normalize(invalidateMembers, ['1'], [], state)).toThrow(
+          'users, groups all have this pk',
+        );
+      });
+
+      test('throws when no type gets a pk', () => {
+        expect(() =>
+          normalize(invalidateMembers, [{ message: 'Deleted' }]),
+        ).toThrow('Missing usable primary key');
+      });
     });
 
     test('normalizes with Union instance argument', () => {

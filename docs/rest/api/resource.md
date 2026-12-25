@@ -14,7 +14,6 @@ import StackBlitz from '@site/src/components/StackBlitz';
 import EndpointPlayground from '@site/src/components/HTTP/EndpointPlayground';
 import { groupPostFixtures } from '@site/src/fixtures/group-posts';
 import TypeScriptEditor from '@site/src/components/TypeScriptEditor';
-import DeleteProcess from './\_DeleteProcess.mdx';
 import CollectionLists from '@site/src/components/CollectionLists';
 import MethodInfo from '@site/src/components/MethodInfo';
 
@@ -762,28 +761,40 @@ PostResource.delete({ group: 'react', id: '1' });
 | method  | 'DELETE'                                         |
 |  path   | [path](#path)                                    |
 | schema  | [new Invalidate(schema)](./Invalidate.md) |
-| process | <DeleteProcess />                                |
+| process | adds the [url params the response leaves out](#delete-response) |
 
 </MethodInfo>
 
 Commonly used with [Controller.fetch](/docs/api/Controller#fetch)
 
-#### Response
+#### Response {#delete-response}
 
-`delete` computes the [pk](./Entity.md#pk) of the entity to remove from the url parameters sent plus the response's members.
-The response wins where both have a member, even when it holds `null`. When the
-parameters hold the pk, a successful response needs no particular shape:
+Any successful response removes the entity when the url parameters hold its [pk](./Entity.md#pk). They fill in what the
+response leaves out:
 
 | Response to `PostResource.delete({ group: 'react', id: '1' })` | Members used for the pk                                |
 | -------------------------------------------------------------- | ------------------------------------------------------ |
 | none, a string, or an array                                    | `{ group: 'react', id: '1' }`                          |
-| `{ "message": "Post deleted" }`                                | `{ group: 'react', id: '1', message: 'Post deleted' }` |
-| `{ "id": "1", "title": "Hello" }`                              | `{ group: 'react', id: '1', title: 'Hello' }`          |
+| `{ "id": null, "message": "Post deleted" }`                    | `{ group: 'react', id: '1', message: 'Post deleted' }` |
+| `{ "id": "1", "title": "Hello" }`                              | `{ id: '1', title: 'Hello' }`                          |
 
-When the [path](#path) names the pk's members differently, the response must have them. A [Union](./Union.md) reads
-a non-empty response alone, so it must have both the pk and the type member. If it doesn't, add them in [process](./RestEndpoint.md#process).
+If the server answers a delete it did not complete with a success status, like `{ "success": false }`, throw from
+[process](./RestEndpoint.md#process) to keep the entity.
 
-This allows [Invalidate](./Invalidate.md) to remove the entity from the [entity table](/docs/concepts/normalization)
+The last parameter in the [path](#path) must be a member of the pk. In `/posts/:id/comments/:commentId` it isn't when the comment's pk
+is `id`, and the path's `id` is the post's. The parameters aren't used then, so nothing is removed unless
+the response has the pk. Otherwise return it from [process](./RestEndpoint.md#process):
+
+```ts
+export const CommentResource = resource({
+  path: '/posts/:id/comments/:commentId',
+  schema: Comment,
+}).extend({
+  delete: { process: (value, { commentId }) => ({ id: commentId }) },
+});
+```
+
+For a [Union](./Union.md), a response that doesn't say its type removes the entity [found in the store](./Invalidate.md#with-union-schema).
 
 ### extend() {#extend}
 
