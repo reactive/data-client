@@ -552,12 +552,7 @@ type AdderArgs<E extends (...args: any) => any, ListBody extends boolean> = E ex
     };
 } ? [
     BodyArgs<Parameters<E>, true>
-] extends [never] ? NoCall : ListResponse<E> extends true ? KeepUnion<BodyArgs<Parameters<E>, ListBody>> : NoCall : NoCall;
-/** false when a list argument isn't a list of items: the endpoint has no `body` member, and its
- * response is typed as something other than a list
- *
- * A RestEndpoint's response type can't tell: push takes process() from its list, which may give a page */
-type ListResponse<E extends (...args: any) => any> = 'body' extends keyof E ? true : unknown extends ResolveType<E> ? true : [Extract<ResolveType<E>, readonly any[]>] extends [never] ? false : true;
+] extends [never] ? NoCall : KeepUnion<BodyArgs<Parameters<E>, ListBody>> : NoCall;
 /** Resolved value of a (union member) endpoint: its schema's, or its own when it has none
  *
  * Not EndpointData: this also covers plain functions with no `schema` member */
@@ -566,6 +561,15 @@ type SchemaResult<E extends (...args: any) => any> = E extends {
 } ? [
     S
 ] extends [undefined | null] ? ResolveType<E> : Denormalize<S> : ResolveType<E>;
+/** Resolved value of a (union member) endpoint called with a list as its last argument
+ *
+ * Without a `body` member that list may not be a list of items, so a typed response decides.
+ * A RestEndpoint's response type can't tell: push takes process() from its list, which may give a page */
+type ListBodyResult<E extends (...args: any) => any> = E extends {
+    schema: {
+        _denormalizeList(): infer L;
+    };
+} ? 'body' extends keyof E ? L : unknown extends ResolveType<E> ? L : NonNullable<ResolveType<E>> extends infer R ? R extends readonly any[] ? L : SchemaResult<E> : never : SchemaResult<E>;
 interface ControllerFetch {
     /**
      * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
@@ -579,11 +583,7 @@ interface ControllerFetch {
      * The body is the last argument, after at most one params argument.
      * @see https://dataclient.io/docs/api/Controller#fetch
      */
-    <E extends (...args: any) => any>(endpoint: E, ...args: AdderArgs<E, true>): Promise<E extends {
-        schema: {
-            _denormalizeList(): infer L;
-        };
-    } ? L : SchemaResult<E>>;
+    <E extends (...args: any) => any>(endpoint: E, ...args: AdderArgs<E, true>): Promise<ListBodyResult<E>>;
     /**
      * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
      * @see https://dataclient.io/docs/api/Controller#fetch

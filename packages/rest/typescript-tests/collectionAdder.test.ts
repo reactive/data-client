@@ -252,7 +252,7 @@ export async function moves() {
 }
 
 // a list argument isn't always a list of items; the typed response tells
-export async function listArguments(response: unknown) {
+export async function listArguments(response: unknown, flag: boolean) {
   const { move, push } = TodoResource.getList.schema;
   const moveOne = new Endpoint(
     async ([id, userId]: [number, number]) => ({ id, userId }),
@@ -268,6 +268,25 @@ export async function listArguments(response: unknown) {
   );
   const many = await ctrl.fetch(moveMany, [1, 2]);
   expectType<Todo[]>()(many, true);
+  const moveTwo = new Endpoint(
+    async ([id, otherId]: [number, number]) => [{ id }, { id: otherId }],
+    { schema: move, sideEffect: true },
+  );
+  const either = await ctrl.fetch(flag ? moveOne : moveTwo, [1, 2]);
+  expectType<Todo | Todo[]>()(either, true);
+  const moveAny = new Endpoint(
+    async (ids: number[]) =>
+      ids.length === 1 ? { id: ids[0] } : ids.map(id => ({ id })),
+    { schema: move, sideEffect: true },
+  );
+  const oneOrMany = await ctrl.fetch(moveAny, [1]);
+  expectType<Todo | Todo[]>()(oneOrMany, true);
+  const moveOrNothing = new Endpoint(
+    async (ids: number[]) => (flag ? ids.map(id => ({ id })) : undefined),
+    { schema: move, sideEffect: true },
+  );
+  const manyOrNothing = await ctrl.fetch(moveOrNothing, [1]);
+  expectType<Todo[]>()(manyOrNothing, true);
   const pushUntyped = new Endpoint(async (todos: Partial<Todo>[]) => response, {
     schema: push,
     sideEffect: true,

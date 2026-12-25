@@ -62,21 +62,10 @@ type KeepUnion<A> = A | { readonly [K in keyof A]: never };
  * ListBody: true for the signatures with a list body, false for the rest */
 type AdderArgs<E extends (...args: any) => any, ListBody extends boolean> =
   E extends { schema: { _denormalizeList(): any } } ?
-    [BodyArgs<Parameters<E>, true>] extends [never] ? NoCall
-    : ListResponse<E> extends true ?
-      KeepUnion<BodyArgs<Parameters<E>, ListBody>>
-    : NoCall
+    [BodyArgs<Parameters<E>, true>] extends [never] ?
+      NoCall
+    : KeepUnion<BodyArgs<Parameters<E>, ListBody>>
   : NoCall;
-
-/** false when a list argument isn't a list of items: the endpoint has no `body` member, and its
- * response is typed as something other than a list
- *
- * A RestEndpoint's response type can't tell: push takes process() from its list, which may give a page */
-type ListResponse<E extends (...args: any) => any> =
-  'body' extends keyof E ? true
-  : unknown extends ResolveType<E> ? true
-  : [Extract<ResolveType<E>, readonly any[]>] extends [never] ? false
-  : true;
 
 /** Resolved value of a (union member) endpoint: its schema's, or its own when it has none
  *
@@ -87,6 +76,21 @@ type SchemaResult<E extends (...args: any) => any> =
       ResolveType<E>
     : Denormalize<S>
   : ResolveType<E>;
+
+/** Resolved value of a (union member) endpoint called with a list as its last argument
+ *
+ * Without a `body` member that list may not be a list of items, so a typed response decides.
+ * A RestEndpoint's response type can't tell: push takes process() from its list, which may give a page */
+type ListBodyResult<E extends (...args: any) => any> =
+  E extends { schema: { _denormalizeList(): infer L } } ?
+    'body' extends keyof E ? L
+    : unknown extends ResolveType<E> ? L
+    : NonNullable<ResolveType<E>> extends infer R ?
+      R extends readonly any[] ?
+        L
+      : SchemaResult<E>
+    : never
+  : SchemaResult<E>;
 
 export interface ControllerFetch {
   /**
@@ -109,9 +113,7 @@ export interface ControllerFetch {
   <E extends (...args: any) => any>(
     endpoint: E,
     ...args: AdderArgs<E, true>
-  ): Promise<
-    E extends { schema: { _denormalizeList(): infer L } } ? L : SchemaResult<E>
-  >;
+  ): Promise<ListBodyResult<E>>;
   /**
    * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
    * @see https://dataclient.io/docs/api/Controller#fetch

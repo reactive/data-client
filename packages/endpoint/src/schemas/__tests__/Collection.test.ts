@@ -2559,15 +2559,17 @@ describe(`${schema.Collection.name} normalization`, () => {
           a: [{ ...post, group: { id: 'a' } }],
           b: [],
         });
-        const moved: any = normalize(
-          feed.move,
-          { ...post, group: { id: 'b' } },
-          [{ id: '1' }],
-          state,
-        );
-        expect(moved.entities.GroupPost['1'].group).toBe('b');
-        expect(refs(feed, moved, 'a')).toEqual([]);
-        expect(refs(feed, moved, 'b')).toEqual(['post 1']);
+        for (const group of [{ id: 'b' }, 'b']) {
+          const moved: any = normalize(
+            feed.move,
+            { ...post, group },
+            [{ id: '1' }],
+            state,
+          );
+          expect(moved.entities.GroupPost['1'].group).toBe('b');
+          expect(refs(feed, moved, 'a')).toEqual([]);
+          expect(refs(feed, moved, 'b')).toEqual(['post 1']);
+        }
       }
     });
 
