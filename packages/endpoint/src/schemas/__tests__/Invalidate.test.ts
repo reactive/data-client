@@ -226,13 +226,15 @@ describe(`${schema.Invalidate.name} normalization`, () => {
         expect(entities.Group?.['3']).toMatchObject({ id: '3' });
       });
 
-      test("looks in the store when the type function can't read a pk", () => {
+      test.each([
+        ["can't read a pk", (input: any) => input.type.toLowerCase()],
+        [
+          'has a default',
+          (input: any) => (input.type === 'users' ? 'users' : 'groups'),
+        ],
+      ])('looks in the store when the type function %s', (_, getType) => {
         const { result } = normalize(
-          [
-            new Invalidate({ users: User, groups: Group }, (input: any) =>
-              input.type.toLowerCase(),
-            ),
-          ],
+          [new Invalidate({ users: User, groups: Group }, getType)],
           ['1'],
           [],
           store(users),

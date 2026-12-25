@@ -817,6 +817,26 @@ describe('resource()', () => {
       },
     );
 
+    it('when process() changes the response in place', async () => {
+      class Mongo extends Item {
+        static process(value: any): any {
+          value.id = value._id;
+          delete value._id;
+          return value;
+        }
+      }
+      const MongoResource = resource({
+        path: 'http\\://test.com/items/:id',
+        schema: Mongo,
+      });
+      mynock.delete(`/items/5`).reply(200, { _id: '5' });
+      expect(
+        await listAfterDelete(MongoResource, [{ _id: '5' }, { _id: '6' }], {
+          id: '5',
+        }),
+      ).toMatchObject([{ id: '6' }]);
+    });
+
     describe("not by a parent's id in the url", () => {
       class Comment extends Entity {
         id?: string = undefined;
@@ -1145,21 +1165,29 @@ describe('resource()', () => {
     it.each([
       [
         'needs the params',
+        'id',
         (item: any, params: any) =>
           params?.tenant && item.id ? `${params.tenant},${item.id}` : undefined,
       ],
       [
         'falls back to the params',
+        'id',
         (item: any, params: any) => item.id || params?.id,
       ],
       [
+        'falls back to a param with another name',
+        'itemId',
+        (item: any, params: any) => item.id || params?.itemId,
+      ],
+      [
         'needs one param and falls back to another',
+        'id',
         (item: any, params: any) => {
           const id = item.id || params?.id;
           return params?.tenant && id ? `${params.tenant},${id}` : undefined;
         },
       ],
-    ])('when pk() %s', async (_, getPk) => {
+    ])('when pk() %s', async (_, idParam, getPk) => {
       class SharedByArgs extends Shared {
         pk(_parent?: any, _key?: string, args?: readonly any[]) {
           return getPk(this, args?.[0]);
@@ -1169,7 +1197,7 @@ describe('resource()', () => {
         userId = '';
       }
       const ArgsResource = resource({
-        path: 'http\\://test.com/:tenant/users/:userId/items/:id',
+        path: `http\\://test.com/:tenant/users/:userId/items/:${idParam}`,
         schema: new Union(
           { shared: SharedByArgs, personal: PersonalByArgs },
           classify,
@@ -1182,7 +1210,7 @@ describe('resource()', () => {
           await listAfterDelete(
             ArgsResource,
             [{ id: '5' }, { id: '5', userId: '8' }],
-            { tenant: 'acme', userId: '8', id: '5' },
+            { tenant: 'acme', userId: '8', [idParam]: '5' },
             { tenant: 'acme', userId: '8' },
           ),
         ).toEqual([PersonalByArgs.fromJS({ id: '5', userId: '8' })]);

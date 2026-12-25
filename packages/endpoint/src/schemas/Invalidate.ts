@@ -92,7 +92,14 @@ export default class Invalidate<
   private typeOf(input: any, parent?: any, key?: any): string | undefined {
     if (typeof input === 'object')
       return this.getSchemaAttribute(input, parent, key) ?? undefined;
-    // a pk by itself has no members, but its parent might say its type
+    // A pk by itself has no members, but its parent might say its type.
+    // The same answer without the parent is only a function's default.
+    const type = this.tryTypeOf(input, parent, key);
+    return type === this.tryTypeOf(input) ? undefined : type;
+  }
+
+  /** undefined when `schemaAttribute` needs an object, or its parent */
+  private tryTypeOf(input: any, parent?: any, key?: any): string | undefined {
     try {
       return this.getSchemaAttribute(input, parent, key) ?? undefined;
     } catch {

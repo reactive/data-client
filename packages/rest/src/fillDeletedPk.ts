@@ -23,9 +23,9 @@ export function fillDeletedPk(
   const bodyType = tryType(invalidate, body);
   // A response with a pk also decides which type of a Union was deleted. It has one when
   // the pk would differ without its members. pk() can read the params too, so it's also
-  // tried without each one that the response has, which would hide the difference.
+  // tried without each one, as a param with the same value would hide the difference.
   const bodyHasPk = () =>
-    [params, ...Object.keys(body).map(name => omit(params, [name]))].some(
+    [params, ...Object.keys(params).map(name => omit(params, [name]))].some(
       args => {
         const pk = tryPk(bodyType, body, args);
         return pk !== undefined && pk !== tryPk(bodyType, {}, args);
@@ -87,7 +87,9 @@ function tryType(invalidate: any, value: any): any {
 function tryPk(entity: any, value: any, params: any): string | undefined {
   const args = [params];
   try {
-    const pk = `${entity.pk(entity.process(value, undefined, undefined, args) ?? value, undefined, undefined, args)}`;
+    // process() may change its input, which has still to be normalized
+    const input = { ...value };
+    const pk = `${entity.pk(entity.process(input, undefined, undefined, args) ?? input, undefined, undefined, args)}`;
     return ['', 'undefined', 'null'].includes(pk) ? undefined : pk;
   } catch {
     return undefined;
