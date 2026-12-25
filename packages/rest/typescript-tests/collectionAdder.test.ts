@@ -353,6 +353,14 @@ export function wrappedListMetadata() {
   });
   expectType<typeof data.push>()(recursive.push.schema, true);
 
+  type User = { name: string; team: Team };
+  type Team = { size: number; owner: User | null };
+  const cycle = new RestEndpoint({
+    path: '/todos',
+    schema: { data, user: {} as User },
+  });
+  expectType<typeof data.push>()(cycle.push.schema, true);
+
   // every model references every other, so following each path would never finish
   type Key =
     | 'a'
@@ -412,6 +420,19 @@ export function wrappedListMetadata() {
     schema: { first: Todo, page, node, payload: null as unknown },
   });
   expectType<never>()(noList.push.schema, true);
+
+  const listMap = new RestEndpoint({
+    path: '/todos',
+    schema: { lists: {} as Record<string, typeof data>, count: 0 },
+  });
+  expectType<typeof data.push>()(listMap.push.schema, true);
+
+  // not mistaken for a function
+  const bindKey = new RestEndpoint({
+    path: '/todos',
+    schema: { page: { data, bind: '' }, count: 0 },
+  });
+  expectType<typeof data.push>()(bindKey.push.schema, true);
 
   class Board extends Entity {
     id = '';

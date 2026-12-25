@@ -1558,14 +1558,12 @@ type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends {
     schema: infer Q;
     denormalize: any;
     prototype?: undefined;
-} ? 0 extends 1 & Q ? Untyped : Q : S extends readonly unknown[] | {
-    bind: any;
-} ? never : S extends object ? SchemaMembers<S> : never;
+} ? 0 extends 1 & Q ? Untyped : Q : S extends readonly unknown[] | Function ? never : S extends object ? SchemaMembers<S> : never;
 /** Collections in a schema, up to eight objects deep (`schema.Object` counts as two).
  *
  * A union when there are several, as types can't tell which key comes first.
  * Optional and nullable ones count, as they are used when present.
- * `never` when there are none, or `any` if an `any` member could hold one.
+ * When there are none, `any` if an `any` member could hold one, or else `never`.
  * Levels are written out because recursion never ends on self-referencing types.
  */
 type ExtractCollection<S extends Schema | undefined> = Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<S>>>>>>>> extends (infer C) ? [

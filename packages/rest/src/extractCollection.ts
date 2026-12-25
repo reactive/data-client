@@ -49,7 +49,8 @@ type Unwrap<S> =
       Untyped
     : Q
   : // arrays, functions and Entity classes are not searched
-  S extends readonly unknown[] | { bind: any } ? never
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-function-type
+  S extends readonly unknown[] | Function ? never
   : S extends object ? SchemaMembers<S>
   : never;
 
@@ -57,7 +58,7 @@ type Unwrap<S> =
  *
  * A union when there are several, as types can't tell which key comes first.
  * Optional and nullable ones count, as they are used when present.
- * `never` when there are none, or `any` if an `any` member could hold one.
+ * When there are none, `any` if an `any` member could hold one, or else `never`.
  * Levels are written out because recursion never ends on self-referencing types.
  */
 export type ExtractCollection<S extends Schema | undefined> =
