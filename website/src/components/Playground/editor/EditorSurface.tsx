@@ -59,7 +59,7 @@ export default function EditorSurface({
   topLevelAwait = false,
   leadTab,
 }: EditorSurfaceProps) {
-  // has an `exhaustive-deps` disable, which the compiler skips
+  // the compiler skips functions with an `exhaustive-deps` disable
   'use no memo';
 
   const id = useModelId();

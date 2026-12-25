@@ -27,7 +27,7 @@ export default function useDefinitionOpener({
    * once the editor has mounted and shows */
   reveal?: Pick<CodeTarget, 'line'>;
 }) {
-  // has an `exhaustive-deps` disable, which the compiler skips
+  // the compiler skips functions with an `exhaustive-deps` disable
   'use no memo';
 
   const [request, setRequest] = useState<OpenRequest | null>(null);

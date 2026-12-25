@@ -123,7 +123,8 @@ export default function StorePanel({
    * its sheet (`useSheetTop`) */
   layer?: HTMLElement | null;
 }) {
-  // keeps the latest groups, steps and model in refs written during render
+  // keeps the latest groups, steps and model in refs written during render,
+  // and `chipNav` has a getter, which the compiler doesn't support
   'use no memo';
 
   const live = useContext(StateContext);
@@ -1006,7 +1007,7 @@ function Level({
   diff?: Diff;
   children: (scroller: Scroller) => React.ReactNode;
 }) {
-  // has an `exhaustive-deps` disable, which the compiler skips
+  // the compiler skips functions with an `exhaustive-deps` disable
   'use no memo';
 
   const ref = useRef<HTMLDivElement>(null);

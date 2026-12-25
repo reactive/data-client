@@ -726,7 +726,7 @@ export default memo(function Timeline({
   onMark: (seq: number) => void;
   onPreview: OnPreview;
 }) {
-  // has an `exhaustive-deps` disable, which the compiler skips
+  // the compiler skips functions with an `exhaustive-deps` disable
   'use no memo';
 
   const { seq: selected } = useNavState();

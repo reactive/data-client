@@ -110,7 +110,7 @@ export function useFollow(
   paused = false,
   sprung = false,
 ) {
-  // has an `exhaustive-deps` disable, which the compiler skips
+  // the compiler skips functions with an `exhaustive-deps` disable
   'use no memo';
 
   const follow = useRef(true);

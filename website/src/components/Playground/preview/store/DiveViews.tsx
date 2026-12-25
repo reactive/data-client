@@ -332,7 +332,7 @@ function searchText(row: AnyRow) {
 /** Which of `count` rows are on screen in `scroller`; an open record
  * (below row `openIndex`) adds its measured height */
 function useWindow(scroller: Scroller, count: number, openIndex: number) {
-  // reads the measured heights during render
+  // reads refs (the measured heights) during render
   'use no memo';
 
   const spacer = useRef<HTMLTableRowElement>(null);

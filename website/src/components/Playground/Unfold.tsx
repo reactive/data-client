@@ -32,7 +32,7 @@ export default function Unfold({
   onShutWithFocus?: () => void;
   children: React.ReactNode;
 }) {
-  // has an `exhaustive-deps` disable, which the compiler skips
+  // the compiler skips functions with an `exhaustive-deps` disable
   'use no memo';
 
   const ref = useRef<HTMLDivElement>(null);
