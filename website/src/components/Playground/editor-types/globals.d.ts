@@ -1712,9 +1712,11 @@ interface RestInstanceBase<F extends FetchFunction = FetchFunction, S extends Sc
 } = {
     path: string;
 }> extends EndpointInstanceInterface<F, S, M>, RestInstanceExtenders {
-    /** @see https://dataclient.io/rest/api/RestEndpoint#body */
+    /** Only used for types; reading it at runtime is unsafe
+     * @see https://dataclient.io/rest/api/RestEndpoint#body */
     readonly body: 'body' extends keyof O ? O['body'] : any;
-    /** @see https://dataclient.io/rest/api/RestEndpoint#searchParams */
+    /** Only used for types; reading it at runtime is unsafe
+     * @see https://dataclient.io/rest/api/RestEndpoint#searchParams */
     readonly searchParams: 'searchParams' extends keyof O ? O['searchParams'] : unknown;
     /** Pattern to construct url based on Url Parameters
      * @see https://dataclient.io/rest/api/RestEndpoint#path
@@ -1864,9 +1866,12 @@ type ExtendedOptions<O extends PartialRestGenerics, E extends RestInstanceBase> 
 /** Like FromFallBack, but `undefined` when `E` doesn't set the option.
  *
  * `E`'s member is optional so that subclasses can declare it: unset reads as `string | undefined`,
- * and set as `'literal' | undefined`, or `string` from a subclass.
+ * and set as `'literal' | undefined`, or `string` from a subclass. An option typed as plain `string`
+ * reads like an unset one, but `getPage` exists.
  */
-type ExtendedLiteral<K extends 'paginationField' | 'movePath', O, E extends RestInstanceBase> = K extends keyof O ? O[K] : string | undefined extends E[K] ? undefined : [E[K]] extends [undefined] ? undefined : Exclude<E[K], undefined>;
+type ExtendedLiteral<K extends 'paginationField' | 'movePath', O, E extends RestInstanceBase> = K extends keyof O ? O[K] : string | undefined extends E[K] ? K extends 'paginationField' ? E extends {
+    getPage: {};
+} ? string : undefined : undefined : [E[K]] extends [undefined] ? undefined : Exclude<E[K], undefined>;
 type RestExtendedEndpoint<O extends PartialRestGenerics, E extends RestInstanceBase> = OptionsToRestEndpoint<O, E, (...args: Parameters<E>) => O['process'] extends {} ? Promise<ReturnType<O['process']>> : 'content' extends keyof O ? Promise<ContentReturnType<O['content'] & ContentType>> : ReturnType<E>> & (keyof O extends KeyofRestEndpoint ? unknown : Omit<O, KeyofRestEndpoint>) & (keyof E extends KeyofRestEndpoint ? unknown : Omit<E, KeyofRestEndpoint | keyof O>);
 /** PartialRestGenerics without `process`. Options passed to the constructor, extend() and
  * resource().extend() are constrained by this, so RestEndpointOptions' typed `process` member is
@@ -2053,7 +2058,7 @@ type RestType<UrlParams = any, Body = any, S extends Schema | undefined = Schema
 } = {
     path: string;
     paginationField: string;
-}> = RestInstance<RestFetch<UrlParams, Body, R>, S, M, O>;
+}> = IfTypeScriptLooseNull<RestInstance<RestFetch<UrlParams, Body, R>, S, M, O>, BodyKind<Body> extends 'none' ? RestTypeNoBody<UrlParams, S, M, R, O> : BodyKind<Body> extends 'required' ? RestTypeWithBody<UrlParams, S, M, Body, R, O> : RestTypeWithBody<UrlParams, S, M, DefinedBody<Body>, R, O> | RestTypeNoBody<UrlParams, S, M, R, O>>;
 type RestTypeWithBody<UrlParams = any, S extends Schema | undefined = Schema | undefined, M extends boolean | undefined = boolean | undefined, Body = any, R = any, O extends {
     path: string;
     body?: any;

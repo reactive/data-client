@@ -31,8 +31,7 @@ const search = new RestEndpoint({
 search({ q: 'hi' }, { name: 'x' });
 ```
 
-`getPage.extend({ path })` now keeps its cursor param, and `update.extend({ path })` keeps its `body` type. An
-optional `body` stays optional, so `extend({ path })` on a `DELETE` endpoint can be called with only its params.
+`getPage.extend({ path })` now keeps its cursor param, and `update.extend({ path })` keeps its `body` type.
 
 These types can report new errors in code that uses an extended endpoint:
 

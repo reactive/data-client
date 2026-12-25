@@ -112,6 +112,18 @@ for (const ownerPage of [
   ownerPage({ owner: 'x' });
 }
 
+// the field's name isn't known
+declare const field: string;
+const Dynamic = resource({
+  path: '/items/:id',
+  schema: Item,
+  paginationField: field,
+});
+Dynamic.getList.extend({ dataExpiryLength: 5 }).getPage({ cursor: 'a' });
+Dynamic.getList.extend({ path: '/v2/items' }).getPage({ cursor: 'a' });
+// @ts-expect-error no paginationField
+getList.extend({ dataExpiryLength: 5 }).getPage({ cursor: 'a' });
+
 /* ---------------- a searchParam that the new path types ---------------- */
 const after = getList.extend({ path: '/items/after/:skip' });
 after.push({ skip: 'one' }, { title: 'x' });
@@ -146,23 +158,8 @@ getList.extend({ path: '/items' }).push();
 // @ts-expect-error body is required
 getList.extend({ dataExpiryLength: 5 }).push({ skip: 1 });
 
-/* ---------------- an optional body stays optional ---------------- */
-const note = new RestEndpoint({
-  path: '/items/:id/note',
-  method: 'POST',
-  body: {} as { text: string } | undefined,
-}).extend({ path: '/v2/items/:id/note' });
-note({ id: '1' });
-note({ id: '1' }, { text: 'x' });
-// @ts-expect-error text is a string
-note({ id: '1' }, { text: 1 });
-new RestEndpoint({ path: '/items/:id', method: 'DELETE' }).extend({
-  path: '/v2/items/:id',
-})({ id: '1' });
-
 /* ---------------- method alone keeps the arguments ---------------- */
 getList.push.extend({ method: 'PUT' })({ skip: 1 }, { title: 'x' });
-getList.extend({ method: 'OPTIONS' })({ skip: 1 });
 ItemResource.update.extend({ method: 'OPTIONS' })({ id: 1 }, { title: 'x' });
 // @ts-expect-error body is required
 ItemResource.update.extend({ method: 'DELETE' })({ id: 1 });

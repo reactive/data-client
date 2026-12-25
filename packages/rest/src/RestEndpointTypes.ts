@@ -98,9 +98,11 @@ export interface RestInstanceBase<
   } = { path: string },
 >
   extends EndpointInstanceInterface<F, S, M>, RestInstanceExtenders {
-  /** @see https://dataclient.io/rest/api/RestEndpoint#body */
+  /** Only used for types; reading it at runtime is unsafe
+   * @see https://dataclient.io/rest/api/RestEndpoint#body */
   readonly body: 'body' extends keyof O ? O['body'] : any;
-  /** @see https://dataclient.io/rest/api/RestEndpoint#searchParams */
+  /** Only used for types; reading it at runtime is unsafe
+   * @see https://dataclient.io/rest/api/RestEndpoint#searchParams */
   readonly searchParams: 'searchParams' extends keyof O ? O['searchParams']
   : // unknown is identity with '&' type operator
     unknown;
@@ -364,7 +366,8 @@ type ExtendedOptions<
 /** Like FromFallBack, but `undefined` when `E` doesn't set the option.
  *
  * `E`'s member is optional so that subclasses can declare it: unset reads as `string | undefined`,
- * and set as `'literal' | undefined`, or `string` from a subclass.
+ * and set as `'literal' | undefined`, or `string` from a subclass. An option typed as plain `string`
+ * reads like an unset one, but `getPage` exists.
  */
 type ExtendedLiteral<
   K extends 'paginationField' | 'movePath',
@@ -372,7 +375,12 @@ type ExtendedLiteral<
   E extends RestInstanceBase,
 > =
   K extends keyof O ? O[K]
-  : string | undefined extends E[K] ? undefined
+  : string | undefined extends E[K] ?
+    K extends 'paginationField' ?
+      E extends { getPage: {} } ?
+        string
+      : undefined
+    : undefined
   : [E[K]] extends [undefined] ? undefined
   : Exclude<E[K], undefined>;
 
@@ -722,7 +730,14 @@ export type RestType<
     searchParams?: any;
     paginationField?: string | undefined;
   } = { path: string; paginationField: string },
-> = RestInstance<RestFetch<UrlParams, Body, R>, S, M, O>;
+> = IfTypeScriptLooseNull<
+  RestInstance<RestFetch<UrlParams, Body, R>, S, M, O>,
+  BodyKind<Body> extends 'none' ? RestTypeNoBody<UrlParams, S, M, R, O>
+  : BodyKind<Body> extends 'required' ?
+    RestTypeWithBody<UrlParams, S, M, Body, R, O>
+  : | RestTypeWithBody<UrlParams, S, M, DefinedBody<Body>, R, O>
+    | RestTypeNoBody<UrlParams, S, M, R, O>
+>;
 
 export type RestTypeWithBody<
   UrlParams = any,
