@@ -88,21 +88,24 @@ export type CollectionValuesAdder<S extends PolymorphicInterface> =
     T
   : never;
 
+/** Members whose rows have an identity, so move can find them in a list */
+type EntityMember = EntityInterface | EntityMap | schema.UnionInstance;
+
 /** Schema to remove/move (by value) from a Collection(Array|Values)
- * Array Collections resolve one item or a list, like push; Values conceptually only return a single item
+ * Array Collections of Member resolve one item or a list, like push; others conceptually only return a single item
  */
 export type CollectionArrayOrValuesAdder<
   S extends PolymorphicInterface,
   Args extends any[] = any[],
   Parent = any,
+  Member = EntityMember,
 > = ArrayAdder<
   S,
   Args,
   Parent,
   S['schema'],
   ReturnType<S['normalize']>,
-  // rows are found by their Entity
-  EntityInterface | EntityMap | schema.UnionInstance
+  Member
 >;
 
 export interface CollectionInterface<
@@ -254,7 +257,12 @@ export interface CollectionInterface<
   /** Schema to remove (by value) from a Collection(Array|Values)
    * @see https://dataclient.io/rest/api/Collection#remove
    */
-  remove: CollectionArrayOrValuesAdder<S, Args, Parent>;
+  remove: CollectionArrayOrValuesAdder<
+    S,
+    Args,
+    Parent,
+    EntityMember | schema.Scalar
+  >;
 
   /** Schema to move items between Collections (remove from old, add to new)
    *

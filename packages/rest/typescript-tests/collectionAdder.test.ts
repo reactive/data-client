@@ -347,14 +347,20 @@ export function updateCallbacks() {
   return [onRemove, onMove];
 }
 
-// rows are found by their Entity, so a list of rows without one isn't accepted
-export function rowsWithoutEntity() {
+// rows are found by their identity, so a list of plain object rows isn't accepted
+export function memberIdentity() {
   const rows = new Collection([new schema.Object({ todo: Todo })]);
   // @ts-expect-error
   ctrl.set(rows.remove, {}, [{ todo: { id: 1 } }]);
   // @ts-expect-error
   ctrl.set(rows.move, {}, [{ todo: { id: 1 } }]);
   ctrl.set(rows.push, {}, [{ todo: { id: 1 } }]);
+  const cells = new Collection([
+    new schema.Scalar({ lens: args => args[0]?.lens, key: 'lens' }),
+  ]);
+  ctrl.set(cells.remove, { lens: 'a' }, [{ id: 1 }, { id: 2 }]);
+  // @ts-expect-error move needs an Entity
+  ctrl.set(cells.move, { lens: 'a' }, [{ id: 1 }, { id: 2 }]);
 }
 
 // push takes process() from its list, so that response type says nothing about push's own
@@ -367,6 +373,9 @@ export async function pushFromTypedPage() {
     },
   });
   const many = await ctrl.fetch(page.push, [{ title: 'a' }]);
+  const bulkPush = page.push.extend({ body: [] as Partial<Todo>[] });
+  const bulk = await ctrl.fetch(bulkPush, [{ title: 'a' }]);
+  expectType<Todo[]>()(bulk, true);
   expectType<Todo[]>()(many, true);
 }
 

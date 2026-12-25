@@ -1233,7 +1233,7 @@ const deleteAndRemove = MyResource.delete.extend({
 
 Creates a PATCH endpoint that moves Entities between [Collections](./Collection.md). It removes from
 collections matching the entity's existing state and adds to collections matching the new values
-(from the body/last arg).
+(from the response, then the body). See [Collection.move](./Collection.md#move) for which values win.
 
 Returns a new RestEndpoint with [method](#method): 'PATCH' and schema: [Collection.move](./Collection.md#move)
 
