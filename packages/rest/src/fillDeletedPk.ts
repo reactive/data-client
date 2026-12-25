@@ -37,9 +37,7 @@ export function fillDeletedPk(
   );
   const itemName = sentNames[sentNames.length - 1];
   const ownParams = omit(params, sentNames.slice(0, -1));
-  // Changed, not left out, as process() can throw without it. Adds digits, so a number
-  // still parses as one; on both ends, as pk() can use just one, like the id in a slug
-  const otherItem = { [itemName]: `1${params?.[itemName]}1` };
+  const otherItem = { [itemName]: otherId(params?.[itemName]) };
 
   // Invalidate looks for all types in the store when it isn't known
   const possibleTypes: any[] =
@@ -47,8 +45,9 @@ export function fillDeletedPk(
   // and then doesn't take a pk that is only from the args, so `body` alone has to have it
   const bodyArgs = type ? params : {};
   // an empty response says nothing about the item, so the params are all there is
+  const isEmpty = !Object.keys(body).length;
   const paramsHelp =
-    !Object.keys(body).length ||
+    isEmpty ||
     possibleTypes.some(entity => {
       const pk = tryPk(entity, filled, params);
       return (
@@ -60,11 +59,14 @@ export function fillDeletedPk(
   // the pk changes without it, but not with another `name`
   const usesParentPk = possibleTypes.some(entity => {
     const pk = tryPk(entity, filled, params);
-    return (
-      pk !== tryPk(entity, fill(body, ownParams), ownParams) &&
-      pk ===
-        tryPk(entity, { ...filled, ...otherItem }, { ...params, ...otherItem })
+    if (pk === tryPk(entity, fill(body, ownParams), ownParams)) return false;
+    const otherPk = tryPk(
+      entity,
+      { ...filled, ...otherItem },
+      { ...params, ...otherItem },
     );
+    // when process() rejects the other name, only an empty response needs the params
+    return otherPk === pk || (otherPk === undefined && !isEmpty);
   });
   return paramsHelp && !usesParentPk ? filled : body;
 }
@@ -74,6 +76,16 @@ function fill(body: any, params: any) {
   const filled = { ...body };
   for (const key in params) filled[key] ??= params[key];
   return filled;
+}
+
+/** An id in the same format, as process() can check that, that differs in every part,
+ * as pk() can use just one: 5-title -> 4-sjskf */
+function otherId(id: any) {
+  if (typeof id === 'number') return id + 1;
+  return `${id}`.replace(/[^\W_]|[^\0-\x7f]/g, char => {
+    const digit = parseInt(char, 36);
+    return isNaN(digit) ? 'a' : (digit ^ 1).toString(36);
+  });
 }
 
 function omit(from: any, names: string[]) {

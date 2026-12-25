@@ -605,7 +605,7 @@ describe('resource()', () => {
   async function listAfterDelete(
     { getList, delete: del }: { getList: any; delete: any },
     list: object[],
-    params: Record<string, string>,
+    params: Record<string, string | number>,
     ...listArgs: object[]
   ): Promise<any[]> {
     const { result, controller } = renderDataClient(
@@ -859,25 +859,48 @@ describe('resource()', () => {
         ).toMatchObject([{ id: '6' }]);
       });
 
-      it('when the body has the pk, which process() needs', async () => {
-        class StrictComment extends Comment {
-          static process(value: any): any {
-            return { ...value, commentId: `${BigInt(value.commentId)}` };
+      it.each([
+        ['converts to a number', 5, (id: any) => `${BigInt(id)}`],
+        ['converts to a number', -5, (id: any) => `${BigInt(id)}`],
+        [
+          'needs as a number',
+          5,
+          (id: any) => {
+            if (!Number.isInteger(id)) throw new Error('not a number');
+            return id;
+          },
+        ],
+      ])(
+        'when the body has the pk, which process() %s (%s)',
+        async (_, commentId, convert) => {
+          class StrictComment extends Comment {
+            static process(value: any): any {
+              return { ...value, commentId: convert(value.commentId) };
+            }
           }
-        }
-        const StrictResource = resource({
-          path: CommentResource.delete.path,
-          schema: StrictComment,
-        });
-        mynock.delete(`/posts/6/comments/5`).reply(200, { commentId: 5 });
-        const list = [
-          { id: '5', commentId: 5 },
-          { id: '6', commentId: 6 },
-        ];
-        expect(
-          await listAfterDelete(StrictResource, list, params, { id: '6' }),
-        ).toMatchObject([{ id: '6' }]);
-      });
+          const StrictResource = resource({
+            path: CommentResource.delete.path,
+            schema: StrictComment,
+          });
+          const list = [
+            { id: `${commentId}`, commentId },
+            { id: '6', commentId: 6 },
+          ];
+          for (const param of [commentId, `${commentId}`]) {
+            mynock
+              .delete(`/posts/6/comments/${commentId}`)
+              .reply(200, { commentId });
+            expect(
+              await listAfterDelete(
+                StrictResource,
+                list,
+                { id: '6', commentId: param },
+                { id: '6' },
+              ),
+            ).toMatchObject([{ id: '6' }]);
+          }
+        },
+      );
 
       it.each([
         ['only a message', 200, message, CommentResource],
@@ -950,6 +973,8 @@ describe('resource()', () => {
     it.each([
       ['5-title', /^\d+/],
       ['title-5', /\d+$/],
+      ['post-5-title', /\d+/],
+      ['título-5-ñ', /\d+/],
     ])(
       'when the pk has a parent and part of the param (%s)',
       async (id, re) => {
@@ -965,7 +990,9 @@ describe('resource()', () => {
           path: 'http\\://test.com/groups/:group/posts/:id',
           schema: Post,
         });
-        mynock.delete(`/groups/five/posts/${id}`).reply(204);
+        mynock
+          .delete(`/groups/five/posts/${encodeURIComponent(id)}`)
+          .reply(204);
         const group = 'five';
         expect(
           await listAfterDelete(
@@ -980,6 +1007,36 @@ describe('resource()', () => {
         ).toMatchObject([{ id: '6' }]);
       },
     );
+
+    it("when the body is empty and process() only takes the item's own id", async () => {
+      class Member extends Entity {
+        group = '';
+        id = '';
+
+        pk() {
+          return `${this.group},${this.id}`;
+        }
+
+        static process(value: any): any {
+          if (!['5', '6'].includes(value.id)) throw new Error('unknown id');
+          return { ...value };
+        }
+      }
+      const MemberResource = resource({
+        path: 'http\\://test.com/groups/:group/members/:id',
+        schema: Member,
+      });
+      mynock.delete(`/groups/five/members/5`).reply(204);
+      const group = 'five';
+      expect(
+        await listAfterDelete(
+          MemberResource,
+          items.map(item => ({ group, ...item })),
+          { group, id: '5' },
+          { group },
+        ),
+      ).toMatchObject([{ id: '6' }]);
+    });
 
     it('when only the query has the pk', async () => {
       const ItemResource = resource({
