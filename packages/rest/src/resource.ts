@@ -112,6 +112,12 @@ This warning will not show in production.`,
     ),
     name: getName('getList'),
   });
+  const isEntity = !!(schema as any).process;
+  const deleteSchema =
+    // Entity || Union
+    isEntity || (schema as any)._hoistable ?
+      new Invalidate(schema as any)
+    : schema;
   const ret = {
     get,
     getList,
@@ -135,11 +141,7 @@ This warning will not show in production.`,
     delete: new Endpoint({
       ...extraMutateOptions,
       path,
-      schema:
-        // Entity || Union
-        (schema as any).process || (schema as any)._hoistable ?
-          new Invalidate(schema as any)
-        : schema,
+      schema: deleteSchema,
       method: 'DELETE',
       // a `body` in the resource's options is for its other mutations
       body: undefined,
@@ -155,8 +157,9 @@ This warning will not show in production.`,
             params,
           );
         if (!res || !Object.keys(res).length) return params;
-        if (!(this.schema instanceof Invalidate)) return res;
-        // Invalidate only needs the pk; params hold what a body like `{ message }` leaves out
+        // params could change which entity type a Union or custom schema picks
+        if (!isEntity || this.schema !== deleteSchema) return res;
+        // only the pk is needed; params hold what a body like `{ message }` leaves out
         return typeof res === 'object' && !Array.isArray(res) ?
             { ...params, ...res }
           : params;

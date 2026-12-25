@@ -668,6 +668,39 @@ describe('resource()', () => {
     ).resolves.toEqual(body);
   });
 
+  it('delete does not let params pick the entity type of a Union', async () => {
+    class Shared extends Entity {
+      id = '';
+    }
+    class Personal extends Shared {
+      userId = '';
+    }
+    const types = { shared: Shared, personal: Personal };
+    const classify = (item: any) => (item.userId ? 'personal' : 'shared');
+    const ItemResource = resource({
+      path: 'http\\://test.com/users/:userId/items/:id',
+      schema: new Union(types, classify),
+    });
+    mynock.delete(`/users/8/items/5`).reply(200, { id: '5' });
+    const { result, controller } = renderDataClient(
+      () => useSuspense(ItemResource.getList, { userId: '8' }),
+      {
+        initialFixtures: [
+          {
+            endpoint: ItemResource.getList,
+            args: [{ userId: '8' }],
+            response: [{ id: '5' }, { id: '5', userId: '8' }],
+          },
+        ],
+      },
+    );
+    expect(result.current).toHaveLength(2);
+    await act(async () => {
+      await controller.fetch(ItemResource.delete, { userId: '8', id: '5' });
+    });
+    expect(result.current).toEqual([Personal.fromJS({ id: '5', userId: '8' })]);
+  });
+
   it('UserResource.get should work', async () => {
     const { result, waitForNextUpdate } = renderDataClient(() => {
       return useSuspense(UserResource.get, { group: 'five', id: '5' });

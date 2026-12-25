@@ -14,6 +14,6 @@ await ctrl.fetch(ItemResource.delete, { id: '5' });
 // item 5 is gone from ItemResource.getList
 ```
 
-A `process()` override on `delete` that only returned the params is no longer needed. The response's own members still win over the params, and a `delete` extended with another `schema` still gets the response as is.
+A `process()` override on `delete` that only returned the params is no longer needed, unless the server sends a placeholder like `{ "id": null }`: the response's own members win over the params. A `Union` resource, or a `delete` extended with another `schema`, still gets the response as is.
 
 Calling `ItemResource.delete()` directly now resolves to the params plus the response's members, instead of only the response.

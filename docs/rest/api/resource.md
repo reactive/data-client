@@ -771,7 +771,8 @@ Commonly used with [Controller.fetch](/docs/api/Controller#fetch)
 #### Response
 
 `delete` computes the [pk](./Entity.md#pk) of the entity to remove from the url parameters sent plus the response's members.
-The response wins where both have a member. When the parameters hold the pk, a successful response needs no particular shape:
+The response wins where both have a member, even when it holds `null`. When the
+parameters hold the pk, a successful response needs no particular shape:
 
 | Response to `PostResource.delete({ group: 'react', id: '1' })` | Members used for the pk                                |
 | -------------------------------------------------------------- | ------------------------------------------------------ |
@@ -779,8 +780,8 @@ The response wins where both have a member. When the parameters hold the pk, a s
 | `{ "message": "Post deleted" }`                                | `{ group: 'react', id: '1', message: 'Post deleted' }` |
 | `{ "id": "1", "title": "Hello" }`                              | `{ group: 'react', id: '1', title: 'Hello' }`          |
 
-The response must supply what the parameters can't: the pk's members when the [path](#path) names them differently, and the
-type member of a [Union](./Union.md). If it doesn't, add them in [process](./RestEndpoint.md#process).
+When the [path](#path) names the pk's members differently, the response must have them. A [Union](./Union.md) uses only the
+response, so it must have both the pk and the type member. If it doesn't, add them in [process](./RestEndpoint.md#process).
 
 This allows [Invalidate](./Invalidate.md) to remove the entity from the [entity table](/docs/concepts/normalization)
 
