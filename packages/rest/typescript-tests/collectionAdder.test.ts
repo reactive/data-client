@@ -413,6 +413,17 @@ export function wrappedListMetadata() {
   });
   expectType<never>()(noList.push.schema, true);
 
+  class Board extends Entity {
+    id = '';
+    todos: Todo[] = [];
+    static schema = { todos: data };
+  }
+  const entityList = new RestEndpoint({
+    path: '/boards/first',
+    schema: { first: Board, all: [Board] },
+  });
+  expectType<never>()(entityList.push.schema, true);
+
   const emptyMember = new RestEndpoint({
     path: '/todos/first',
     schema: { a: { b: { c: { d: { e: { f: { g: { h: {} as {} } } } } } } } },
@@ -450,6 +461,30 @@ export function severalLists() {
   });
   expectType<typeof data.push | typeof groups.push>()(
     getOptional.push.schema,
+    true,
+  );
+
+  const show = groups.key === '' && data;
+  const getConditional = new RestEndpoint({
+    path: '/all',
+    schema: { data: show, groups, count: 0 },
+  });
+  expectType<typeof data.push | typeof groups.push>()(
+    getConditional.push.schema,
+    true,
+  );
+
+  interface Page {
+    data: typeof data;
+    count: number;
+  }
+  const page: Page = { data, count: 0 };
+  const getInterface = new RestEndpoint({
+    path: '/all',
+    schema: { page, groups, count: 0 },
+  });
+  expectType<typeof data.push | typeof groups.push>()(
+    getInterface.push.schema,
     true,
   );
 

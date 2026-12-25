@@ -1555,16 +1555,16 @@ type Untyped = symbol;
 /** Schemas among an object's members. Others, like `count: 0`, are only defaults.
  * `unknown` has its own check because it extends Schema when `strict` is off. */
 type SchemaMembers<S> = {
-    [K in keyof S]: 0 extends 1 & S[K] ? Untyped : unknown extends S[K] ? never : S[K] extends Schema | undefined ? S[K] : never;
+    [K in keyof S]: 0 extends 1 & S[K] ? Untyped : unknown extends S[K] ? never : Extract<S[K], Schema>;
 }[keyof S];
 /** Replaces each wrapper in a union with the schemas inside it; Collections stay */
-type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends Object$1<infer T> ? SchemaMembers<T> : S extends {
+type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends {
     schema: infer Q;
     denormalize: any;
     prototype?: undefined;
-} ? 0 extends 1 & Q ? Untyped : Q : S extends {
-    [K: string]: unknown;
-} ? SchemaMembers<S> : never;
+} ? 0 extends 1 & Q ? Untyped : Q : S extends readonly unknown[] | {
+    bind: any;
+} ? never : S extends object ? SchemaMembers<S> : never;
 /** Collections in a schema, up to eight wrappers deep.
  *
  * A union when there are several, as types can't tell which key comes first.

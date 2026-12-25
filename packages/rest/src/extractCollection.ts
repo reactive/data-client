@@ -37,21 +37,20 @@ type Untyped = symbol;
 type SchemaMembers<S> = {
   [K in keyof S]: 0 extends 1 & S[K] ? Untyped
   : unknown extends S[K] ? never
-  : S[K] extends Schema | undefined ? S[K]
-  : never;
+  : Extract<S[K], Schema>;
 }[keyof S];
 
 /** Replaces each wrapper in a union with the schemas inside it; Collections stay */
 type Unwrap<S> =
   S extends CollectionLike | Untyped ? S
-  : // its members can be an interface, which the last branch rejects
-  S extends schema.Object<infer T> ? SchemaMembers<T>
-  : // wrappers like Query and Lazy (Entity classes have a `prototype`)
+  : // wrappers like Object, Query and Lazy (Entity classes have a `prototype`)
   S extends { schema: infer Q; denormalize: any; prototype?: undefined } ?
     0 extends 1 & Q ?
       Untyped
     : Q
-  : S extends { [K: string]: unknown } ? SchemaMembers<S>
+  : // arrays, functions and Entity classes are not searched
+  S extends readonly unknown[] | { bind: any } ? never
+  : S extends object ? SchemaMembers<S>
   : never;
 
 /** Collections in a schema, up to eight wrappers deep.
