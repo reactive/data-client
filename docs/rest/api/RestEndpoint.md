@@ -1027,6 +1027,27 @@ const UserDetailNormalized = getUser.extend({
 These convenience accessors create new endpoints for common [Collection](./Collection.md) operations.
 They only work when the `RestEndpoint`'s schema contains a [Collection](./Collection.md).
 
+When a schema contains several Collections, they use the first one in key order, looking inside each
+member before the next. To add to another, use its [push](./Collection.md#push) as the schema of a new endpoint:
+
+```ts
+const getDashboard = new RestEndpoint({
+  path: '/dashboard',
+  schema: {
+    todos: new Collection([Todo]),
+    groups: new Collection([Group]),
+  },
+});
+
+// getDashboard.push adds a Todo; this adds a Group
+const createGroup = new RestEndpoint({
+  path: '/groups',
+  method: 'POST',
+  body: {} as { name: string },
+  schema: getDashboard.schema.groups.push,
+});
+```
+
 <CollectionLists />
 
 ### push

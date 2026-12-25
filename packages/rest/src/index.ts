@@ -17,6 +17,7 @@ export type {
   ContentType,
 } from './RestEndpoint.js';
 export type { RestEndpoint as IRestEndpoint } from './RestEndpointTypes.js';
+export type { ExtractCollection } from './extractCollection.js';
 export { getUrlBase, getUrlTokens } from './RestHelpers.js';
 export { default as resource } from './resource.js';
 export { default as createResource } from './resource.js';

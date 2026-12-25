@@ -529,6 +529,69 @@ describe('RestEndpoint', () => {
     expect(getArticleList3.move.name).toMatchSnapshot();
   });
 
+  it('push should add to the first Collection when schema has several', async () => {
+    class Todo extends Entity {
+      id = '';
+      title = '';
+    }
+    class Group extends Entity {
+      id = '';
+      name = '';
+    }
+    const getDashboard = new RestEndpoint({
+      urlPrefix: 'http://test.com',
+      path: '/dashboard',
+      schema: {
+        todos: new Collection([Todo]),
+        groups: new Collection([Group]),
+        count: 0,
+      },
+    });
+    const pushGroup = new RestEndpoint({
+      urlPrefix: 'http://test.com',
+      path: '/groups',
+      method: 'POST',
+      body: {} as { name: string },
+      schema: getDashboard.schema.groups.push,
+    });
+    mynock.post('/dashboard').reply(201, { id: '2', title: 'second' });
+    mynock.post('/groups').reply(201, { id: '2', name: 'beta' });
+
+    const { result, controller } = renderDataClient(
+      () => useCache(getDashboard),
+      {
+        initialFixtures: [
+          {
+            endpoint: getDashboard,
+            args: [],
+            response: {
+              todos: [{ id: '1', title: 'first' }],
+              groups: [{ id: '1', name: 'alpha' }],
+              count: 1,
+            },
+          },
+        ],
+      },
+    );
+    await act(async () => {
+      await controller.fetch(getDashboard.push, { title: 'second' });
+    });
+    expect(result.current.todos?.map(({ title }) => title)).toEqual([
+      'first',
+      'second',
+    ]);
+    expect(result.current.groups).toHaveLength(1);
+
+    await act(async () => {
+      await controller.fetch(pushGroup, { name: 'beta' });
+    });
+    expect(result.current.todos).toHaveLength(2);
+    expect(result.current.groups?.map(({ name }) => name)).toEqual([
+      'alpha',
+      'beta',
+    ]);
+  });
+
   it('move should work with deeply nested Collection', async () => {
     class GroupedArticle extends Entity {
       readonly id: number | undefined = undefined;

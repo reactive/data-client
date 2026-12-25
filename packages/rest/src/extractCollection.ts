@@ -1,7 +1,6 @@
 import { Schema, schema } from '@data-client/endpoint';
 
-import { ExtractObject } from './extractObject.js';
-
+/** Finds the first Collection in a schema, depth-first in key order */
 export default function extractCollection<
   M extends <C extends schema.Collection>(collection: C) => any,
   S extends Schema | undefined,
@@ -20,31 +19,46 @@ export default function extractCollection<
   }
 }
 
-/** An object type on the search path; a function so subtypes don't match, only equivalent types */
-type Visited<S> = (s: S) => S;
+/** Collections, or anything with their adders */
+type CollectionLike = {
+  push: any;
+  unshift: any;
+  assign: any;
+  remove: any;
+  move: any;
+  schema: Schema;
+};
 
-/** Searches wrappers like Query and Lazy through their `schema` (Entity classes have a `prototype`)
+/** Stands in for `any` members, as `any` would replace the types beside it */
+type Untyped = symbol;
+
+/** Schemas among an object's members. Others, like `count: 0`, are only defaults. */
+type SchemaMembers<S> = {
+  [K in keyof S]: unknown extends S[K] ? Untyped
+  : S[K] extends Schema ? S[K]
+  : never;
+}[keyof S];
+
+/** Replaces each wrapper in a union with the schemas inside it; Collections stay */
+type Unwrap<S> =
+  S extends CollectionLike | Untyped ? S
+  : // wrappers like Object, Query and Lazy (Entity classes have a `prototype`)
+  S extends { schema: infer Q; denormalize: any; prototype?: undefined } ? Q
+  : S extends { [K: string]: unknown } ? SchemaMembers<S>
+  : never;
+
+/** Collections in a schema, up to eight wrappers deep.
  *
- * Object members can be plain defaults like `count: 0`, so they match `unknown`, not Schema.
- * Those can be self-referencing types, so objects in Seen are not searched again.
+ * A union when there are several, as types can't tell which key comes first.
+ * `any` when there are none, but an `any` member could hold one.
+ * Levels are written out because recursion never ends on self-referencing types.
  */
-export type ExtractCollection<S extends Schema | undefined, Seen = never> =
-  S extends (
-    {
-      push: any;
-      unshift: any;
-      assign: any;
-      remove: any;
-      schema: Schema;
-    }
+export type ExtractCollection<S extends Schema | undefined> =
+  // conditional so declaration files print this type's name, not its expansion
+  Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<S>>>>>>>> extends (
+    infer C
   ) ?
-    S
-  : S extends schema.Object<infer T> ? ExtractObject<T, Seen>
-  : S extends { schema: infer Q; denormalize: any; prototype?: undefined } ?
-    ExtractObject<{ schema: Q }, Seen>
-  : S extends Exclude<Schema, { [K: string]: any }> ? never
-  : S extends { [K: string]: unknown } ?
-    Visited<S> extends Seen ?
-      never
-    : ExtractObject<S, Seen | Visited<S>>
+    [C] extends [never] ? never
+    : [C] extends [Untyped] ? any
+    : Extract<C, CollectionLike>
   : never;
