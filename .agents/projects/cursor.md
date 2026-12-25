@@ -18,5 +18,6 @@ these instead. With no equivalent, pause that step and tell the coordinator.
 | `start_remote_control` | ask the coordinator for a local agent |
 
 Setup: save the text of step 2 in the project's shared files, and put it in every worker brief too,
-because whether Cursor agents read the shared files is unverified. Skip steps 5 and 6. The person
-installs user-kit for Cursor.
+because whether Cursor agents read the shared files is unverified. Instead of step 4, confirm a
+user-kit skill loads, and if none does, ask the person to install user-kit for Cursor. Instead of
+step 5, keep the queue as the table says. Skip step 6.

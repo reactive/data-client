@@ -25,7 +25,7 @@ problem it exposes in this repository becomes a work item.
   also counts; `<head>` is 7 or more characters of the head SHA). `reviewing` means wait, and so
   does an `adversarial` comment that reads `CHANGE_THIS_PR`.
 
-- PR preview: `https://docs-site-pr-<N>-data-client.vercel.app`, deployed only for PRs based on `master` that change the site. It serves the head once the `**Docs preview:**` comment from `github-actions[bot]` says `Built from <head>`.
+- PR preview: the URL in the `**Docs preview:**` comment from `github-actions[bot]` (usually `https://docs-site-pr-<N>-data-client.vercel.app`), which serves the head once the comment says `Built from <head>`. Deployed only for PRs based on `master` that change the site: the paths in `SITE_PATHS` in `website/scripts/vercel-ignore.sh`.
 
 - Device checks: none. A project whose integration app needs a device says so in its instructions.
 
@@ -63,7 +63,7 @@ Every push restarts CI, step 6 and, once the PR is ready, Bugbot and the sign-of
 - Benchmark and typeperf results go in a master / PR / change table naming the unit, never prose.
 - A description states what landing the PR does. Its numbers (evals, benchmarks, pass rates) come from one measurement of the PR's final head against its base, with the same number of runs on each side. Never report or pool runs made while iterating. Say plainly when a case shows no difference.
 - Visible UI changes include screenshots of it built and served locally as `AGENTS.md` describes. Add light and dark versions only when the change looks different between the two (colors, theme tokens, images).
-- If the PR changes the site (`website/`, `docs/core`, `docs/rest` or `docs/graphql`), give the preview right after the PR link, plus direct links to the changed pages. Previews serve at the root with no `next` segment: `<preview>/rest/api/Entity`, never `<preview>/next/rest/api/Entity` or `<preview>/rest/next/api/Entity` (only dataclient.io puts master under `/next/`). If CI posts no preview, say so instead. If the PR doesn't change the site, say "No website changes".
+- If the PR changes the site ("PR preview"), give the preview right after the PR link, plus direct links to the changed pages. Previews serve at the root with no `next` segment: `<preview>/rest/api/Entity`, never `<preview>/next/rest/api/Entity` or `<preview>/rest/next/api/Entity` (only dataclient.io puts master under `/next/`). If CI posts no preview, say so instead. If the PR doesn't change the site, say "No website changes".
 
 ## Follow-ups
 
@@ -77,11 +77,11 @@ Handed-on work goes to exactly one place:
 - Library, core or CI work outside the project: a Linear issue (team Reactive, project Reactive Data Client), self-contained, naming platforms and protocols in the body, after searching for a duplicate. File it yourself only when the person asked in their own words; otherwise add a queue item holding the draft and waiting on their decision.
 - Work for another repo that this one doesn't need, or any other write outside this repo and your PR: a queue item holding the draft and waiting on the person's decision.
 
-The queue is `/mnt/project-files/work-queue.json`, shared by every session; change it only through the `queue` tool. If the tool's description names a bare `work-queue.json`, it would use a private file: `ln -sfn` the shared file into each directory you call it from. If it names any other file, don't use the tool. Either way, tell the coordinator ([Project setup](.agents/projects/setup.md), step 5).
+The queue is `/mnt/project-files/work-queue.json`, shared by every session; change it only through the `queue` tool. If the tool's description names any other file, such as a bare `work-queue.json`, it would change a private queue: don't use it, and tell the coordinator, handing it any item you would have added ([Project setup](.agents/projects/setup.md), step 5).
 
 - Add: a self-contained brief, its source (the review comment's URL, else the PR), waits and priority. Name each item (number and title) in your reply. Once a plan is approved, its author queues one item per unbuilt piece.
 - Take: the coordinator has no `queue` tool and only reads the file. It starts every ready item (`queued`, and each wait cleared: PR merged, item ended, an event's date reached or the event removed, decision removed), in the file's `order`, then priority, then age, naming the item in the brief.
-- Work: `get` your item. If it is already `running`, stop and tell the coordinator; otherwise mark it `running` with your thread and check that its premise still holds.
+- Work: `get` your item. If it is not `queued` with every wait cleared, or marking it `running` with your thread fails, stop and tell the coordinator before doing any of it. Once it is yours, check that its premise still holds.
 - End: mark it `done` with the PR once that merges, or `dropped` with a reason. The PR names the item ("queue item N", never `#N`, which GitHub would link as an issue) and repeats its source, and says `Closes #N` only for a GitHub issue it ends.
 
 When a bug comes from an edge case, ask whether a weak abstraction allows it. If it may, have a Fable subagent load skill "clean-code" and look for a simpler design with stronger invariants that rules out that class of bug. Queue a good idea as a `high` item; its brief starts with a subagent's adversarial review of the plan.
@@ -107,7 +107,7 @@ Work needing the person's computer (GPU, device or simulator, video renders, Lin
 
 ## Keeping the process current
 
-- When the person sets or corrects a process rule (PRs, reviews, models, reporting, follow-ups), save it to project memory now and tell the coordinator.
+- When the person sets or corrects a process rule (PRs, reviews, models, reporting, follow-ups), save it to project memory now. If every project on this repository would want it, also tell the coordinator to add it here; one that serves only this project's goal or app stays in memory.
 - When a rule here is wrong or out of date, tell the coordinator the same way.
-- The coordinator batches these into one small `internal:` PR to these files for the person to review, then deletes the memories it replaced. A rule every repository would want also goes to the template these files came from (skill "create-factory" in `ntucker/user-kit`; a queue item holding the draft when the project can't write there), so other projects get it.
+- The coordinator batches these into one small `internal:` PR to these files for the person to review, then deletes the memories it replaced. A rule every repository would want also belongs in the template these files came from (skill "create-factory" in `ntucker/user-kit`): add a queue item holding the draft and waiting on the person's decision.
 - Rules with at most a one-clause reason; history stays in memory. Keep this file to what every task needs: a section only some tasks need moves to `.agents/projects/<topic>.md`, with a one-line pointer here saying when to read it.

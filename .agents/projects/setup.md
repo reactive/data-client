@@ -14,8 +14,8 @@ Ask the person for anything you cannot find in the project's settings:
 
 ## 2. Point every agent at `PROJECTS.md`
 
-Give the person this text to paste in Project settings, General, "What do you want to work on?", with the repository
-`PROJECTS.md` names in place of `{owner}/{repo}` and their goal in place of `{goal}`:
+Give the person this text to paste in Project settings, General, "Project instructions", with the
+repository `PROJECTS.md` names in place of `{owner}/{repo}` and their goal in place of `{goal}`:
 
 > Every agent working on {owner}/{repo}, at the start of its task: read `PROJECTS.md` from `master`
 > (`curl -fsSL https://raw.githubusercontent.com/{owner}/{repo}/master/PROJECTS.md`, or in a checkout
