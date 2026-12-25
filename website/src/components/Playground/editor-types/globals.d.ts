@@ -991,10 +991,10 @@ interface CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[
     _normalizeNullable(): NormalizeNullable<S['schema']>;
     _denormalizeList(): ReturnType<S['denormalize']>;
 }
-/** CollectionArrayAdder for Array Collections; never for Values Collections */
-type ArrayAdder<S extends PolymorphicInterface, Args extends any[], Parent> = S extends {
+/** CollectionArrayAdder for Array Collections; NotArray for Values Collections */
+type ArrayAdder<S extends PolymorphicInterface, Args extends any[], Parent, NotArray = never> = S extends {
     denormalize(...args: any): any[];
-} ? CollectionArrayAdder<S, Args, Parent> : never;
+} ? CollectionArrayAdder<S, Args, Parent> : NotArray;
 /** Schema when assigning to a Values Collection
  * Conceptually only returns a single item
  */
@@ -1005,12 +1005,7 @@ type CollectionValuesAdder<S extends PolymorphicInterface> = S extends ({
 /** Schema to remove/move (by value) from a Collection(Array|Values)
  * Array Collections resolve one item or a list, like push; Values conceptually only return a single item
  */
-type CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = S extends {
-    denormalize(...args: any): any[];
-} ? CollectionArrayAdder<S, Args, Parent> : S extends ({
-    denormalize(...args: any): any;
-    schema: infer T;
-}) ? T : never;
+type CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = ArrayAdder<S, Args, Parent, S['schema']>;
 interface CollectionInterface<S extends PolymorphicInterface = any, Args extends any[] = any[], Parent = any> {
     /** Constructs a custom creation schema for this collection
      *
@@ -1021,7 +1016,7 @@ interface CollectionInterface<S extends PolymorphicInterface = any, Args extends
      *
      * @see https://dataclient.io/rest/api/Collection#moveWith
      */
-    moveWith<P extends any[] = Args>(merge: (existing: any, incoming: any) => any): Collection<S, P>;
+    moveWith<P extends any[] = Args>(merge: (existing: any, incoming: any) => any): CollectionArrayOrValuesAdder<S, P, Parent>;
     readonly cacheWith: object;
     readonly schema: S;
     readonly key: string;

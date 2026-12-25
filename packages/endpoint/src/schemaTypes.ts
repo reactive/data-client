@@ -53,11 +53,16 @@ export interface CollectionArrayAdder<
   _denormalizeList(): ReturnType<S['denormalize']>;
 }
 
-/** CollectionArrayAdder for Array Collections; never for Values Collections */
-type ArrayAdder<S extends PolymorphicInterface, Args extends any[], Parent> =
+/** CollectionArrayAdder for Array Collections; NotArray for Values Collections */
+type ArrayAdder<
+  S extends PolymorphicInterface,
+  Args extends any[],
+  Parent,
+  NotArray = never,
+> =
   S extends { denormalize(...args: any): any[] } ?
     CollectionArrayAdder<S, Args, Parent>
-  : never;
+  : NotArray;
 
 /** Schema when assigning to a Values Collection
  * Conceptually only returns a single item
@@ -79,18 +84,7 @@ export type CollectionArrayOrValuesAdder<
   S extends PolymorphicInterface,
   Args extends any[] = any[],
   Parent = any,
-> =
-  S extends { denormalize(...args: any): any[] } ?
-    CollectionArrayAdder<S, Args, Parent>
-  : S extends (
-    {
-      denormalize(...args: any): any;
-      // get what we are a record of
-      schema: infer T;
-    }
-  ) ?
-    T
-  : never;
+> = ArrayAdder<S, Args, Parent, S['schema']>;
 
 export interface CollectionInterface<
   S extends PolymorphicInterface = any,
@@ -114,7 +108,7 @@ export interface CollectionInterface<
    */
   moveWith<P extends any[] = Args>(
     merge: (existing: any, incoming: any) => any,
-  ): Collection<S, P>;
+  ): CollectionArrayOrValuesAdder<S, P, Parent>;
 
   readonly cacheWith: object;
 

@@ -861,7 +861,7 @@ describe('resource()', () => {
   });
 
   it('getList.remove with a list body removes and resolves each item', async () => {
-    // MyEndpoint can't send a list body
+    // UserResource's MyEndpoint spreads its body into an object, so it can't send a list
     const { getList } = resource({
       path: 'http\\://test.com/groups/:group/users/:id',
       schema: User,

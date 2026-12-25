@@ -237,15 +237,26 @@ export async function moves() {
     { userId: 2 },
   );
   expectType<Todo>()(one, true);
-  // getList.move takes one item, but its schema moves a list too
-  const moveMany = new RestEndpoint({
-    path: '/todos',
-    method: 'PATCH',
-    body: [] as Partial<Todo>[],
-    schema: TodoResource.getList.schema.move,
+}
+
+export async function customMerges() {
+  const merge = (existing: any, incoming: any) => [...incoming, ...existing];
+  const todos = new Collection([Todo]);
+  expectType<typeof todos.move>()(todos.moveWith(merge), true);
+  // the docs' subclass that changes where moved items go
+  class PrependMoved<S extends any[] = any> extends Collection<S> {
+    constructor(value: S) {
+      super(value);
+      this.move = this.moveWith(merge);
+    }
+  }
+  new PrependMoved([Todo]);
+  // addWith also adds pages, whose endpoints have no body and resolve a list
+  const nextPage = TodoResource.getList.extend({
+    schema: TodoResource.getList.schema.addWith(merge),
   });
-  const many = await ctrl.fetch(moveMany, [{ id: 1, userId: 2 }]);
-  expectType<Todo[]>()(many, true);
+  const page = await ctrl.fetch(nextPage, { userId: 1 });
+  expectType<Todo[]>()(page, true);
 }
 
 export async function unionKeepsNonAdderResult(pickPush: boolean) {
