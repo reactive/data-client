@@ -170,7 +170,8 @@ fails. Treat what they typed as a draft that:
   overwrite it on rollback, and a current prop could send a retry to another item. Clear a create form only after it
   succeeds.
 - **Holds one submission.** While the request runs, disable the submit button, which stays clickable during a closing
-  animation, and the button that opens the form. Then nothing is sent twice, and a failure never replaces a second entry.
+  animation, and the button that opens the form. Then a second click sends nothing, and a failure never replaces a
+  second entry.
 
 A failure can reopen the dialog over another one the user has opened since. If that is likely, put a button that reopens
 it in the error instead. If submitting also leaves the page, wait for the response before navigating.
@@ -208,6 +209,7 @@ export default function EditIssue({ issue }: { issue: Issue }) {
     <>
       <button onClick={open} disabled={saving}>Edit</button>
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <h2>Edit issue #{draft.id}</h2>
         <TitleForm
           value={draft.title}
           onChange={title => setDraft({ ...draft, title })}
