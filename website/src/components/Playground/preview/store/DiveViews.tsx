@@ -271,7 +271,7 @@ function useRowFilter<R extends AnyRow>(
   rows: readonly R[],
   scroller: Scroller,
 ) {
-  // scrolls the element it is given
+  // sets `scrollTop` on the element it is given, which the compiler rejects
   'use no memo';
 
   const [filter, setFilter] = useState('');

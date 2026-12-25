@@ -178,7 +178,7 @@ function useOverflowEdges(
   keys: string,
   enabled: boolean,
 ) {
-  // scrolls the row it is given
+  // sets `scrollLeft` on the row it is given, which the compiler rejects
   'use no memo';
 
   useLayoutEffect(() => {

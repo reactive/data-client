@@ -22,8 +22,8 @@ module.exports = api => ({
           {
             sources: filename => filename.startsWith(siteSrc),
             // A function it can't compile would lose its memoization silently, so
-            // it fails the site build. Rewrite it, or start its body with
-            // 'use no memo' and a comment saying why
+            // it fails the production build (not `docusaurus start`). Rewrite
+            // it, or start its body with 'use no memo' and a comment saying why
             panicThreshold: api.env('production') ? 'all_errors' : 'none',
           },
         ],
