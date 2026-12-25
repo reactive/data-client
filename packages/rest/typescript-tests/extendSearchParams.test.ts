@@ -131,9 +131,10 @@ ItemResource.extend({
   getList: {
     path: '/items/',
     process(value, params) {
-      // @ts-expect-error skip is a number
-      const s: string | undefined = params?.skip;
-      return s;
+      const s: number | undefined = params?.skip;
+      // @ts-expect-error not any
+      const notAny: string | undefined = params?.skip;
+      return s ?? notAny;
     },
   },
 });
@@ -207,3 +208,29 @@ const ByAny = resource({
 ByAny.getList.extend({ path: '/all' })({ color: 'red' });
 // @ts-expect-error a string
 ByAny.getList.extend({ path: '/all' })({ color: 1 });
+// the new path's params keep their own types
+ByAny.getList.extend({ path: '/teams/:team' })({ team: 5, color: 'red' });
+ByAny.getList.extend({ path: '/files/*file' })({ file: ['a', 'b'] });
+// @ts-expect-error team is required
+ByAny.getList.extend({ path: '/teams/:team' })({ color: 'red' });
+// named params stay next to an index signature
+const named = new RestEndpoint({
+  path: '/items/:id',
+  searchParams: {} as {
+    q: string;
+    sort?: 'asc';
+    [filter: string]: string | undefined;
+  },
+}).extend({ path: '/teams/:team' });
+named({ team: 5, q: 'hi', sort: 'asc', color: 'red' });
+named({ team: 5, q: 'hi' });
+// @ts-expect-error q is required
+named({ team: 5 });
+// @ts-expect-error not a sort
+named({ team: 5, q: 'hi', sort: 'up' });
+// wider than the params getList accepts by default
+resource({
+  path: '/items/:id',
+  schema: Item,
+  searchParams: {} as Record<string, string | string[]> | undefined,
+}).getList.extend({ path: '/all' })({ tags: ['a'] });

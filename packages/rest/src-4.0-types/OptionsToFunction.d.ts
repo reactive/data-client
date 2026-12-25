@@ -5,7 +5,7 @@ import { PartialRestGenerics } from './RestEndpoint.js';
 
 export type OptionsToFunction<
   O extends PartialRestGenerics,
-  E extends { body?: any; path?: string; method?: string },
+  E extends { body?: any; path?: string; method?: string | undefined },
   F extends FetchFunction,
 > = (
   this: ThisParameterType<F>,
@@ -14,7 +14,7 @@ export type OptionsToFunction<
   O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>
 >;
 
-export type ArgsOptions = 'path' | 'searchParams' | 'body' | 'method';
+export type ArgsOptions = 'path' | 'searchParams' | 'body';
 
 /** Without the searchParams `E` declares: PathArgs takes any string or number param here */
 export type ExtendedUrlParams<
@@ -37,8 +37,8 @@ export type DefaultSearchParams =
   Record<string, number | string | boolean> | undefined;
 
 export type ExtendedBody<
-  O extends { body?: any; method?: string },
-  E extends { body?: any; method?: string },
+  O extends { body?: any; method?: string | undefined },
+  E extends { body?: any; method?: string | undefined },
 > = any;
 
 export type OptionsToBodyArgument<

@@ -94,7 +94,7 @@ export interface RestInstanceBase<
     path: string;
     body?: any;
     searchParams?: any;
-    method?: string;
+    method?: string | undefined;
   } = { path: string },
 >
   extends EndpointInstanceInterface<F, S, M>, RestInstanceExtenders {
@@ -176,18 +176,18 @@ export interface RestInstance<
     path: string;
     body?: any;
     searchParams?: any;
-    method?: string;
-    paginationField?: string;
+    method?: string | undefined;
+    paginationField?: string | undefined;
+    movePath?: string | undefined;
   } = { path: string },
 >
   extends RestInstanceBase<F, S, M, O>, RestInstancePaginators {
   /** @see https://dataclient.io/rest/api/RestEndpoint#paginationField */
-  readonly paginationField: O extends { paginationField: string } ?
-    O['paginationField']
-  : string | undefined;
+  readonly paginationField?: (O & {
+    paginationField?: string | undefined;
+  })['paginationField'];
   /** Path of `move`, like the item path in resource().getList */
-  readonly movePath: O extends { movePath: string } ? O['movePath']
-  : string | undefined;
+  readonly movePath?: (O & { movePath?: string | undefined })['movePath'];
 
   /** Concatinate the next page of results (GET)
    * @see https://dataclient.io/rest/api/RestEndpoint#getPage
@@ -285,7 +285,7 @@ export type RestEndpointExtendOptions<
     path?: string;
     searchParams?: any;
     schema?: Schema;
-    method?: string;
+    method?: string | undefined;
   },
   F extends FetchFunction,
 > = RestEndpointOptions<
@@ -357,9 +357,20 @@ type ExtendedOptions<
   body: FromFallBack<'body', O, E>;
   searchParams: ExtendedSearchParams<O, E>;
   method: FromFallBack<'method', O, E>;
-  paginationField: FromFallBack<'paginationField', O, E>;
-  movePath: FromFallBack<'movePath', O, E>;
+  paginationField: ExtendedLiteral<'paginationField', O, E>;
+  movePath: ExtendedLiteral<'movePath', O, E>;
 };
+
+/** Like FromFallBack, but exact: `E`'s member is optional, so that subclasses can declare it */
+type ExtendedLiteral<
+  K extends 'paginationField' | 'movePath',
+  O,
+  E extends RestInstanceBase,
+> =
+  K extends keyof O ? O[K]
+  : string extends E[K] ? undefined
+  : [E[K]] extends [undefined] ? undefined
+  : Exclude<E[K], undefined>;
 
 export type RestExtendedEndpoint<
   O extends PartialRestGenerics,
@@ -389,7 +400,7 @@ export interface ExtendableRestGenerics {
   /** @see https://dataclient.io/rest/api/RestEndpoint#schema */
   readonly schema?: Schema | undefined;
   /** @see https://dataclient.io/rest/api/RestEndpoint#method */
-  readonly method?: string;
+  readonly method?: string | undefined;
   /** Only used for types */
   /** @see https://dataclient.io/rest/api/RestEndpoint#body */
   body?: any;
@@ -397,9 +408,9 @@ export interface ExtendableRestGenerics {
   /** @see https://dataclient.io/rest/api/RestEndpoint#searchParams */
   searchParams?: any;
   /** @see https://dataclient.io/rest/api/RestEndpoint#paginationfield */
-  readonly paginationField?: string;
+  readonly paginationField?: string | undefined;
   /** Path of `move`, when it isn't the list's own path */
-  readonly movePath?: string;
+  readonly movePath?: string | undefined;
   /** @see https://dataclient.io/rest/api/RestEndpoint#content */
   readonly content?: ContentType;
 }
@@ -705,16 +716,9 @@ export type RestType<
     path: string;
     body?: any;
     searchParams?: any;
-    paginationField?: string;
+    paginationField?: string | undefined;
   } = { path: string; paginationField: string },
-> = IfTypeScriptLooseNull<
-  RestInstance<RestFetch<UrlParams, Body, R>, S, M, O>,
-  BodyKind<Body> extends 'none' ? RestTypeNoBody<UrlParams, S, M, R, O>
-  : BodyKind<Body> extends 'required' ?
-    RestTypeWithBody<UrlParams, S, M, Body, R, O>
-  : | RestTypeWithBody<UrlParams, S, M, DefinedBody<Body>, R, O>
-    | RestTypeNoBody<UrlParams, S, M, R, O>
->;
+> = RestInstance<RestFetch<UrlParams, Body, R>, S, M, O>;
 
 export type RestTypeWithBody<
   UrlParams = any,
@@ -843,7 +847,7 @@ export type GetEndpoint<
     readonly schema: Schema;
     /** Only used for types */
     readonly searchParams?: any;
-    readonly paginationField?: string;
+    readonly paginationField?: string | undefined;
   } = {
     path: string;
     schema: Schema;

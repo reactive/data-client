@@ -103,6 +103,14 @@ getPage({ cursor: 'a' });
 // @ts-expect-error cursor is required
 getPage();
 Paged.getList.extend({ path: '/v2/items' }).getPage({ cursor: 'a' });
+for (const ownerPage of [
+  Paged.getList.getPage.extend({ path: '/owners/:owner/items' }),
+  Paged.getList.extend({ path: '/owners/:owner/items' }).getPage,
+] as const) {
+  ownerPage({ owner: 'x', cursor: 'a' });
+  // @ts-expect-error cursor is required
+  ownerPage({ owner: 'x' });
+}
 
 /* ---------------- a searchParam that the new path types ---------------- */
 const after = getList.extend({ path: '/items/after/:skip' });
@@ -138,16 +146,26 @@ getList.extend({ path: '/items' }).push();
 // @ts-expect-error body is required
 getList.extend({ dataExpiryLength: 5 }).push({ skip: 1 });
 
-/* ---------------- method override changes whether a body is sent ---------------- */
-const created = ItemResource.get.extend({ method: 'POST' });
-created({ id: '1' }, { title: 'x' });
-const fetched = getList.push.extend({ method: 'GET' });
-fetched({ skip: 1 });
-// @ts-expect-error GET sends no body
-fetched({ skip: 1 }, { title: 'x' });
-// DELETE sends none unless it declares one
-getList.extend({ method: 'DELETE' })({ skip: 1 });
-getList.extend({ path: '/items', method: 'DELETE' })({ skip: 1 });
+/* ---------------- an optional body stays optional ---------------- */
+const note = new RestEndpoint({
+  path: '/items/:id/note',
+  method: 'POST',
+  body: {} as { text: string } | undefined,
+}).extend({ path: '/v2/items/:id/note' });
+note({ id: '1' });
+note({ id: '1' }, { text: 'x' });
+// @ts-expect-error text is a string
+note({ id: '1' }, { text: 1 });
+new RestEndpoint({ path: '/items/:id', method: 'DELETE' }).extend({
+  path: '/v2/items/:id',
+})({ id: '1' });
+
+/* ---------------- method alone keeps the arguments ---------------- */
+getList.push.extend({ method: 'PUT' })({ skip: 1 }, { title: 'x' });
+getList.extend({ method: 'OPTIONS' })({ skip: 1 });
+ItemResource.update.extend({ method: 'OPTIONS' })({ id: 1 }, { title: 'x' });
+// @ts-expect-error body is required
+ItemResource.update.extend({ method: 'DELETE' })({ id: 1 });
 const deleteMany = getList.extend({
   method: 'DELETE',
   body: {} as { ids: string[] },
@@ -155,6 +173,7 @@ const deleteMany = getList.extend({
 deleteMany({ skip: 1 }, { ids: ['1'] });
 // @ts-expect-error body is required
 deleteMany({ skip: 1 });
+getList.extend({ method: 'DELETE', body: undefined })({ skip: 1 });
 
 // also on getPage
 const queryPage = new RestEndpoint({

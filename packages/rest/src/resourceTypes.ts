@@ -34,7 +34,7 @@ export interface ResourceGenerics {
   /** @see https://dataclient.io/rest/api/resource#searchParams */
   readonly searchParams?: any;
   /** @see https://dataclient.io/rest/api/resource#paginationfield */
-  readonly paginationField?: string;
+  readonly paginationField?: string | undefined;
 }
 /** The untyped options for resource() */
 export interface ResourceOptions {

@@ -13,7 +13,7 @@ export type OptionsToFunction<
     body?: any;
     path?: string;
     searchParams?: any;
-    method?: string;
+    method?: string | undefined;
   },
   F extends FetchFunction,
 > =
@@ -30,8 +30,8 @@ export type OptionsToFunction<
       O['process'] extends {} ? ReturnType<O['process']> : ResolveType<F>
     >;
 
-/** Options that decide the arguments of an endpoint */
-export type ArgsOptions = 'path' | 'searchParams' | 'body' | 'method';
+/** Options whose override changes the arguments of an endpoint. `method` alone doesn't, by design. */
+export type ArgsOptions = 'path' | 'searchParams' | 'body';
 
 /** Url params (first argument) of `E.extend(O)`
  *
@@ -41,8 +41,10 @@ export type ExtendedUrlParams<
   O extends { path?: string; searchParams?: any },
   E extends { path?: string; searchParams?: any },
 > = UrlParams<
-  'searchParams' extends keyof O ? O['searchParams']
-  : DeclaredSearchParams<ExtendedSearchParams<O, E>>,
+  ExtendedSearchParams<
+    O,
+    { searchParams: DeclaredSearchParams<E['searchParams']> }
+  >,
   PathArgs<Exclude<FromFallBack<'path', O, E>, undefined>>
 >;
 
@@ -58,16 +60,23 @@ export type ExtendedSearchParams<
 > =
   'searchParams' extends keyof O ? O['searchParams']
   : 'path' extends keyof O ?
-    OmitParams<E['searchParams'], keyof PathArgs<Exclude<O['path'], undefined>>>
+    OmitParams<E['searchParams'], PathArgs<Exclude<O['path'], undefined>>>
   : E['searchParams'];
 
-/** `S` without the members that the new path's own params now type */
-type OmitParams<S, K extends PropertyKey> =
-  // distributes, since Omit keeps only the common members of a union
+/** `S` without the members that the new path's own params `P` now type */
+type OmitParams<S, P> =
+  // distributes, since keyof only has the common members of a union
   S extends unknown ?
-    keyof S & K extends never ?
+    keyof S & keyof P extends never ?
       S
-    : Omit<S, K>
+    : {
+        // not Omit, which drops every named member next to an index signature
+        [
+          K in keyof S as string extends K ? K
+          : K extends keyof P ? never
+          : K
+        ]: string extends K ? S[K] | P[keyof P] : S[K];
+      }
   : never;
 
 /** What resource().getList accepts when searchParams aren't declared */
@@ -76,7 +85,7 @@ export type DefaultSearchParams =
 
 /** `S`, or `unknown` (identity for '&') when it is only the default */
 type DeclaredSearchParams<S> =
-  DefaultSearchParams extends S ?
+  [DefaultSearchParams, S] extends [S, DefaultSearchParams] ?
     string extends keyof NonNullable<S> ?
       unknown
     : S
@@ -84,16 +93,12 @@ type DeclaredSearchParams<S> =
 
 /** Body argument of `E.extend(O)` */
 export type ExtendedBody<
-  O extends { body?: any; method?: string },
-  E extends { body?: any; method?: string },
-> =
-  'body' extends keyof O ?
-    OptionsToBodyArgument<O, FromFallBack<'method', O, E>>
-  : 'method' extends keyof O ?
-    // DELETE only sends a body when its own options declare one
-    | OptionsToBodyArgument<E, O['method']>
-    | (O['method'] extends 'DELETE' ? undefined : never)
-  : OptionsToBodyArgument<E, E['method']>;
+  O extends { body?: any; method?: string | undefined },
+  E extends { body?: any; method?: string | undefined },
+> = OptionsToBodyArgument<
+  { body: FromFallBack<'body', O, E> },
+  FromFallBack<'method', O, E>
+>;
 
 export type OptionsToBodyArgument<
   O extends { body?: any },
