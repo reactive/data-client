@@ -111,7 +111,7 @@ type InputSchema<S> =
     Sch
   : S;
 
-/** One untyped item (like Scalar's) or a list
+/** One untyped item (like Scalar's) or a list, whose elements stay unchecked: Entities also take their ids
  *
  * Not an updater function, as push and remove never run it: only functions have Symbol.hasInstance */
 type UntypedInput = {

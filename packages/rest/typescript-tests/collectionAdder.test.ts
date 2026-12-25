@@ -7,7 +7,10 @@ import {
   type EndpointInterface,
   type EndpointUpdateFunction,
 } from '@data-client/core';
-import type { PolymorphicInterface } from '@data-client/endpoint';
+import type {
+  EntityInterface,
+  PolymorphicInterface,
+} from '@data-client/endpoint';
 
 import {
   Collection,
@@ -374,6 +377,8 @@ export function memberIdentity() {
   ctrl.set(cells.remove, { lens: 'a' }, () => [{ id: 1 }]);
   // @ts-expect-error
   ctrl.set(cells.push, { lens: 'a' }, () => [{ id: 1 }]);
+  const untyped = new Collection([Todo as EntityInterface]);
+  ctrl.set(untyped.remove, {}, ['1', '2']);
   // @ts-expect-error move needs an Entity
   ctrl.set(cells.move, { lens: 'a' }, [{ id: 1 }, { id: 2 }]);
 }
