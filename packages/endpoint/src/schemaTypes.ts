@@ -1,5 +1,6 @@
 import type { schema, Collection } from './index.js';
 import type {
+  EntityInterface,
   SchemaSimple,
   Schema,
   PolymorphicInterface,
@@ -68,8 +69,9 @@ type ArrayAdder<
   Parent,
   NotArray = never,
   Normalized = string,
+  Member = unknown,
 > =
-  S extends { denormalize(...args: any): any[] } ?
+  S extends { denormalize(...args: any): any[]; schema: Member } ?
     CollectionArrayAdder<S, Args, Parent, Normalized>
   : NotArray;
 
@@ -93,7 +95,15 @@ export type CollectionArrayOrValuesAdder<
   S extends PolymorphicInterface,
   Args extends any[] = any[],
   Parent = any,
-> = ArrayAdder<S, Args, Parent, S['schema'], ReturnType<S['normalize']>>;
+> = ArrayAdder<
+  S,
+  Args,
+  Parent,
+  S['schema'],
+  ReturnType<S['normalize']>,
+  // rows are found by their Entity
+  EntityInterface | EntityMap | schema.UnionInstance
+>;
 
 export interface CollectionInterface<
   S extends PolymorphicInterface = any,

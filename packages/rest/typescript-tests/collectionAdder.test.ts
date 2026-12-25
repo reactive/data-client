@@ -287,6 +287,30 @@ export async function listArguments(response: unknown, flag: boolean) {
   );
   const manyOrNothing = await ctrl.fetch(moveOrNothing, [1]);
   expectType<Todo[]>()(manyOrNothing, true);
+  const moveSilently = new Endpoint(async (ids: number[]) => null, {
+    schema: move,
+    sideEffect: true,
+  });
+  const silent = await ctrl.fetch(moveSilently, [1]);
+  expectType<Todo[]>()(silent, true);
+  const moveVoid = new Endpoint(async (ids: number[]) => {}, {
+    schema: move,
+    sideEffect: true,
+  });
+  const nothing = await ctrl.fetch(moveVoid, [1]);
+  expectType<Todo[]>()(nothing, true);
+  const pushBroad = new Endpoint(
+    async (todos: Partial<Todo>[]): Promise<object> => todos,
+    { schema: push, sideEffect: true },
+  );
+  const broad = await ctrl.fetch(pushBroad, [{ title: 'a' }]);
+  expectType<Todo[]>()(broad, true);
+  const movePartial = new Endpoint(
+    async ([id]: [number, number]): Promise<Partial<Todo>> => ({ id }),
+    { schema: move, sideEffect: true },
+  );
+  const partial = await ctrl.fetch(movePartial, [1, 2]);
+  expectType<Todo>()(partial, true);
   const pushUntyped = new Endpoint(async (todos: Partial<Todo>[]) => response, {
     schema: push,
     sideEffect: true,
@@ -321,6 +345,16 @@ export function updateCallbacks() {
     return {};
   };
   return [onRemove, onMove];
+}
+
+// rows are found by their Entity, so a list of rows without one isn't accepted
+export function rowsWithoutEntity() {
+  const rows = new Collection([new schema.Object({ todo: Todo })]);
+  // @ts-expect-error
+  ctrl.set(rows.remove, {}, [{ todo: { id: 1 } }]);
+  // @ts-expect-error
+  ctrl.set(rows.move, {}, [{ todo: { id: 1 } }]);
+  ctrl.set(rows.push, {}, [{ todo: { id: 1 } }]);
 }
 
 // push takes process() from its list, so that response type says nothing about push's own

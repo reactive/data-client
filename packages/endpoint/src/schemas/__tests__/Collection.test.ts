@@ -2463,6 +2463,12 @@ describe(`${schema.Collection.name} normalization`, () => {
       ['Union', new Collection([new Union(members, 'type')])],
       ['Array', new Collection(new schema.Array(members, 'type'))],
     ])('%s', (_, feed) => {
+      it('removes only the item of the matching type', () => {
+        const state = store(feed, { a: [post, link] });
+        const removed = normalize(feed.remove, post, [{ group: 'a' }], state);
+        expect(refs(feed, removed, 'a')).toEqual(['link 1']);
+      });
+
       it('moves only the item of the matching type', () => {
         const state = store(feed, { a: [post, link], b: [otherLink] });
         const moved = normalize(

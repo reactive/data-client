@@ -991,8 +991,9 @@ interface CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[
     _denormalizeList(): ReturnType<S['denormalize']>;
 }
 /** CollectionArrayAdder for Array Collections; NotArray for Values Collections */
-type ArrayAdder<S extends PolymorphicInterface, Args extends any[], Parent, NotArray = never, Normalized = string> = S extends {
+type ArrayAdder<S extends PolymorphicInterface, Args extends any[], Parent, NotArray = never, Normalized = string, Member = unknown> = S extends {
     denormalize(...args: any): any[];
+    schema: Member;
 } ? CollectionArrayAdder<S, Args, Parent, Normalized> : NotArray;
 /** Schema when assigning to a Values Collection
  * Conceptually only returns a single item
@@ -1004,7 +1005,7 @@ type CollectionValuesAdder<S extends PolymorphicInterface> = S extends ({
 /** Schema to remove/move (by value) from a Collection(Array|Values)
  * Array Collections resolve one item or a list, like push; Values conceptually only return a single item
  */
-type CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = ArrayAdder<S, Args, Parent, S['schema'], ReturnType<S['normalize']>>;
+type CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = ArrayAdder<S, Args, Parent, S['schema'], ReturnType<S['normalize']>, EntityInterface | EntityMap | UnionInstance>;
 interface CollectionInterface<S extends PolymorphicInterface = any, Args extends any[] = any[], Parent = any> {
     /** Constructs a custom creation schema for this collection
      *

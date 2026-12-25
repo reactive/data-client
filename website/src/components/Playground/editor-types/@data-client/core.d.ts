@@ -563,13 +563,14 @@ type SchemaResult<E extends (...args: any) => any> = E extends {
 ] extends [undefined | null] ? ResolveType<E> : Denormalize<S> : ResolveType<E>;
 /** Resolved value of a (union member) endpoint called with a list as its last argument
  *
- * Without a `body` member that list may not be a list of items, so a typed response decides.
+ * Without a `body` member that list may not be a list of items, so a typed response decides: a list,
+ * one item, or either when it can be both. A response type that says nothing, being empty or fitting any list, keeps the list.
  * A RestEndpoint's response type can't tell: push takes process() from its list, which may give a page */
 type ListBodyResult<E extends (...args: any) => any> = E extends {
     schema: {
         _denormalizeList(): infer L;
     };
-} ? 'body' extends keyof E ? L : unknown extends ResolveType<E> ? L : NonNullable<ResolveType<E>> extends infer R ? R extends readonly any[] ? L : SchemaResult<E> : never : SchemaResult<E>;
+} ? 'body' extends keyof E ? L : [Exclude<ResolveType<E>, void | null>] extends [never] ? L : Exclude<ResolveType<E>, void | null> extends infer R ? R extends readonly any[] ? L : any[] extends R ? L : SchemaResult<E> : never : SchemaResult<E>;
 interface ControllerFetch {
     /**
      * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
@@ -579,7 +580,8 @@ interface ControllerFetch {
     /**
      * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
      *
-     * A list body on a schema that changes a list's items (like Collection.push or remove) resolves a list.
+     * A list body on a schema that changes a list's items (like Collection.push or remove) resolves a list,
+     * unless a custom Endpoint's response is typed as one item.
      * The body is the last argument, after at most one params argument.
      * @see https://dataclient.io/docs/api/Controller#fetch
      */
