@@ -224,7 +224,7 @@ function optimisticPartial(schema: Queryable) {
   };
 }
 function optimisticDelete(
-  this: RestInstanceBase,
+  this: { schema?: unknown; path: string },
   snap: SnapshotInterface,
   params: any,
 ) {
@@ -232,7 +232,7 @@ function optimisticDelete(
 }
 /** What identifies the item a delete removes; `response` is undefined when it says nothing */
 function deletedItem(
-  { schema, path }: RestInstanceBase,
+  { schema, path }: { schema?: unknown; path: string },
   response: any,
   params: any,
 ) {

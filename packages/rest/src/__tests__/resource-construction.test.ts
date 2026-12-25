@@ -716,6 +716,18 @@ describe('resource()', () => {
       ).toMatchObject([{ id: resolved.id === '5' ? '6' : '5' }]);
     });
 
+    it('not by a string, which may be a message', async () => {
+      const ItemResource = resource({
+        path: 'http\\://test.com/items/:itemId',
+        schema: Item,
+      });
+      const list = [{ id: '5' }, { id: 'OK' }];
+      mynock.delete(`/items/5`).reply(200, '"OK"');
+      expect(
+        await listAfterDelete(ItemResource, list, { itemId: '5' }),
+      ).toMatchObject(list);
+    });
+
     it('when an optional param after it is left out', async () => {
       const ItemResource = resource({
         path: 'http\\://test.com/items/:id{/:revision}',
@@ -878,6 +890,35 @@ describe('resource()', () => {
         expect(
           await listAfterDelete(FeedResource, feed, { id: '6' }),
         ).toMatchObject([{ id: '5' }]);
+      });
+
+      it("not by a parent's id that only some types take from the url", async () => {
+        class Reply extends Entity {
+          entryId = '';
+          type = '';
+
+          pk() {
+            return this.entryId;
+          }
+        }
+        const EntryResource = resource({
+          path: 'http\\://test.com/posts/:id/entries/:entryId',
+          schema: new Union({ post: Post, reply: Reply }, 'type'),
+        });
+        const list = [
+          { id: '8', type: 'post' },
+          { id: '5', type: 'post' },
+          { entryId: '6', type: 'reply' },
+        ];
+        mynock.delete(`/posts/8/entries/5`).reply(200, message);
+        expect(
+          await listAfterDelete(
+            EntryResource,
+            list,
+            { id: '8', entryId: '5' },
+            { id: '8' },
+          ),
+        ).toMatchObject(list);
       });
 
       it.each([

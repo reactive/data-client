@@ -53,13 +53,17 @@ describe(`${schema.Invalidate.name} normalization`, () => {
     ).toMatchSnapshot();
   });
 
-  test('passes falsy values through, like an Entity', () => {
+  test('passes falsy values and true through', () => {
     class MyEntity extends IDEntity {}
     const { result, entities } = normalize(
-      { a: new Invalidate(MyEntity), b: new Invalidate(MyEntity) },
-      { a: '', b: 0 },
+      {
+        a: new Invalidate(MyEntity),
+        b: new Invalidate(MyEntity),
+        c: new Invalidate(MyEntity),
+      },
+      { a: '', b: 0, c: true },
     );
-    expect(result).toEqual({ a: '', b: 0 });
+    expect(result).toEqual({ a: '', b: 0, c: true });
     expect(entities).toEqual({});
   });
 

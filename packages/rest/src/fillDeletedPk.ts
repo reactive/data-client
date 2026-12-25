@@ -5,7 +5,8 @@ import { getUrlTokens } from './RestHelpers.js';
 /** Adds the url params to a delete's `response` when they name the deleted item and it doesn't.
  *
  * Servers often answer with nothing, or something like `{ message: 'Deleted' }`, so the url is what has the pk.
- * Returns `response` itself when it needs nothing, or when the params can't be trusted to help.
+ * Returns `response` itself when it needs nothing, or when the params can't be trusted to help. A string
+ * or array counts as empty, since it could as well be a message as a pk.
  */
 export function fillDeletedPk(
   invalidate: InstanceType<typeof schema.Invalidate>,
@@ -13,7 +14,7 @@ export function fillDeletedPk(
   response: any,
   params: any,
 ) {
-  const body =
+  const body: any =
     typeof response === 'object' && !Array.isArray(response) ? response : {};
   const filled = { ...body };
   for (const key in params) filled[key] ??= params[key];
@@ -22,27 +23,28 @@ export function fillDeletedPk(
   const bodyType = tryType(invalidate, body);
   // a response with a pk also decides which type of a Union was deleted
   if (bodyType && bodyType !== type && tryPk(bodyType, body, params))
-    return response;
+    return body;
 
   // the last param sent names the item; those before it name its parents
   const parentParams: any = {};
   const names = [...getUrlTokens(path)].filter(name => params?.[name] != null);
   for (const name of names.slice(0, -1)) parentParams[name] = params[name];
 
+  // Invalidate looks for all of them in the store when the type isn't known
   const possibleTypes: any[] =
     type ? [type] : Object.values((invalidate as any).schema);
-  return (
-      possibleTypes.some(
-        entity =>
-          (bodyType !== type ||
-            tryPk(entity, body, params) !== tryPk(entity, filled, params)) &&
-          // in /users/:id/avatars/:name, `id` is the user's, so it can't be the avatar's pk
-          tryPk(entity, params, params) !==
-            tryPk(entity, parentParams, parentParams),
-      )
-    ) ?
-      filled
-    : response;
+  const paramsAddPk =
+    bodyType !== type ||
+    possibleTypes.some(
+      entity => tryPk(entity, body, params) !== tryPk(entity, filled, params),
+    );
+  // in /users/:id/avatars/:name, `id` is the user's, so it can't be the avatar's pk
+  const paramsNameItem = possibleTypes.every(
+    entity =>
+      tryPk(entity, params, params) !==
+      tryPk(entity, parentParams, parentParams),
+  );
+  return paramsAddPk && paramsNameItem ? filled : body;
 }
 
 /** undefined when `value` doesn't say its type, or lacks what schemaAttribute() needs */

@@ -63,8 +63,8 @@ export default class Invalidate<
     key: string | undefined,
     delegate: INormalizeDelegate,
   ): string | { id: string; schema: string } {
-    // like an Entity's, a falsy pk is "no reference"
-    if (!input) return input;
+    // like an Entity's, a falsy pk is "no reference"; true is an answer like `{ deleted: true }`, not a pk
+    if (!input || input === true) return input;
 
     let type: string | undefined;
     let entitySchema = this.schema;
