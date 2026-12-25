@@ -250,20 +250,16 @@ export async function moves() {
   expectType<Todo[]>()(many, true);
 }
 
-// a list argument isn't always a list of items; the typed response tells
-export async function typedResponses() {
-  const { move } = TodoResource.getList.schema;
-  const moveOne = new Endpoint(
-    async ([id, userId]: [number, number]) => ({ id, userId }),
-    { name: 'moveOne', schema: move, sideEffect: true },
-  );
-  const one = await ctrl.fetch(moveOne, [1, 2]);
-  expectType<Todo>()(one, true);
-  const moveMany = new Endpoint(
-    async (ids: number[]) => ids.map(id => ({ id, userId: 2 })),
-    { name: 'moveMany', schema: move, sideEffect: true },
-  );
-  const many = await ctrl.fetch(moveMany, [1, 2]);
+// push takes process() from its list, so that response type says nothing about push's own
+export async function pushFromTypedPage() {
+  const page = new RestEndpoint({
+    path: '/todos',
+    schema: { todos: new Collection([Todo]), cursor: '' },
+    process(value: any): { todos: Partial<Todo>[]; cursor: string } {
+      return value;
+    },
+  });
+  const many = await ctrl.fetch(page.push, [{ title: 'a' }]);
   expectType<Todo[]>()(many, true);
 }
 

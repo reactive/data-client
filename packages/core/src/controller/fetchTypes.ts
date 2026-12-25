@@ -57,17 +57,14 @@ type NoCall = readonly [
 type KeepUnion<A> = A | { readonly [K in keyof A]: never };
 
 /** Args of an endpoint whose schema changes a list's items (like Collection.push or remove) and
- * whose body can be a list (like RestEndpoint.push or remove); NoCall for every other endpoint,
- * also one whose own response is typed as something other than a list
+ * whose body can be a list (like RestEndpoint.push or remove); NoCall for every other endpoint
  *
  * ListBody: true for the signatures with a list body, false for the rest */
 type AdderArgs<E extends (...args: any) => any, ListBody extends boolean> =
   E extends { schema: { _denormalizeList(): any } } ?
-    any[] extends ResolveType<E> ?
-      [BodyArgs<Parameters<E>, true>] extends [never] ?
-        NoCall
-      : KeepUnion<BodyArgs<Parameters<E>, ListBody>>
-    : NoCall
+    [BodyArgs<Parameters<E>, true>] extends [never] ?
+      NoCall
+    : KeepUnion<BodyArgs<Parameters<E>, ListBody>>
   : NoCall;
 
 /** Resolved value of a (union member) endpoint: its schema's, or its own when it has none
