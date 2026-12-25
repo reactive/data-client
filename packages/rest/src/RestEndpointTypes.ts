@@ -224,7 +224,8 @@ export interface RestInstance<
    */
   assign: AddEndpoint<
     F,
-    ExtractCollection<S>,
+    // Collections of arrays have no `assign`
+    Exclude<ExtractCollection<S>, { assign: never }>,
     Omit<O, 'body' | 'method'> & {
       body:
         | Record<

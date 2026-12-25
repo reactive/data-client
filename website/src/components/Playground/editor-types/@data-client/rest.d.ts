@@ -1537,28 +1537,38 @@ declare function validateRequired(processedEntity: any, requiredDefaults: Record
 /** https://www.typescriptlang.org/docs/handbook/release-notes/typescript-5-4.html#the-noinfer-utility-type */
 type NI<T> = NoInfer<T>;
 
-type ExtractObject<S extends Record<string, any>> = {
-    [K in keyof S]: S[K] extends Schema ? ExtractCollection<S[K]> : never;
-}[keyof S];
-
-/** Searches wrappers like Query and Lazy through their `schema` (Entity classes have a `prototype`) */
-type ExtractCollection<S extends Schema | undefined> = S extends ({
+/** Collections, or anything with their adders */
+type CollectionLike = {
     push: any;
     unshift: any;
     assign: any;
     remove: any;
+    move: any;
     schema: Schema;
-}) ? S : S extends Object$1<infer T> ? ExtractObject<T> : S extends {
+};
+/** Stands in for `any`, which would replace the types beside it */
+type Untyped = symbol;
+/** Schemas among an object's members. Others, like `count: 0`, are only defaults.
+ * `unknown` has its own check because it extends Schema when `strict` is off. */
+type SchemaMembers<S> = {
+    [K in keyof S]: 0 extends 1 & S[K] ? Untyped : unknown extends S[K] ? never : Extract<S[K], Schema>;
+}[keyof S];
+/** Replaces each wrapper in a union with the schemas inside it; Collections stay */
+type Unwrap<S> = S extends CollectionLike | Untyped ? S : S extends {
     schema: infer Q;
     denormalize: any;
     prototype?: undefined;
-} ? ExtractObject<{
-    schema: Q;
-}> : S extends Exclude<Schema, {
-    [K: string]: any;
-}> ? never : S extends {
-    [K: string]: Schema;
-} ? ExtractObject<S> : never;
+} ? 0 extends 1 & Q ? Untyped : Q : S extends readonly unknown[] | Function ? never : S extends object ? SchemaMembers<S> : never;
+/** Collections in a schema, up to eight objects deep (`schema.Object` counts as two).
+ *
+ * A union when there are several, as types can't tell which key comes first.
+ * Optional and nullable ones count, as they are used when present.
+ * When there are none, `any` if an `any` member could hold one, or else `never`.
+ * Levels are written out because recursion never ends on self-referencing types.
+ */
+type ExtractCollection<S extends Schema | undefined> = Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<Unwrap<S>>>>>>>> extends (infer C) ? [
+    Extract<C, CollectionLike>
+] extends [never] ? Untyped extends Extract<C, Untyped> ? any : never : Extract<C, CollectionLike> : never;
 
 type CleanKey<S extends string> = S extends `"${string}"` ? S extends `"${infer K}"` ? K : S : S;
 type KeyName<K extends string> = K extends `*${string}` | `${string}}` ? CleanKey<K extends `*${infer N}}` ? N : K extends `*${infer N}` ? N : K extends `${infer N}}` ? N : K> : CleanKey<K>;
@@ -1748,7 +1758,9 @@ interface RestInstance<F extends FetchFunction = FetchFunction, S extends Schema
     /** Create new item(s) (POST) and `Object.assign` merge
      * @see https://dataclient.io/rest/api/RestEndpoint#assign
      */
-    assign: AddEndpoint<F, ExtractCollection<S>, Omit<O, 'body' | 'method'> & {
+    assign: AddEndpoint<F, Exclude<ExtractCollection<S>, {
+        assign: never;
+    }>, Omit<O, 'body' | 'method'> & {
         body: Record<string, OptionsToAdderBodyArgument<O, ExtractCollection<S>['assign']>> | FormData;
     }>;
     /** Remove item(s) (PATCH) from collection
@@ -2348,4 +2360,4 @@ declare class NetworkError extends Error {
     };
 }
 
-export { type AbstractInstanceType, type AddEndpoint, All, Array$1 as Array, type CheckLoop, Collection, type CollectionArrayAdder, type CollectionOptions, type ContentType, type CustomResource, type DefaultArgs, type Defaults, type Denormalize, type DenormalizeNullable, type DenormalizeNullableObject, type DenormalizeObject, Endpoint, type EndpointData, type EndpointDataNullable, type EndpointExtendOptions, type EndpointExtraOptions, type EndpointInstance, type EndpointInstanceInterface, type EndpointInterface, type EndpointOptions, type EndpointParam, type EndpointToFunction, type EntitiesInterface, type EntitiesPath, Entity, type EntityFields, type EntityInterface, type EntityMap, EntityMixin, type EntityPath, type EntityTable, type ErrorTypes, type ExpiryStatusInterface, ExtendableEndpoint, type ExtendableRestGenerics, type ExtendedResource, type FetchFunction, type FetchGet, type FetchMutate, type FromFallBack, type GetEndpoint, type GetEntity, type GetIndex, type HookResource, type HookableEndpointInterface, type IDenormalizeDelegate, type IEntityClass, type IEntityInstance, type INormalizeDelegate, type IQueryDelegate, type RestEndpoint$1 as IRestEndpoint, type IndexPath, Invalidate, type KeyofEndpointInstance, type KeyofRestEndpoint, type KeysToArgs, Lazy, type Mergeable, type MethodToSide, type MoveEndpoint, type MutateEndpoint, type NI, NetworkError, type Normalize, type NormalizeNullable, type NormalizeObject, type NormalizedEntity, type NormalizedIndex, type NormalizedNullableObject, Object$1 as Object, type ObjectArgs, type OptionsToFunction, type PaginationEndpoint, type PaginationFieldEndpoint, type ParamFetchNoBody, type ParamFetchWithBody, type ParamToArgs, type PartialRestGenerics, type PathArgs, type PathArgsAndSearch, type PathKeys, type PolymorphicInterface, Query, type Queryable, type ReadEndpoint, type RecordClass, type RemoveEndpoint, type ResolveType, type Resource, type ResourceEndpointExtensions, type ResourceExtension, type ResourceGenerics, type ResourceInterface, type ResourceOptions, RestEndpoint, type RestEndpointConstructor, type RestEndpointConstructorOptions, type RestEndpointExtendOptions, type RestEndpointOptions, type RestExtendedEndpoint, type RestFetch, type RestGenerics, type RestInstance, type RestInstanceBase, type RestType, type RestTypeNoBody, type RestTypeWithBody, type ResultEntry, Scalar, type Schema, type SchemaArgs, type SchemaClass, type SchemaSimple, type Serializable, type ShortenPath, type SnapshotInterface, Union, type UnknownError, Values, type Visit, resource as createResource, getUrlBase, getUrlTokens, hookifyResource, resource, schema_d as schema, unshift, validateRequired };
+export { type AbstractInstanceType, type AddEndpoint, All, Array$1 as Array, type CheckLoop, Collection, type CollectionArrayAdder, type CollectionOptions, type ContentType, type CustomResource, type DefaultArgs, type Defaults, type Denormalize, type DenormalizeNullable, type DenormalizeNullableObject, type DenormalizeObject, Endpoint, type EndpointData, type EndpointDataNullable, type EndpointExtendOptions, type EndpointExtraOptions, type EndpointInstance, type EndpointInstanceInterface, type EndpointInterface, type EndpointOptions, type EndpointParam, type EndpointToFunction, type EntitiesInterface, type EntitiesPath, Entity, type EntityFields, type EntityInterface, type EntityMap, EntityMixin, type EntityPath, type EntityTable, type ErrorTypes, type ExpiryStatusInterface, ExtendableEndpoint, type ExtendableRestGenerics, type ExtendedResource, type ExtractCollection, type FetchFunction, type FetchGet, type FetchMutate, type FromFallBack, type GetEndpoint, type GetEntity, type GetIndex, type HookResource, type HookableEndpointInterface, type IDenormalizeDelegate, type IEntityClass, type IEntityInstance, type INormalizeDelegate, type IQueryDelegate, type RestEndpoint$1 as IRestEndpoint, type IndexPath, Invalidate, type KeyofEndpointInstance, type KeyofRestEndpoint, type KeysToArgs, Lazy, type Mergeable, type MethodToSide, type MoveEndpoint, type MutateEndpoint, type NI, NetworkError, type Normalize, type NormalizeNullable, type NormalizeObject, type NormalizedEntity, type NormalizedIndex, type NormalizedNullableObject, Object$1 as Object, type ObjectArgs, type OptionsToFunction, type PaginationEndpoint, type PaginationFieldEndpoint, type ParamFetchNoBody, type ParamFetchWithBody, type ParamToArgs, type PartialRestGenerics, type PathArgs, type PathArgsAndSearch, type PathKeys, type PolymorphicInterface, Query, type Queryable, type ReadEndpoint, type RecordClass, type RemoveEndpoint, type ResolveType, type Resource, type ResourceEndpointExtensions, type ResourceExtension, type ResourceGenerics, type ResourceInterface, type ResourceOptions, RestEndpoint, type RestEndpointConstructor, type RestEndpointConstructorOptions, type RestEndpointExtendOptions, type RestEndpointOptions, type RestExtendedEndpoint, type RestFetch, type RestGenerics, type RestInstance, type RestInstanceBase, type RestType, type RestTypeNoBody, type RestTypeWithBody, type ResultEntry, Scalar, type Schema, type SchemaArgs, type SchemaClass, type SchemaSimple, type Serializable, type ShortenPath, type SnapshotInterface, Union, type UnknownError, Values, type Visit, resource as createResource, getUrlBase, getUrlTokens, hookifyResource, resource, schema_d as schema, unshift, validateRequired };

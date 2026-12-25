@@ -16,7 +16,10 @@ import {
   schema,
   type Denormalize,
   type DenormalizeNullable,
+  type GetEndpoint,
   type Normalize,
+  type RestInstance,
+  type Schema,
 } from '@data-client/rest';
 
 class Todo extends Entity {
@@ -280,6 +283,273 @@ export class LoggingController extends Controller {
   : Promise<Denormalize<E['schema']>> => {
     return endpoint(...args) as any;
   };
+}
+
+// lists inside a response object, next to defaults that are not schemas
+export async function wrappedList() {
+  const wrapped = {
+    data: new Collection([Todo]),
+    count: 0,
+    hasMore: false,
+    next: null,
+  };
+  const getList = TodoResource.getList.extend({ schema: wrapped });
+  const added = await ctrl.fetch(getList.push, { userId: 1 }, { title: 'a' });
+  expectType<Todo>()(added, true);
+  const addedMany = await ctrl.fetch(getList.unshift, [{ title: 'a' }]);
+  expectType<Todo[]>()(addedMany, true);
+
+  const getWrapped = new RestEndpoint({ path: '/todos', schema: wrapped });
+  getWrapped.push({ title: 'a' });
+  getWrapped.remove({ id: 5 });
+  getWrapped.move({ id: 5 });
+  // @ts-expect-error not a Todo field
+  getWrapped.push({ titel: 'a' });
+
+  const getNested = new RestEndpoint({
+    path: '/todos',
+    schema: { result: wrapped, status: 200 },
+  });
+  expectType<typeof wrapped.data.push>()(getNested.push.schema, true);
+
+  const getObject = new RestEndpoint({
+    path: '/todos',
+    schema: new schema.Object(wrapped),
+  });
+  expectType<typeof wrapped.data.push>()(getObject.push.schema, true);
+
+  interface Wrapped {
+    data: typeof wrapped.data;
+    count: number;
+  }
+  const getInterface = new RestEndpoint({
+    path: '/todos',
+    schema: new schema.Object<Wrapped>(wrapped),
+  });
+  expectType<typeof wrapped.data.push>()(getInterface.push.schema, true);
+
+  const getById = new RestEndpoint({
+    path: '/todos',
+    schema: { byId: new Collection(new schema.Values(Todo)), count: 0 },
+  });
+  getById.assign({ 5: { title: 'a' } });
+}
+
+type Node = { depth: number; parent: Node | null };
+
+// members with no list never hide the list beside them
+export function wrappedListMetadata() {
+  const data = new Collection([Todo]);
+  const page: { count?: number } = {};
+  const optional = new RestEndpoint({ path: '/todos', schema: { data, page } });
+  expectType<typeof data.push>()(optional.push.schema, true);
+  // @ts-expect-error not a Todo field
+  optional.push({ titel: 'a' });
+
+  const node: Node = { depth: 0, parent: null };
+  const recursive = new RestEndpoint({
+    path: '/todos',
+    schema: { result: { data, node }, node },
+  });
+  expectType<typeof data.push>()(recursive.push.schema, true);
+
+  type User = { name: string; team: Team };
+  type Team = { size: number; owner: User | null };
+  const cycle = new RestEndpoint({
+    path: '/todos',
+    schema: { data, user: {} as User },
+  });
+  expectType<typeof data.push>()(cycle.push.schema, true);
+
+  // every model references every other, so following each path would never finish
+  type Key =
+    | 'a'
+    | 'b'
+    | 'c'
+    | 'd'
+    | 'e'
+    | 'f'
+    | 'g'
+    | 'h'
+    | 'i'
+    | 'j'
+    | 'k'
+    | 'l'
+    | 'm'
+    | 'n'
+    | 'o'
+    | 'p';
+  type Models = {
+    [K in Key]: { [Ref in Key]: Models[Ref] | null } & { key: K; age: number };
+  };
+  const graph = new RestEndpoint({
+    path: '/todos',
+    schema: { model: {} as Models['a'], data },
+  });
+  expectType<typeof data.push>()(graph.push.schema, true);
+
+  const untyped = new RestEndpoint({
+    path: '/todos',
+    schema: {
+      data,
+      extra: {} as any,
+      meta: {} as Record<string, any>,
+      values: new schema.Values(Todo) as schema.Values,
+    },
+  });
+  expectType<typeof data.push>()(untyped.push.schema, true);
+
+  type Page = { result: { result: null; data: typeof data } | null };
+  const sameKeys = new RestEndpoint({ path: '/todos', schema: {} as Page });
+  expectType<typeof data.push>()(sameKeys.push.schema, true);
+
+  const deepest = new RestEndpoint({
+    path: '/todos',
+    schema: { a: { b: { c: { d: { e: { f: { g: { data } } } } } } } },
+  });
+  expectType<typeof data.push>()(deepest.push.schema, true);
+
+  const optionalList = new RestEndpoint({
+    path: '/todos',
+    schema: { data } as { data?: typeof data; count?: number },
+  });
+  expectType<typeof data.push>()(optionalList.push.schema, true);
+
+  const noList = new RestEndpoint({
+    path: '/todos/first',
+    schema: { first: Todo, page, node, payload: null as unknown },
+  });
+  expectType<never>()(noList.push.schema, true);
+
+  const listMap = new RestEndpoint({
+    path: '/todos',
+    schema: { lists: {} as Record<string, typeof data>, count: 0 },
+  });
+  expectType<typeof data.push>()(listMap.push.schema, true);
+
+  // not mistaken for a function
+  const bindKey = new RestEndpoint({
+    path: '/todos',
+    schema: { page: { data, bind: '' }, count: 0 },
+  });
+  expectType<typeof data.push>()(bindKey.push.schema, true);
+
+  class Board extends Entity {
+    id = '';
+    todos: Todo[] = [];
+    static schema = { todos: data };
+  }
+  const entityList = new RestEndpoint({
+    path: '/boards/first',
+    schema: { first: Board, all: [Board] },
+  });
+  expectType<never>()(entityList.push.schema, true);
+
+  const emptyMember = new RestEndpoint({
+    path: '/todos/first',
+    schema: { a: { b: { c: { d: { e: { f: { g: { h: {} as {} } } } } } } } },
+  });
+  expectType<never>()(emptyMember.push.schema, true);
+}
+
+// helpers exported from a package keep the wrapped schema's type
+export function wrapsSchema<S extends Schema>(data: S) {
+  const getList = new RestEndpoint({
+    path: '/todos',
+    schema: { data, count: 0, meta: { page: 0 } },
+  });
+  return { getList, push: getList.push };
+}
+export function wrapsSchemaResult() {
+  const data = new Collection([Todo]);
+  const { push } = wrapsSchema(data);
+  expectType<typeof data.push>()(push.schema, true);
+}
+
+// push accepts either item, though it adds to the first list
+export function severalLists() {
+  const data = new Collection([Todo]);
+  const groups = new Collection([Group]);
+  const getAll = new RestEndpoint({
+    path: '/all',
+    schema: { data, meta: { groups, total: 0 } },
+  });
+  expectType<typeof data.push | typeof groups.push>()(getAll.push.schema, true);
+
+  const getOptional = new RestEndpoint({
+    path: '/all',
+    schema: { data, groups } as { data?: typeof data; groups: typeof groups },
+  });
+  expectType<typeof data.push | typeof groups.push>()(
+    getOptional.push.schema,
+    true,
+  );
+
+  const show = groups.key === '' && data;
+  const getConditional = new RestEndpoint({
+    path: '/all',
+    schema: { data: show, groups, count: 0 },
+  });
+  expectType<typeof data.push | typeof groups.push>()(
+    getConditional.push.schema,
+    true,
+  );
+
+  interface Page {
+    data: typeof data;
+    count: number;
+  }
+  const page: Page = { data, count: 0 };
+  const getInterface = new RestEndpoint({
+    path: '/all',
+    schema: { page, groups, count: 0 },
+  });
+  expectType<typeof data.push | typeof groups.push>()(
+    getInterface.push.schema,
+    true,
+  );
+
+  // only byId supports assign
+  const byId = new Collection(new schema.Values(Todo));
+  const getMixed = new RestEndpoint({
+    path: '/all',
+    schema: { byId, meta: { groups, total: 0 } },
+  });
+  expectType<typeof byId>()(getMixed.assign.schema, true);
+}
+
+// any endpoint may have a list
+export function broadEndpoints(
+  anyGet: GetEndpoint,
+  anyMembers: RestInstance<any, Record<string, any>>,
+  anySchema: RestInstance<any, Schema | undefined>,
+) {
+  anyGet.push({ title: 'a' });
+  anyMembers.push({ title: 'a' });
+  anySchema.push({ title: 'a' });
+  const untyped = new RestEndpoint({
+    path: '/todos',
+    schema: { first: Todo, node: {} as Node, extra: {} as any },
+  });
+  untyped.push({ title: 'a' });
+}
+
+export function wrappedListOptimistic() {
+  const getList = TodoResource.getList.extend({
+    schema: { data: new Collection([Todo]), count: 0 },
+  });
+  getList.unshift.extend({
+    searchParams: undefined,
+    body: {} as { title: string },
+    getOptimisticResponse(snap, body) {
+      return body;
+    },
+  });
+  getList.push.extend({
+    getOptimisticResponse() {
+      return { id: 5, title: 'a' };
+    },
+  });
 }
 
 export async function untypedResults() {
