@@ -2507,23 +2507,43 @@ describe(`${schema.Collection.name} normalization`, () => {
       expect(refs(feed, moved, 'b').sort()).toEqual(['link 2', 'post 1']);
     });
 
-    it('warns about an unknown type and still moves the other items', () => {
-      const warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
-      const feed = new Collection([new Union(members, 'type')]);
-      const state = store(feed, { a: [post, link], b: [otherLink] });
-      const moved = normalize(
-        feed.move,
-        [
-          { id: '9', type: 'video', group: 'c' },
-          { ...post, group: 'b' },
-        ],
-        [{}],
-        state,
-      );
-      expect(warnSpy.mock.calls[0][0]).toMatch('Schema attribute');
-      expect(refs(feed, moved, 'a')).toEqual(['link 1']);
-      expect(refs(feed, moved, 'b')).toEqual(['link 2', 'post 1']);
-      warnSpy.mockRestore();
+    describe('unknown type', () => {
+      const video = { id: '9', type: 'video', group: 'b' };
+      let warnSpy: jest.Spied<any>;
+      beforeEach(() => {
+        warnSpy = jest.spyOn(console, 'warn').mockImplementation(() => {});
+      });
+      afterEach(() => {
+        warnSpy.mockRestore();
+      });
+
+      it('warns and still moves the other items', () => {
+        const feed = new Collection([new Union(members, 'type')]);
+        const state = store(feed, { a: [post, link], b: [otherLink] });
+        const moved = normalize(
+          feed.move,
+          [video, { ...post, group: 'b' }],
+          [{}],
+          state,
+        );
+        expect(warnSpy.mock.calls[0][0]).toMatch('Schema attribute');
+        expect(refs(feed, moved, 'a')).toEqual(['link 1']);
+        expect(refs(feed, moved, 'b')).toEqual(['link 2', 'post 1']);
+      });
+
+      it('warns and leaves Values lists as they were', () => {
+        const feed = new Collection(new schema.Values(members, 'type'));
+        const state = store(feed, { a: { x: post }, b: { z: otherLink } });
+        const moved = normalize(
+          feed.move,
+          video,
+          [{ id: '9' }, { group: 'b' }],
+          state,
+        );
+        expect(warnSpy.mock.calls[0][0]).toMatch('Schema attribute');
+        expect(refs(feed, moved, 'a')).toEqual(['post 1']);
+        expect(refs(feed, moved, 'b')).toEqual(['link 2']);
+      });
     });
   });
 

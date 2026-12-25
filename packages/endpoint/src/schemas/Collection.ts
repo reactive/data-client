@@ -541,8 +541,8 @@ function normalizeMove(
   const items = isArray && Array.isArray(input) ? input : [input];
   const existingEntities = items.map(item => {
     const entitySchema = this.schema.inferSchema(item, parent, key);
-    // unknown type; normalize() below warns and keeps it as is, like push
-    if (!entitySchema) return { processed: item };
+    // unknown type; normalize() below warns
+    if (!entitySchema) return undefined;
     const processed = entitySchema.process(item, parent, key, args);
     const pk = `${entitySchema.pk(processed, parent, key, args)}`;
     return {
@@ -554,12 +554,7 @@ function normalizeMove(
 
   // Normalize full input (updates entities in store)
   const toNormalize =
-    isArray ?
-      Array.isArray(input) ?
-        input
-      : [input]
-    : existingEntities[0].pk ? { [existingEntities[0].pk]: input }
-    : input;
+    isArray ? items : { [`${existingEntities[0]?.pk}`]: input };
   const normalizedValue = this.schema.normalize(
     toNormalize,
     parent,
@@ -573,7 +568,10 @@ function normalizeMove(
   // Process each entity's collection membership individually
   if (collections) {
     for (let i = 0; i < existingEntities.length; i++) {
-      const { processed, existingEntity } = existingEntities[i];
+      const existing = existingEntities[i];
+      // without an Entity it can't be found in the lists to take it out of
+      if (!existing) continue;
+      const { processed, existingEntity } = existing;
       const value = isArray ? [(normalizedValue as any[])[i]] : normalizedValue;
       // For arrays, per-entity fields determine membership;
       // lastArg fills in shared path params not on the entity

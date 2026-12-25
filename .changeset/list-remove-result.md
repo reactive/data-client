@@ -28,4 +28,4 @@ ctrl.set(getTodos.schema.remove, { userId: '1' }, [{ id: '1' }, { id: '2' }]);
 ```
 
 [moveWith()](https://dataclient.io/rest/api/Collection#moveWith) on a list now returns the type of `move`, so
-`todos.move = todos.moveWith(unshift)` needs no cast.
+`this.move = this.moveWith(unshift)` in a subclass needs no cast.

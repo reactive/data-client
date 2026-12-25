@@ -7,6 +7,7 @@ import {
   type EndpointInterface,
   type EndpointUpdateFunction,
 } from '@data-client/core';
+import type { PolymorphicInterface } from '@data-client/endpoint';
 
 import {
   Collection,
@@ -16,6 +17,7 @@ import {
   resource,
   schema,
   unshift,
+  type CollectionOptions,
   type Denormalize,
   type DenormalizeNullable,
   type Normalize,
@@ -251,7 +253,18 @@ export async function moves() {
 export async function customMerges() {
   const todos = new Collection([Todo]);
   expectType<typeof todos.move>()(todos.moveWith(unshift), true);
-  todos.move = todos.moveWith(unshift);
+  // the docs' subclass that changes where moved items go
+  class PrependMoved<
+    S extends any[] | PolymorphicInterface = any,
+    Args extends any[] = any[],
+    Parent = any,
+  > extends Collection<S, Args, Parent> {
+    constructor(value: S, options?: CollectionOptions<Args, Parent>) {
+      super(value, options);
+      this.move = this.moveWith(unshift);
+    }
+  }
+  new PrependMoved([Todo]);
   // Values Collections resolve items by key
   const values = new Collection(new schema.Values(Todo));
   expectType<typeof values>()(values.moveWith(Object.assign), true);
