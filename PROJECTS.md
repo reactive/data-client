@@ -20,9 +20,8 @@ problem it exposes in this repository becomes a work item.
 - Required checks: every `ci/circleci: <job>` check, `agent-rules`, `regenerate`, `website`, `Cursor Bugbot`. The other checks GitHub Actions starts on the PR must not fail; a skipped one is fine, because jobs skip when no file they cover changed.
 
 - Sign-off review: Staff, posting on the person's account. Its verdict is the most recently edited
-  comment that starts with `**Staff Reviewer:**`, not counting those that go on `superseded by` or
-  `adversarial`. It approves when it reads `LGTM <head>` or `LGTM+FOLLOW_UP <head>` (`at <head>`
-  also counts; `<head>` is 7 or more characters of the head SHA). `reviewing` means wait, and so
+  comment that starts with `**Staff Reviewer:**`, not counting those that go on `superseded by`,
+  `resolved at` or `adversarial`. It approves when it reads `LGTM <head>` or `LGTM+FOLLOW_UP <head>` (`at <head>` also counts; `<head>` is 7 or more characters of the head SHA). `reviewing` means wait, and so
   does an `adversarial` comment that reads `CHANGE_THIS_PR`.
 
 - PR preview: the URL in the `**Docs preview:**` comment from `github-actions[bot]` (usually `https://docs-site-pr-<N>-data-client.vercel.app`), which serves the head once the comment says `Built from <head>`. Deployed only for PRs based on `master` that change the site: the paths in `SITE_PATHS` in `website/scripts/vercel-ignore.sh`.
@@ -77,7 +76,7 @@ Handed-on work goes to exactly one place:
 - Library, core or CI work outside the project: a Linear issue (team Reactive, project Reactive Data Client), self-contained, naming platforms and protocols in the body, after searching for a duplicate. File it yourself only when the person asked in their own words; otherwise add a queue item holding the draft and waiting on their decision.
 - Work for another repo that this one doesn't need, or any other write outside this repo and your PR: a queue item holding the draft and waiting on the person's decision.
 
-The queue is `/mnt/project-files/work-queue.json`, shared by every session; change it only through the `queue` tool. If the tool's description names any other file, such as a bare `work-queue.json`, it would change a private queue: don't use it, and tell the coordinator, handing it any item you would have added ([Project setup](.agents/projects/setup.md), step 5).
+The queue is `/mnt/project-files/work-queue.json`, shared by every session; change it only through the `queue` tool. If the tool's description names any other file, such as a bare `work-queue.json`, it would change a private queue: don't use it, and send the coordinator any item you would have added. The coordinator starts no more items until the setup is fixed ([Project setup](.agents/projects/setup.md), step 5), then has a worker add the ones it was sent.
 
 - Add: a self-contained brief, its source (the review comment's URL, else the PR), waits and priority. Name each item (number and title) in your reply. Once a plan is approved, its author queues one item per unbuilt piece.
 - Take: the coordinator has no `queue` tool and only reads the file. It starts every ready item (`queued`, and each wait cleared: PR merged, item ended, an event's date reached or the event removed, decision removed), in the file's `order`, then priority, then age, naming the item in the brief.
