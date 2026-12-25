@@ -250,6 +250,23 @@ export async function moves() {
   expectType<Todo[]>()(many, true);
 }
 
+// a list argument isn't always a list of items; the typed response tells
+export async function typedResponses() {
+  const { move } = TodoResource.getList.schema;
+  const moveOne = new Endpoint(
+    async ([id, userId]: [number, number]) => ({ id, userId }),
+    { name: 'moveOne', schema: move, sideEffect: true },
+  );
+  const one = await ctrl.fetch(moveOne, [1, 2]);
+  expectType<Todo>()(one, true);
+  const moveMany = new Endpoint(
+    async (ids: number[]) => ids.map(id => ({ id, userId: 2 })),
+    { name: 'moveMany', schema: move, sideEffect: true },
+  );
+  const many = await ctrl.fetch(moveMany, [1, 2]);
+  expectType<Todo[]>()(many, true);
+}
+
 export async function customMerges() {
   // like addWith, moveWith resolves what the Collection does, also inside other schemas
   const todos = new Collection([Todo]);
