@@ -716,6 +716,29 @@ describe('resource()', () => {
       ).toMatchObject([{ id: resolved.id === '5' ? '6' : '5' }]);
     });
 
+    it('resolves to the params when the body is empty', async () => {
+      class ItemByArgs extends Entity {
+        id?: string = undefined;
+
+        pk(_parent?: any, _key?: string, args?: readonly any[]) {
+          return this.id ?? args?.[0]?.id;
+        }
+      }
+      mynock.delete(`/items/5`).times(2).reply(204);
+      await expect(
+        resource({
+          path: 'http\\://test.com/items/:id',
+          schema: ItemByArgs,
+        }).delete({ id: '5' }),
+      ).resolves.toEqual({ id: '5' });
+      await expect(
+        resource({
+          path: 'http\\://test.com/items/:itemId',
+          schema: Item,
+        }).delete({ itemId: '5' }),
+      ).resolves.toEqual({ itemId: '5' });
+    });
+
     it('not by a string, which may be a message', async () => {
       const ItemResource = resource({
         path: 'http\\://test.com/items/:itemId',
@@ -759,30 +782,40 @@ describe('resource()', () => {
       ).toMatchObject([{ id: '6' }]);
     });
 
-    it("when process() can't handle the params", async () => {
-      class Strict extends Item {
-        static process(value: any): any {
-          if ('group' in value) throw new Error('unknown member: group');
-          // undefined is how process() says the entity was deleted
-          return value.deleted ? undefined : { ...value };
+    it.each([
+      ['path', '/groups/:group/users/:id', '/groups/five/users/5'],
+      ['query', '/users/:id', '/users/5?group=five'],
+    ])(
+      "when process() can't handle a %s param",
+      async (_, strictPath, requested) => {
+        class Strict extends Item {
+          static process(value: any): any {
+            if ('group' in value) throw new Error('unknown member: group');
+            // undefined is how process() says the entity was deleted
+            return value.deleted ? undefined : { ...value };
+          }
         }
-      }
-      const StrictResource = resource({
-        path: 'http\\://test.com/groups/:group/users/:id',
-        schema: Strict,
-      });
-      mynock
-        .delete(`/groups/five/users/5`)
-        .reply(200, { id: '5', deleted: true });
-      expect(
-        await listAfterDelete(
-          StrictResource,
-          items,
-          { group: 'five', id: '5' },
-          { group: 'five' },
-        ),
-      ).toMatchObject([{ id: '6' }]);
-    });
+        const StrictResource = resource({
+          path: `http\\://test.com${strictPath}`,
+          searchParams: {} as { group?: string },
+          schema: Strict,
+        });
+        mynock.delete(requested).reply(200, { id: '5', deleted: true });
+        expect(
+          await listAfterDelete(
+            {
+              getList: StrictResource.getList,
+              delete: StrictResource.delete.extend({
+                searchParams: {} as { group?: string },
+              }),
+            },
+            items,
+            { group: 'five', id: '5' },
+            { group: 'five' },
+          ),
+        ).toMatchObject([{ id: '6' }]);
+      },
+    );
 
     describe("not by a parent's id in the url", () => {
       class Comment extends Entity {
@@ -1072,32 +1105,42 @@ describe('resource()', () => {
       ).toEqual([Personal.fromJS({ id: '5', userId: '8' })]);
     });
 
-    it('unless pk() took the pk from the params', async () => {
-      class SharedByArgs extends Shared {
-        pk(_parent?: any, _key?: string, args?: readonly any[]) {
-          return this.id || args?.[0]?.id;
+    it.each([
+      ['nothing', 204, undefined],
+      ['only a message', 200, { message: 'Deleted' }],
+    ])(
+      'unless pk() took the pk from the params, when the body has %s',
+      async (_, status, body) => {
+        class SharedByArgs extends Entity {
+          id?: string = undefined;
+          tenant?: string = undefined;
+
+          pk(_parent?: any, _key?: string, args?: readonly any[]) {
+            return `${this.tenant ?? args?.[0]?.tenant},${this.id ?? args?.[0]?.id}`;
+          }
         }
-      }
-      class PersonalByArgs extends SharedByArgs {
-        userId = '';
-      }
-      const ArgsResource = resource({
-        path: unionPath,
-        schema: new Union(
-          { shared: SharedByArgs, personal: PersonalByArgs },
-          classify,
-        ),
-      });
-      mynock.delete(`/users/8/items/5`).reply(204);
-      expect(
-        await listAfterDelete(
-          ArgsResource,
-          [{ id: '5' }, { id: '5', userId: '8' }],
-          { userId: '8', id: '5' },
-          { userId: '8' },
-        ),
-      ).toEqual([SharedByArgs.fromJS({ id: '5' })]);
-    });
+        class PersonalByArgs extends SharedByArgs {
+          userId = '';
+        }
+        const ArgsResource = resource({
+          path: 'http\\://test.com/:tenant/users/:userId/items/:id',
+          schema: new Union(
+            { shared: SharedByArgs, personal: PersonalByArgs },
+            classify,
+          ),
+        });
+        const params = { tenant: 'acme', userId: '8', id: '5' };
+        mynock.delete(`/acme/users/8/items/5`).reply(status, body);
+        expect(
+          await listAfterDelete(
+            ArgsResource,
+            [{ tenant: 'acme', id: '5' }, params],
+            params,
+            { tenant: 'acme', userId: '8' },
+          ),
+        ).toEqual([SharedByArgs.fromJS({ tenant: 'acme', id: '5' })]);
+      },
+    );
 
     it('unless the body has no pk, so it describes no entity', async () => {
       mynock.delete(`/users/8/items/5`).reply(200, { message: 'Deleted' });

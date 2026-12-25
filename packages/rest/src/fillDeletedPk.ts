@@ -21,32 +21,44 @@ export function fillDeletedPk(
 
   const type = tryType(invalidate, filled);
   const bodyType = tryType(invalidate, body);
-  // a response with a pk also decides which type of a Union was deleted;
-  // without the params, as pk() could take it from them instead
-  if (bodyType && bodyType !== type && tryPk(bodyType, body, {})) return body;
+  // a response with a pk also decides which type of a Union was deleted.
+  // Only its own members count: pk() might read the params, or work with no members at all.
+  if (bodyType && bodyType !== type) {
+    const bodyPk = tryPk(bodyType, body, {});
+    if (bodyPk !== undefined && bodyPk !== tryPk(bodyType, {}, {})) return body;
+  }
 
   // the last path param sent names the item; those before it name its parents
-  const parents = [...getUrlTokens(path)].filter(
+  const sentNames = [...getUrlTokens(path)].filter(
     name => params?.[name] != null,
   );
-  const last = parents.splice(-1);
+  const itemName = sentNames.slice(-1);
+  const parentNames = sentNames.slice(0, -1);
   const pkWithout = (entity: any, names: string[]) =>
     tryPk(entity, omit(filled, names), omit(params, names));
 
   // Invalidate looks for all types in the store when it isn't known
   const possibleTypes: any[] =
     type ? [type] : Object.values((invalidate as any).schema);
-  const paramsAddPk =
-    bodyType !== type ||
-    possibleTypes.some(
-      entity => tryPk(entity, body, params) !== tryPk(entity, filled, params),
-    );
-  // in /users/:id/avatars/:name, `id` is the user's, so it can't be the avatar's pk
+  const paramsHelp =
+    !Object.keys(body).length ||
+    possibleTypes.some(entity => {
+      const pk = tryPk(entity, filled, params);
+      return (
+        pk !== undefined &&
+        (bodyType !== type || pk !== tryPk(entity, body, params))
+      );
+    });
+  // in /users/:id/avatars/:name, `id` is the user's, so it can't be the avatar's pk:
+  // it's in the pk (which changes without it), but the avatar's own `name` is not
   const usesParentPk = possibleTypes.some(entity => {
     const pk = tryPk(entity, filled, params);
-    return pk === pkWithout(entity, last) && pk !== pkWithout(entity, parents);
+    return (
+      pk !== pkWithout(entity, parentNames) &&
+      pk === pkWithout(entity, itemName)
+    );
   });
-  return paramsAddPk && !usesParentPk ? filled : body;
+  return paramsHelp && !usesParentPk ? filled : body;
 }
 
 function omit(from: any, names: string[]) {

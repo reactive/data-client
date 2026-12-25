@@ -782,8 +782,8 @@ response leaves out:
 If the server answers a delete it did not complete with a success status, like `{ "success": false }`, throw from
 [process](./RestEndpoint.md#process) to keep the entity.
 
-The last parameter in the [path](#path) must be a member of the pk. In `/posts/:id/comments/:commentId` it isn't when the comment's pk
-is `id`, and the path's `id` is the post's. The parameters aren't used then, so nothing is removed unless
+The parameters aren't used when the pk would come from a parent's path parameter. In `/posts/:id/comments/:commentId`, when the
+comment's pk is `id`, the path's `id` is the post's, and `commentId` isn't in the pk. Nothing is removed then, unless
 the response has the pk. Otherwise return it from [process](./RestEndpoint.md#process):
 
 ```ts
