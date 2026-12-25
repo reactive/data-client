@@ -38,6 +38,12 @@ byOwner({ owner: 'bob', skip: 1 });
 // @ts-expect-error owner is required
 byOwner({ skip: 1 });
 
+// a searchParam that becomes a path param takes the path's type
+const bySkip = ItemResource.getList.extend({ path: '/items/after/:skip' });
+bySkip({ skip: 'one', limit: 1 });
+// @ts-expect-error skip is required by the path
+bySkip({ limit: 1 });
+
 // through every form of extend()
 ItemResource.extend('getList', { path: '/items/' }).getList({ skip: 1 });
 ItemResource.extend('mine', { path: '/mine' }).mine();
@@ -68,6 +74,16 @@ searchAll({ q: 'hi' });
 searchAll();
 // @ts-expect-error old path's param is gone
 searchAll({ q: 'hi', type: 'user' });
+
+// unless the params as a whole were declared optional
+const maybeSearch = new RestEndpoint({
+  path: '/search',
+  searchParams: {} as { q: string } | undefined,
+}).extend({ path: '/v2/search' });
+maybeSearch();
+maybeSearch({ q: 'hi' });
+// @ts-expect-error q is required
+maybeSearch({});
 
 /* ---------------- options are typed with the kept searchParams ---------------- */
 ItemResource.getList.extend({
@@ -117,7 +133,7 @@ cleared({ type: 'user' });
 // @ts-expect-error q was cleared
 cleared({ type: 'user', q: 'hi' });
 
-// so a mutation's callbacks take only the body
+// a mutation without any params: callbacks get (snap, body)
 ItemResource.getList.push.extend({
   path: '/items/import',
   searchParams: undefined,

@@ -6,6 +6,7 @@ Fix `.extend({ path })` dropping the `searchParams` type
 
 Overriding `path` on an endpoint that declares `searchParams` made TypeScript reject those params, unless you repeated
 `searchParams` in the same call. They now carry over to the new path, for `RestEndpoint.extend()` and `resource().extend()`.
+A param that the new path also has takes the path's type.
 
 ```ts
 const ItemResource = resource({
