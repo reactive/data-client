@@ -89,13 +89,16 @@ export const Formatted = ({
       { backgroundColor: flash === FlashDirection.Up ? upColor : downColor }
     : null),
   };
-  const cls = classnames(stylePrefix, {
-    [`${stylePrefix}--flashing`]: flash != null,
-    [`${stylePrefix}--flashing-${flash}`]: flash != null,
-    [`${stylePrefix}--even`]: value === 0,
-    [`${stylePrefix}--negative`]: value < 0,
-    [`${stylePrefix}--positive`]: value > 0,
-  });
+  const cls = classnames(
+    stylePrefix,
+    flash != null && [
+      `${stylePrefix}--flashing`,
+      `${stylePrefix}--flashing-${flash}`,
+    ],
+    value === 0 && `${stylePrefix}--even`,
+    value < 0 && `${stylePrefix}--negative`,
+    value > 0 && `${stylePrefix}--positive`,
+  );
   const valueFormatter =
     formatterFn ?? (formatter ? formatters[formatter] : formatters.default);
 

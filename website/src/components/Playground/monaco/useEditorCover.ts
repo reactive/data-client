@@ -4,6 +4,8 @@ import { useCallback, useRef, useState } from 'react';
 import { whenPainted } from './whenPainted';
 import { prefersReducedMotion, springEasing, springs } from '../../motion';
 
+const atOnce = (start: () => void) => start();
+
 /**
  * The code as the page first drew it, kept over Monaco until each of
  * `editors` shows the same (laid out and highlighted, see whenPainted), then
@@ -19,7 +21,7 @@ export default function useEditorCover() {
     (
       editors: Monaco.editor.ICodeEditor[],
       /** holds off the paint wait until it calls `start` */
-      after: (start: () => void) => void = start => start(),
+      after: (start: () => void) => void = atOnce,
     ) => {
       let ended = false;
       let stops: (() => void)[] = [];

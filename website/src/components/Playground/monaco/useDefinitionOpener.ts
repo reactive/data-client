@@ -27,6 +27,9 @@ export default function useDefinitionOpener({
    * once the editor has mounted and shows */
   reveal?: Pick<CodeTarget, 'line'>;
 }) {
+  // the compiler skips functions with an `exhaustive-deps` disable
+  'use no memo';
+
   const [request, setRequest] = useState<OpenRequest | null>(null);
   // Monaco may load after the ask: the cursor waits for it, the tab doesn't
   const [editor, setEditor] = useState<Monaco.editor.ICodeEditor | null>(null);

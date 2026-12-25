@@ -343,6 +343,9 @@ function useReveal(
   seq: number | null,
   group: string | undefined,
 ) {
+  // the compiler infers `scroller.current` where the `useCallback` lists `scroller`
+  'use no memo';
+
   const pending = useRef<number | null>(null);
   const reveal = useCallback(() => {
     const el = scroller.current;

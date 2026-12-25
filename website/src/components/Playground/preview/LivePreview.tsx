@@ -37,6 +37,11 @@ export interface LivePreviewProps<T> extends PreviewProps<T> {
   hidden?: boolean;
 }
 
+/** The program `documents` make: a function of its own, as the compiler drops
+ * the memo of a string built inline */
+const programOf = (documents: readonly CodeDocument[]) =>
+  joinDocuments(documents) + routerTrailer(documents);
+
 export default function LivePreview<T>({
   documents,
   fixtureContent,
@@ -59,10 +64,7 @@ export default function LivePreview<T>({
   usePlaygroundConsoleDemotion();
   const { onCommit, badge } = useRenderCount(renderCount);
   const inFlightCount = useInFlightCount(inFlight);
-  const code = useMemo(
-    () => joinDocuments(documents) + routerTrailer(documents),
-    [documents],
-  );
+  const code = useMemo(() => programOf(documents), [documents]);
   const routerStart = routerStartOf(documents);
   const {
     key,
@@ -86,11 +88,11 @@ export default function LivePreview<T>({
         ...actionLog,
       }),
   );
-  const demo = useAutoRun(autoRun, reset, showStore);
+  const { player, watch, replay } = useAutoRun(autoRun, reset, showStore);
   // a run never plays on in a hidden tab
   useEffect(() => {
-    if (hidden) demo.player.stop();
-  }, [hidden, demo.player]);
+    if (hidden) player.stop();
+  }, [hidden, player]);
   const getInterceptorData = useMemo(
     () =>
       restored ?
@@ -109,12 +111,10 @@ export default function LivePreview<T>({
       scope={managers.scope}
     >
       <PreviewWrapper
-        ref={demo.watch}
+        ref={watch}
         layout={layout}
         label={
-          autoRun ?
-            <DemoLabel player={demo.player} onPlay={demo.replay} />
-          : undefined
+          autoRun ? <DemoLabel player={player} onPlay={replay} /> : undefined
         }
         fixtures={fixtureContent}
         code={codeControl}

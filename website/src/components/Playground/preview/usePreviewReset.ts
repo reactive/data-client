@@ -44,6 +44,9 @@ interface PreviewStore {
  * works again (typing through a typo retries at most once).
  */
 export function usePreviewReset(code: string) {
+  // keeps the latest code in a ref written during render
+  'use no memo';
+
   const [store, setStore] = useState<PreviewStore>({
     key: 0,
     history: 0,
