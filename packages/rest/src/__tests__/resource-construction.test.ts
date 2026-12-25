@@ -947,6 +947,40 @@ describe('resource()', () => {
       ).toMatchObject(left.map(id => ({ id, tenant: 'acme' })));
     });
 
+    it.each([
+      ['5-title', /^\d+/],
+      ['title-5', /\d+$/],
+    ])(
+      'when the pk has a parent and part of the param (%s)',
+      async (id, re) => {
+        class Post extends Entity {
+          group = '';
+          id = '';
+
+          pk() {
+            return `${this.group},${this.id.match(re)?.[0]}`;
+          }
+        }
+        const PostResource = resource({
+          path: 'http\\://test.com/groups/:group/posts/:id',
+          schema: Post,
+        });
+        mynock.delete(`/groups/five/posts/${id}`).reply(204);
+        const group = 'five';
+        expect(
+          await listAfterDelete(
+            PostResource,
+            [
+              { group, id: '5' },
+              { group, id: '6' },
+            ],
+            { group, id },
+            { group },
+          ),
+        ).toMatchObject([{ id: '6' }]);
+      },
+    );
+
     it('when only the query has the pk', async () => {
       const ItemResource = resource({
         path: 'http\\://test.com/orgs/:org/items/:id',

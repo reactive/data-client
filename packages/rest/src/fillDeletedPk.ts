@@ -37,8 +37,9 @@ export function fillDeletedPk(
   );
   const itemName = sentNames[sentNames.length - 1];
   const ownParams = omit(params, sentNames.slice(0, -1));
-  // changed instead of left out, as process() can throw without it; a number stays one
-  const otherItem = { [itemName]: `${params?.[itemName]}1` };
+  // changed instead of left out, as process() can throw without it. Digits, as it can
+  // need a number; on both ends, as pk() can use just the start or end, like a slug's id
+  const otherItem = { [itemName]: `1${params?.[itemName]}1` };
 
   // Invalidate looks for all types in the store when it isn't known
   const possibleTypes: any[] =
