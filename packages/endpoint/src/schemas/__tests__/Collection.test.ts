@@ -1525,6 +1525,21 @@ describe(`${schema.Collection.name} normalization`, () => {
       },
     );
 
+    it('should suggest nonFilterArgumentKeys that keep the args already ignored', () => {
+      const storedArgs = [{ orderBy: 'title', limit: 5 }];
+      const { list, create } = setup('Sorted', storedArgs);
+      expect(create(list.push, [{}])).toEqual([1]);
+      expect(warnSpy.mock.calls[0][0]).toContain("fetched with 'limit', which");
+      expect(warnSpy.mock.calls[0][0]).toContain(
+        "nonFilterArgumentKeys: ['limit', 'orderBy']",
+      );
+
+      const suggested = setup('SortedSuggested', storedArgs, {
+        nonFilterArgumentKeys: ['limit', 'orderBy'],
+      });
+      expect(suggested.create(suggested.list.push, [{}])).toEqual([2]);
+    });
+
     it('should warn for Values', () => {
       class Stat extends IDEntity {
         static key = 'CappedStat';

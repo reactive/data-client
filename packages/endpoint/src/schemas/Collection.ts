@@ -458,6 +458,12 @@ function warnIfJoinedNone(
     (CollectionSchema.prototype as any).createCollectionFilter
   )
     return;
+  const storedLists: Record<string, string>[] = Array.from(
+    collectionKeys,
+    collectionKey => JSON.parse(collectionKey),
+  );
+  if (storedLists.some(storedArgs => filterCollections(storedArgs))) return;
+
   const { schema: members, isSingleSchema } = collection.schema;
   const memberSchemas: any[] =
     isSingleSchema ? [members] : Object.values(members);
@@ -467,31 +473,37 @@ function warnIfJoinedNone(
     ...memberSchemas.map(schema => schema.defaults),
     ...Object.values(input),
   ];
+  const isIgnored = (key: string): boolean =>
+    (collection as any).nonFilterArgumentKeys(key);
   const isKnown = (key: string) =>
-    (collection as any).nonFilterArgumentKeys(key) ||
-    knownValues.some(values => values?.[key] !== undefined);
+    isIgnored(key) || knownValues.some(values => values?.[key] !== undefined);
 
   const unknown = new Set<string>();
-  for (const collectionKey of collectionKeys) {
-    const storedArgs = JSON.parse(collectionKey);
-    if (filterCollections(storedArgs)) return;
-    const listArgs = Object.entries<string>(storedArgs);
-    const known = listArgs.filter(([key]) => isKnown(key));
+  for (const storedArgs of storedLists) {
+    const listUnknown = Object.keys(storedArgs).filter(key => !isKnown(key));
+    for (const key of listUnknown) delete storedArgs[key];
     // matches without its unknown args, so only they kept the item out
-    if (filterCollections(Object.fromEntries(known)))
-      for (const [key] of listArgs) if (!isKnown(key)) unknown.add(key);
+    if (filterCollections(storedArgs))
+      for (const key of listUnknown) unknown.add(key);
   }
   if (!unknown.size) return;
 
-  const names = [...unknown].map(key => `'${key}'`).join(', ');
+  const quote = (keys: Iterable<string>) =>
+    Array.from(keys, key => `'${key}'`).join(', ');
+  const names = quote(unknown);
   const warningId = `${collection.key} ${names}`;
   if (warnedJoinedNone.has(warningId)) return;
   warnedJoinedNone.add(warningId);
+  // the option replaces the current rule, so repeat the args it already ignores
+  const nonFilterKeys = new Set([
+    ...unknown,
+    ...storedLists.flatMap(Object.keys).filter(isIgnored),
+  ]);
   console.warn(
     `A created item was not added to any ${collection.key} list.
 The stored lists were fetched with ${names}, which neither the create request nor the item has.
 
-If these only limit or sort the list, set nonFilterArgumentKeys: [${names}]
+If these only limit or sort the list, set nonFilterArgumentKeys: [${quote(nonFilterKeys)}]
 If they choose which items the list holds, send them with the create, or refetch with controller.expireAll()
 https://dataclient.io/rest/api/Collection#nonFilterArgumentKeys
 
