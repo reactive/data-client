@@ -171,6 +171,68 @@ answers, a new item is stored under a random temporary key, but its `id` and `pk
   the store.
 - **Users see:** changes appear on click. A failed request reverts the change, so keep showing its error.
 
+**Forms and dialogs:** close or clear the form on submit, and bring it back with what the user typed if the request
+fails. Treat what they typed as a draft that:
+
+- **Outlives the request.** Keep it and `isOpen` in a component that stays mounted until the response: outside the
+  dialog's content, a menu that closes, or a row that the change can filter out.
+- **Is a snapshot, with its target.** Fill it, including the item's id, when the user opens the form (in the button's
+  click, or in `onOpenChange` if the dialog has its own trigger), and submit only from it. An effect on the Entity would
+  overwrite it on rollback, and a current prop could send a retry to another item. Clear a create form only after it
+  succeeds.
+- **Holds one submission.** While the request runs, disable the submit button, which stays clickable during a closing
+  animation, and the button that opens the form. Then a second click sends nothing, and a failure never replaces a
+  second entry.
+
+A failure can reopen the dialog over another one the user has opened since. If that is likely, put a button that reopens
+it in the error instead. If submitting also leaves the page, wait for the response before navigating.
+
+```tsx title="EditIssue.tsx"
+import { useController, useLoading } from '@data-client/react';
+import { useState } from 'react';
+import { Dialog } from './Dialog';
+import { type Issue, IssueResource } from './resources';
+import { showError } from './showError';
+import TitleForm from './TitleForm';
+
+export default function EditIssue({ issue }: { issue: Issue }) {
+  const ctrl = useController();
+  const [isOpen, setIsOpen] = useState(false);
+  const [draft, setDraft] = useState({ id: issue.id, title: issue.title });
+
+  const [save, saving] = useLoading(async () => {
+    setIsOpen(false);
+    try {
+      const { id, ...body } = draft;
+      await ctrl.fetch(IssueResource.partialUpdate, { id }, body);
+    } catch (error) {
+      setIsOpen(true);
+      showError(error);
+    }
+  }, [ctrl, draft]);
+
+  const open = () => {
+    setDraft({ id: issue.id, title: issue.title });
+    setIsOpen(true);
+  };
+
+  return (
+    <>
+      <button onClick={open} disabled={saving}>Edit</button>
+      <Dialog open={isOpen} onOpenChange={setIsOpen}>
+        <h2>Edit issue #{draft.id}</h2>
+        <TitleForm
+          value={draft.title}
+          onChange={title => setDraft({ ...draft, title })}
+          onSubmit={save}
+          disabled={saving}
+        />
+      </Dialog>
+    </>
+  );
+}
+```
+
 ### Derived views in Query {#query}
 
 - **Find:** sorting, filtering or grouping of fetched data in render or `useMemo()`.
