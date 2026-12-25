@@ -28,7 +28,7 @@ Check `package.json` and imports. Several libraries can coexist: migrate each on
 
 | Detected | Follow |
 |----------|--------|
-| A client generated from an OpenAPI spec (Hey API, Orval, ...) | [Generated clients](#generated-clients), instead of the row for the library it calls |
+| A client generated from an OpenAPI spec (Hey API, Orval, ...) | [Generated client migration](./data-client-rest-setup/references/generated-client-migration.md) for the client and its callers; hand-written calls still follow the row for their library |
 | `axios` | [Axios migration](./data-client-rest-setup/references/axios-migration.md), with the steps below |
 | `fetch(` calls or wrappers around fetch | [Fetch migration](./data-client-rest-setup/references/fetch-migration.md) |
 | `ky` | [Ky migration](./data-client-rest-setup/references/ky-migration.md) |
@@ -39,26 +39,11 @@ Check `package.json` and imports. Several libraries can coexist: migrate each on
 Axios:
 
 1. Check `git status` is clean (commit or ask first), so the codemod's changes can be reviewed on their own.
-2. Run the codemod before any manual edits, on the source folders (never the repo root): `npx @data-client/codemods axios-to-rest src/` (it reads TypeScript and skips `node_modules`). It turns each axios call into a call to an endpoint (usually a module-level `const` when the call is in a function), turns each `axios.create()` instance into a base endpoint class, and drops `.data` unless a response interceptor may have unwrapped it.
+2. Run the codemod before any manual edits, on the source folders (never the repo root): `npx @data-client/codemods axios-to-rest src/` (it reads TypeScript and skips `node_modules`; exclude generated files, e.g. `--ignore-pattern '**/client/**'`). It turns each axios call into a call to an endpoint (usually a module-level `const` when the call is in a function), turns each `axios.create()` instance into a base endpoint class, and drops `.data` unless a response interceptor may have unwrapped it.
 3. The codemod doesn't format its output, so run the fixers the project already uses on the changed files: its `format` or `lint --fix` script, or the tool its config names (such as `prettier --write`, `eslint --fix` or `biome check --write`).
 4. Search the source for `TODO(data-client)`. Each comment names one thing to finish and links its guide section, which is in the reference under the same heading. Resolve it, then delete the comment.
 5. Follow the reference's remaining steps. Callers keep loading data the way they did; only the call changes.
 6. Run the type checker and tests. When no `axios` import or `TODO(data-client)` comment is left, uninstall axios.
-
-### Generated clients
-
-Replace the generated functions with endpoints, but keep the generated types, so a backend change still fails the type checker after the client is regenerated.
-
-- Never edit generated files or run the codemod on them: regenerating overwrites both.
-- Type each `body` and `searchParams` with its generated type, and make each Entity implement its generated response type. `Required` makes a renamed optional field an error too:
-
-```ts
-import type { ItemCreate, ItemPublic } from '@/client';
-
-export class Item extends Entity implements Required<ItemPublic> {
-```
-
-- When nothing calls the generated functions, configure the generator to emit only types plus any other output the app uses (mocks, validators), regenerate, and uninstall the HTTP library if it is now unused.
 
 ## Step 3: Base endpoint class
 

@@ -5,6 +5,7 @@
 .agents/skills/*/references/** linguist-generated
 .agents/skills/data-client/references/install.md -linguist-generated
 .agents/skills/data-client-rest-setup/references/fetch-migration.md -linguist-generated
+.agents/skills/data-client-rest-setup/references/generated-client-migration.md -linguist-generated
 .agents/skills/data-client-rest-setup/references/got-migration.md -linguist-generated
 .agents/skills/data-client-rest-setup/references/ky-migration.md -linguist-generated
 .agents/skills/data-client-rest-setup/references/superagent-migration.md -linguist-generated
