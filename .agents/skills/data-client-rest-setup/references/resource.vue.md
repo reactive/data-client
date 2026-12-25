@@ -636,17 +636,17 @@ import { PostResource } from './Resource';
 PostResource.delete({ group: 'react', id: '1' });
 ```
 
-|  Field  | Value                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| :-----: | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-|  method | 'DELETE'                                                                                                                                                                                                                                                                                                                                                                                                                |
-|   path  | [path](#path)                                                                                                                                                                                                                                                                                                                                                                                                           |
-|  schema | [new Invalidate(schema)](https://dataclient.io/rest/api/Invalidate)                                                                                                                                                                                                                                                                                                                                                     |
+|  Field  | Value                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| :-----: | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+|  method | 'DELETE'                                                                                                                                                                                                                                                                                                                                                                                                                     |
+|   path  | [path](#path)                                                                                                                                                                                                                                                                                                                                                                                                                |
+|  schema | [new Invalidate(schema)](https://dataclient.io/rest/api/Invalidate)                                                                                                                                                                                                                                                                                                                                                          |
 | process | ```ts
 (value, params) {
   // the resource's or Endpoint class's process()
   value = value && Object.keys(value).length && super.process(value, params);
   if (!value || !Object.keys(value).length) return params;
-  // Entity only: with a Union, or another schema from extend(), returns value here
+  // a Union, or a schema set by extend(), returns value as is instead of this last step
   return typeof value === 'object' && !Array.isArray(value) ?
       { ...params, ...value }
     : params;
@@ -667,8 +667,8 @@ parameters hold the pk, a successful response needs no particular shape:
 | `{ "message": "Post deleted" }`                                | `{ group: 'react', id: '1', message: 'Post deleted' }` |
 | `{ "id": "1", "title": "Hello" }`                              | `{ group: 'react', id: '1', title: 'Hello' }`          |
 
-When the [path](#path) names the pk's members differently, the response must have them. A [Union](https://dataclient.io/rest/api/Union) uses only the
-response, so it must have both the pk and the type member. If it doesn't, add them in [process](./RestEndpoint.vue.md#process).
+When the [path](#path) names the pk's members differently, the response must have them. A [Union](https://dataclient.io/rest/api/Union) reads
+a non-empty response alone, so it must have both the pk and the type member. If it doesn't, add them in [process](./RestEndpoint.vue.md#process).
 
 This allows [Invalidate](https://dataclient.io/rest/api/Invalidate) to remove the entity from the [entity table](https://dataclient.io/vue/concepts/normalization)
 

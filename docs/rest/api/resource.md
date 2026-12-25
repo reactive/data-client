@@ -780,8 +780,8 @@ parameters hold the pk, a successful response needs no particular shape:
 | `{ "message": "Post deleted" }`                                | `{ group: 'react', id: '1', message: 'Post deleted' }` |
 | `{ "id": "1", "title": "Hello" }`                              | `{ group: 'react', id: '1', title: 'Hello' }`          |
 
-When the [path](#path) names the pk's members differently, the response must have them. A [Union](./Union.md) uses only the
-response, so it must have both the pk and the type member. If it doesn't, add them in [process](./RestEndpoint.md#process).
+When the [path](#path) names the pk's members differently, the response must have them. A [Union](./Union.md) reads
+a non-empty response alone, so it must have both the pk and the type member. If it doesn't, add them in [process](./RestEndpoint.md#process).
 
 This allows [Invalidate](./Invalidate.md) to remove the entity from the [entity table](/docs/concepts/normalization)
 

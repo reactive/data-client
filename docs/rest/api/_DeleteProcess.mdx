@@ -3,7 +3,7 @@
   // the resource's or Endpoint class's process()
   value = value && Object.keys(value).length && super.process(value, params);
   if (!value || !Object.keys(value).length) return params;
-  // Entity only: with a Union, or another schema from extend(), returns value here
+  // a Union, or a schema set by extend(), returns value as is instead of this last step
   return typeof value === 'object' && !Array.isArray(value) ?
       { ...params, ...value }
     : params;
