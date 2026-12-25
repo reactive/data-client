@@ -26,9 +26,12 @@ it.
 ctrl.set(getTodos.schema.remove, { userId: '1' }, [{ id: '1' }, { id: '2' }]);
 ```
 
-A custom [moveWith()](https://dataclient.io/rest/api/Collection#moveWith) can now replace `move` without a cast.
+[moveWith()](https://dataclient.io/rest/api/Collection#moveWith) now returns the type of `move` instead of `Collection`, so it can
+replace `move` without a cast.
 
 ```ts
+import { Collection, unshift } from '@data-client/rest';
+
 class MyCollection<S extends any[]> extends Collection<S> {
   constructor(schema: S) {
     super(schema);

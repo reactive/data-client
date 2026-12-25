@@ -15,6 +15,7 @@ import {
   RestEndpoint,
   resource,
   schema,
+  unshift,
   type Denormalize,
   type DenormalizeNullable,
   type Normalize,
@@ -240,20 +241,19 @@ export async function moves() {
 }
 
 export async function customMerges() {
-  const merge = (existing: any, incoming: any) => [...incoming, ...existing];
   const todos = new Collection([Todo]);
-  expectType<typeof todos.move>()(todos.moveWith(merge), true);
+  expectType<typeof todos.move>()(todos.moveWith(unshift), true);
   // the docs' subclass that changes where moved items go
   class PrependMoved<S extends any[] = any> extends Collection<S> {
     constructor(value: S) {
       super(value);
-      this.move = this.moveWith(merge);
+      this.move = this.moveWith(unshift);
     }
   }
   new PrependMoved([Todo]);
   // addWith also adds pages, whose endpoints have no body and resolve a list
   const nextPage = TodoResource.getList.extend({
-    schema: TodoResource.getList.schema.addWith(merge),
+    schema: TodoResource.getList.schema.addWith(unshift),
   });
   const page = await ctrl.fetch(nextPage, { userId: 1 });
   expectType<Todo[]>()(page, true);
