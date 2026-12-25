@@ -27985,7 +27985,6 @@ __metadata:
   dependencies:
     "@anansi/browserslist-config": "npm:1.7.7"
     "@anansi/webpack-config": "npm:22.0.7"
-    "@babel/runtime": "npm:^7.20.0 || ^8.0.0"
     "@data-client/endpoint": "workspace:*"
     "@data-client/graphql": "workspace:*"
     "@data-client/react": "workspace:*"
@@ -28020,7 +28019,6 @@ __metadata:
     "@types/react-router-dom": "npm:^5.3.3"
     "@types/uuid": "npm:^11.0.0"
     "@typescript/native": "npm:typescript@7.1.2"
-    babel-loader: "npm:^10.1.1"
     babel-plugin-react-compiler: "npm:^1.0.0"
     bignumber.js: "npm:11.1.5"
     clsx: "npm:2.1.1"

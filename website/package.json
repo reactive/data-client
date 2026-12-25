@@ -63,7 +63,6 @@
   "dependencies": {
     "@anansi/browserslist-config": "1.7.7",
     "@anansi/webpack-config": "22.0.7",
-    "@babel/runtime": "^7.20.0 || ^8.0.0",
     "@data-client/endpoint": "workspace:*",
     "@data-client/graphql": "workspace:*",
     "@data-client/react": "workspace:*",
@@ -84,7 +83,6 @@
     "@monaco-editor/react": "^4.8.0-rc.0",
     "@number-flow/react": "^0.6.0",
     "@typescript/native": "npm:typescript@7.1.2",
-    "babel-loader": "^10.1.1",
     "babel-plugin-react-compiler": "^1.0.0",
     "bignumber.js": "11.1.5",
     "clsx": "2.1.1",
