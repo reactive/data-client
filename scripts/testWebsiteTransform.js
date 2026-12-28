@@ -1,7 +1,7 @@
 /* global module, require, __filename */
-// Runs React Compiler over the website's source before the usual transform, as
-// the site's client bundle does, so its tests run the code readers get.
-// website/babel.config.js itself needs website dependencies, which CircleCI
+// Runs React Compiler over the website's source before the usual transform, so
+// its tests run compiled code, as readers do. It keeps the compiler's default
+// options: website/babel.config.js needs website dependencies, which CircleCI
 // doesn't install for these tests.
 const { createTransformer } = require('babel-jest').default;
 const { createHash } = require('crypto');
@@ -15,8 +15,11 @@ const babelJest = createTransformer({
   rootMode: 'upward',
   caller: { target: 'node', hasJsxRuntime: true, noHotReload: true },
 });
-const compilerKey = [
+const setupKey = [
   fs.readFileSync(__filename),
+  // babel-jest's key has this config's path and options, but not its functions
+  fs.readFileSync(require.resolve('../babel.config.js')),
+  require('@babel/core').version,
   require('babel-plugin-react-compiler/package.json').version,
   babel7.version,
 ];
@@ -25,7 +28,7 @@ module.exports = {
   getCacheKey(source, filename, options) {
     const hash = createHash('sha1');
     for (const part of [
-      ...compilerKey,
+      ...setupKey,
       babelJest.getCacheKey(source, filename, options),
     ])
       hash.update(part).update('\0');
