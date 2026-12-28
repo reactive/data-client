@@ -98,7 +98,8 @@ export function useStoreOpen(groupId: string, defaultOpen: InspectorOpen) {
   // pressed on the tab it shows, the drawer shuts; on the other, open or
   // shut, it shows that one
   const toggle = useCallback(
-    (event: { currentTarget: HTMLElement }, to = latestTab.current) => {
+    (event: { currentTarget: HTMLElement }, pressed?: Inspect) => {
+      const to = pressed ?? latestTab.current;
       // every toggle is in a playground, but for a test's lone render
       held = event.currentTarget.closest<HTMLElement>('[data-playground]');
       if (held) blockElementScrollPositionUntilNextRender(held);

@@ -50,7 +50,7 @@ export default function BeforeFolder({
     // once per run: the reader's input ends an idle demo again and again
     let ending = false;
     const restart = () => {
-      latest++;
+      latest += 1;
       ending = false;
       setRun(n => n + 1);
       setEnded(false);
@@ -65,7 +65,7 @@ export default function BeforeFolder({
     el.addEventListener(BEFORE_RESTART, restart);
     el.addEventListener(BEFORE_END, end);
     return () => {
-      latest++;
+      latest += 1;
       el.removeEventListener(BEFORE_RESTART, restart);
       el.removeEventListener(BEFORE_END, end);
     };

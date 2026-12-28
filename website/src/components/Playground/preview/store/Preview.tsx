@@ -97,7 +97,8 @@ export function usePreview(panel: React.RefObject<HTMLElement | null>) {
       if (store.get() || now || performance.now() - hidAt.current < WARM_MS)
         show();
       // the wait runs from when the mouse came on, however it moves
-      else timer.current ??= setTimeout(show, SHOW_MS);
+      else if (timer.current === undefined)
+        timer.current = setTimeout(show, SHOW_MS);
     },
     [panel, store],
   );

@@ -12,6 +12,9 @@ export function useMouseBack(
   canGoBack: boolean,
   back: () => void,
 ) {
+  // keeps the latest props in a ref written during render
+  'use no memo';
+
   const latest = useRef({ canGoBack, back });
   latest.current = { canGoBack, back };
   useEffect(() => {

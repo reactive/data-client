@@ -110,6 +110,9 @@ export function useFollow(
   paused = false,
   sprung = false,
 ) {
+  // the compiler skips functions with an `exhaustive-deps` disable
+  'use no memo';
+
   const follow = useRef(true);
   // the last row in view while not following, so rows trimmed from the
   // start leave the reader's place where it is (the oldest go first: the

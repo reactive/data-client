@@ -43,6 +43,9 @@ export default function Reveal({
   onVisible?: (visible: boolean) => void;
   children: React.ReactNode;
 }) {
+  // keeps what it last showed in a ref written during render
+  'use no memo';
+
   const [visible, setVisible] = useState(show);
   // renders nothing until first shown
   const live = show || active;

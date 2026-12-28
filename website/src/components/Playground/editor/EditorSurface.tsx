@@ -103,11 +103,11 @@ export default function EditorSurface({
   }, []);
   const handleChanges = useMemo(
     () =>
-      documents.map(
+      // only length, so identities survive keystrokes (see colFlags note)
+      Array.from(
+        { length: documents.length },
         (_, index) => (value?: string) => update(index, value ?? ''),
       ),
-    // only depend on length so identities survive keystrokes (see colFlags note)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [documents.length, update],
   );
 

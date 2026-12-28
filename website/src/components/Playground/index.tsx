@@ -141,6 +141,9 @@ export default function Playground<T>({
   actionLog: logOptions,
   autoRun,
 }: PlaygroundProps<T>) {
+  // keeps the latest files and declarations in refs written during render
+  'use no memo';
+
   // read once, as the preview first builds its log
   const actionLog = { ...DOCS_LOG, ...logOptions };
   const model = useCodeDocuments(children, defaultTab);

@@ -171,7 +171,7 @@ function useCoveredByWideEmbed(
     const embeds = document.getElementsByClassName(WIDE_EMBED);
     let frame = 0;
     const schedule = () => {
-      frame ||= requestAnimationFrame(measure);
+      if (!frame) frame = requestAnimationFrame(measure);
     };
     // the page's length changes on navigation and as content loads; a
     // preview can grow (data arriving) beside a taller editor without it
