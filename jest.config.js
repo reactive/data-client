@@ -100,9 +100,10 @@ const projects = [
     roots: reactDomRoots,
     displayName: 'ReactDOM',
     transform: {
-      // The website's source, but not its tests (see testRegex)
-      '/website/src(?!.*(/__tests__/|[./](test|spec)\\.))/.*\\.(j|t)sx?$':
-        '<rootDir>/scripts/testWebsiteTransform.js',
+      // The website's source, but not its tests (see testRegex). Jest doesn't
+      // adapt these patterns to Windows paths, as it does testRegex
+      [/[\\/]website[\\/]src(?!.*([\\/]__tests__[\\/]|[.\\/](test|spec)\.))[\\/].*\.(j|t)sx?$/
+        .source]: '<rootDir>/scripts/testWebsiteTransform.js',
     },
     moduleNameMapper: {
       ...baseConfig.moduleNameMapper,
