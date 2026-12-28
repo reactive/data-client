@@ -277,7 +277,8 @@ jobs:
       - name: Check translations
         run: node website/translate/translate.mjs check
       # Translation tooling, sitemap robots.txt, Playground fixture source
-      # plugins, the locale picker and the skill source renderer
+      # plugins, the React Compiler gate, the locale picker and the skill
+      # source renderer
       - name: Test website scripts
         run: node --test 'website/translate/*.test.mjs' website/*.test.mjs website/scripts/*.test.mjs website/framework-docs/*.test.mjs
 
