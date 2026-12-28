@@ -99,6 +99,12 @@ const projects = [
     rootDir: __dirname,
     roots: reactDomRoots,
     displayName: 'ReactDOM',
+    transform: {
+      // The website's source, but not its tests (see testRegex). Jest doesn't
+      // adapt these patterns to Windows paths, as it does testRegex
+      [/[\\/]website[\\/]src(?!.*([\\/]__tests__[\\/]|[.\\/](test|spec)\.))[\\/].*\.(j|t)sx?$/
+        .source]: '<rootDir>/scripts/testWebsiteTransform.js',
+    },
     moduleNameMapper: {
       ...baseConfig.moduleNameMapper,
       // Docusaurus modules the website's tested components import

@@ -447,6 +447,8 @@ re-renders the playground.
 
 - Unit tests:
   `yarn test --selectProjects ReactDOM --testPathPatterns website/src/components/Playground`.
+  React Compiler compiles the source first, as in the site build
+  (`scripts/testWebsiteTransform.js`).
   CI persists only `Playground/`, `motion/` and `utils/` for these, without
   the website's dependencies; `react-live` is a root devDependency so
   `PreviewError.test.tsx` can pin the behavior it relies on.
