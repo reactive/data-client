@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import path from 'node:path';
-import { afterEach, describe, it } from 'node:test';
+import { describe, it } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 const require = createRequire(import.meta.url);
@@ -25,23 +25,16 @@ const compile = ({
   env = 'production',
   caller = 'client',
   file = 'src/latest.js',
-}) => {
-  process.env.NODE_ENV = env;
-  return babel.transformSync(src, {
+}) =>
+  babel.transformSync(src, {
     filename: path.join(website, file),
     configFile: path.join(website, 'babel.config.js'),
     babelrc: false,
+    envName: env,
     caller: { name: caller },
   });
-};
 
 describe('React Compiler gate', () => {
-  const { NODE_ENV } = process.env;
-  afterEach(() => {
-    if (NODE_ENV === undefined) delete process.env.NODE_ENV;
-    else process.env.NODE_ENV = NODE_ENV;
-  });
-
   it('fails the production client build on a function it skips', () => {
     assert.throws(() => compile({}), /Cannot access refs during render/);
   });

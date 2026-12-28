@@ -100,8 +100,8 @@ const projects = [
     roots: reactDomRoots,
     displayName: 'ReactDOM',
     transform: {
-      // The website's source, but not its tests
-      '/website/src/(?!.*/__tests__/).*\\.(j|t)sx?$':
+      // The website's source, but not its tests (see testRegex)
+      '/website/src(?!.*(/__tests__/|[./](test|spec)\\.))/.*\\.(j|t)sx?$':
         '<rootDir>/scripts/testWebsiteTransform.js',
     },
     moduleNameMapper: {
