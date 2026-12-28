@@ -1,5 +1,6 @@
 import { NetworkError, Endpoint } from '@data-client/rest';
 import { render } from '@testing-library/react';
+import { silenceErrorEvents } from '__tests__/utils';
 import { ReactElement, StrictMode } from 'react';
 
 import { useSuspense } from '../../hooks';
@@ -7,9 +8,6 @@ import AsyncBoundary from '../AsyncBoundary';
 import DataProvider from '../DataProvider';
 
 describe('<AsyncBoundary />', () => {
-  function onError(e: any) {
-    e.preventDefault();
-  }
   let errorSpy: jest.SpyInstance;
   beforeAll(() => {
     errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
@@ -17,14 +15,7 @@ describe('<AsyncBoundary />', () => {
   afterAll(() => {
     errorSpy.mockRestore();
   });
-  beforeEach(() => {
-    if (typeof addEventListener === 'function')
-      addEventListener('error', onError);
-  });
-  afterEach(() => {
-    if (typeof removeEventListener === 'function')
-      removeEventListener('error', onError);
-  });
+  silenceErrorEvents();
 
   it('should render children with no error', () => {
     const tree = <AsyncBoundary>hi</AsyncBoundary>;

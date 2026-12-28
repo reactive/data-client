@@ -4,11 +4,11 @@ import {
   denormalize as plainDenormalize,
 } from '@data-client/normalizr';
 import { denormalize as immDenormalize } from '@data-client/normalizr/imm';
+import { fromJSEntities } from '__tests__/denormalizeHelpers';
 import { IDEntity } from '__tests__/new';
 import { fromJS } from 'immutable';
 import { Temporal } from 'temporal-polyfill';
 
-import { fromJSEntities } from './denormalize';
 import { schema } from '../../';
 import Entity from '../Entity';
 

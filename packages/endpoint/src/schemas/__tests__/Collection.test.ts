@@ -7,10 +7,10 @@ import {
   INVALID,
 } from '@data-client/normalizr';
 import { normalize as normalizeImm } from '@data-client/normalizr/imm';
+import { SimpleMemoCache } from '__tests__/denormalizeHelpers';
 import { ArticleResource, IDEntity } from '__tests__/new';
 import { fromJS, Record } from 'immutable';
 
-import { SimpleMemoCache } from './denormalize';
 import { PolymorphicInterface } from '../..';
 import { schema, Collection, Union, unshift } from '../..';
 import PolymorphicSchema from '../Polymorphic';

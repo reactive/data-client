@@ -1,4 +1,5 @@
 import { Endpoint } from '@data-client/endpoint';
+import { payload, payload2 } from '__tests__/fixtures';
 import nock from 'nock';
 import { computed, defineComponent, h, nextTick, reactive } from 'vue';
 import type { MaybeRefOrGetter } from 'vue';
@@ -15,21 +16,6 @@ const argForms: [string, <T>(fn: () => T) => MaybeRefOrGetter<T>][] = [
   ['computed', fn => computed(fn)],
   ['getter', fn => fn],
 ];
-
-// Minimal shared fixture (copied from React test fixtures)
-const payload = {
-  id: 5,
-  title: 'hi ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
-
-const payload2 = {
-  id: 6,
-  title: 'next',
-  content: 'my best content yet',
-  tags: ['b'],
-};
 
 describe('vue useCache()', () => {
   let infoSpy: jest.SpyInstance;

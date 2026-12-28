@@ -1,4 +1,5 @@
 import { normalize } from '@data-client/normalizr';
+import { payload } from '__tests__/fixtures';
 import { CoolerArticleResource } from '__tests__/new';
 import { createEntityMeta } from '__tests__/utils';
 
@@ -81,12 +82,6 @@ describe('Controller', () => {
 
   describe('fetchIfStale', () => {
     it('should NOT fetch if result is NOT stale', async () => {
-      const payload = {
-        id: 5,
-        title: 'hi ho',
-        content: 'whatever',
-        tags: ['a', 'best', 'react'],
-      };
       const { entities, result } = normalize(
         CoolerArticleResource.get.schema,
         payload,
@@ -123,12 +118,6 @@ describe('Controller', () => {
       expect(article.title).toBe(payload.title);
     });
     it('should fetch if result stale', () => {
-      const payload = {
-        id: 5,
-        title: 'hi ho',
-        content: 'whatever',
-        tags: ['a', 'best', 'react'],
-      };
       const { entities, result } = normalize(
         CoolerArticleResource.get.schema,
         payload,

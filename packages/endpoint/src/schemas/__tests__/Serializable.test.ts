@@ -1,9 +1,8 @@
 // eslint-env jest
 import { normalize } from '@data-client/normalizr';
+import { SimpleMemoCache } from '__tests__/denormalizeHelpers';
 import { IDEntity } from '__tests__/new';
 import { Temporal } from 'temporal-polyfill';
-
-import SimpleMemoCache from './denormalize';
 
 let dateSpy;
 beforeAll(() => {

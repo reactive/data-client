@@ -1,24 +1,19 @@
 import { NetworkError } from '@data-client/rest';
 import { act, render, waitFor } from '@testing-library/react';
+import { silenceErrorEvents } from '__tests__/utils';
 import { ReactElement } from 'react';
 
 import ErrorBoundary from '../ErrorBoundary';
 
 describe('<ErrorBoundary />', () => {
   let errorSpy: jest.SpyInstance;
-  function onError(e: any) {
-    e.preventDefault();
-  }
   beforeEach(() => {
     errorSpy = jest.spyOn(console, 'error').mockImplementation(() => {});
-    if (typeof addEventListener === 'function')
-      addEventListener('error', onError);
   });
   afterEach(() => {
     errorSpy.mockRestore();
-    if (typeof removeEventListener === 'function')
-      removeEventListener('error', onError);
   });
+  silenceErrorEvents();
 
   it('should render children with no error', () => {
     const tree = <ErrorBoundary>hi</ErrorBoundary>;

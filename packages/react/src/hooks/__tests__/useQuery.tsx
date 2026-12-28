@@ -1,6 +1,7 @@
 import { schema, All, Collection } from '@data-client/endpoint';
 import { CacheProvider } from '@data-client/react';
 import { resource } from '@data-client/rest';
+import { nested, payloadSlug } from '__tests__/fixtures';
 import {
   ArticleWithSlug,
   ArticleSlugResource,
@@ -14,7 +15,6 @@ import {
 
 // relative imports to avoid circular dependency in tsconfig references
 import { act, makeRenderDataClient } from '../../../../test';
-import { nested, payloadSlug } from '../test-fixtures';
 import useQuery from '../useQuery';
 
 describe('useQuery()', () => {

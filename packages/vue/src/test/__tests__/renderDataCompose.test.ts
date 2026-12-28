@@ -1,4 +1,5 @@
 import { ref, computed, watch, reactive, nextTick } from 'vue';
+import { payload } from '__tests__/fixtures';
 
 import { CoolerArticleResource } from '../../../../../__tests__/new';
 import { renderDataCompose } from '../renderDataCompose';
@@ -11,13 +12,6 @@ describe('renderDataCompose', () => {
   afterEach(() => {
     infoSpy.mockRestore();
   });
-
-  const payload = {
-    id: 5,
-    title: 'hi ho',
-    content: 'whatever',
-    tags: ['a', 'best', 'react'],
-  };
 
   // Helper to ensure reactivity has settled
   async function waitForResult() {

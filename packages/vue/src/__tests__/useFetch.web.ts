@@ -1,5 +1,6 @@
 import { Endpoint } from '@data-client/endpoint';
 import { mount } from '@vue/test-utils';
+import { payload, payload2 } from '__tests__/fixtures';
 import nock from 'nock';
 import { defineComponent, h, nextTick, reactive, inject } from 'vue';
 
@@ -13,21 +14,6 @@ import useFetch from '../consumers/useFetch';
 import { ControllerKey } from '../context';
 import { DataClientPlugin } from '../providers/DataClientPlugin';
 import { renderDataCompose } from '../test';
-
-// Minimal shared fixture (copied from React test fixtures)
-const payload = {
-  id: 5,
-  title: 'hi ho',
-  content: 'whatever',
-  tags: ['a', 'best', 'react'],
-};
-
-const payload2 = {
-  id: 6,
-  title: 'next',
-  content: 'my best content yet',
-  tags: ['b'],
-};
 
 async function flush() {
   await Promise.resolve();

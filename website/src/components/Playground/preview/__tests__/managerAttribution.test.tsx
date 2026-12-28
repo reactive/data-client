@@ -30,8 +30,9 @@ import {
   type ManagerStage,
 } from '../store/attribution';
 import type { Caller } from '../store/fetchCause';
-import SchemaRegistry from '../store/schemaRegistry';
+import SchemaRegistry, { loggedManagers } from '../store/schemaRegistry';
 import { InspectedPanel } from '../testing/inspected';
+import { visibleTop } from '../testing/panelQueries';
 
 jest.mock('../../../../utils/tabStorage', () => ({
   useTabStorage: () => require('react').useState(null),
@@ -116,7 +117,6 @@ function connectStore(
   own: Manager[],
   children: React.ReactNode = null,
 ) {
-  const log = registry.log.connect(0);
   const ref: { ctrl?: Controller } = {};
   function Grab() {
     ref.ctrl = useController();
@@ -124,7 +124,7 @@ function connectStore(
   }
   const view = render(
     <DataProvider
-      managers={() => [log.head, registry, ...log.track(own), log.tail]}
+      managers={() => loggedManagers(registry, { history: 0, managers: own })}
       devButton={null}
     >
       <Grab />
@@ -993,16 +993,12 @@ describe('Store panel pipeline', () => {
       void stream.push(1);
       void ctrl().set(Ticker, { id: 'ETH' }, { id: 'ETH', price: 3 });
     });
-    const top = () =>
-      [...document.querySelectorAll<HTMLElement>('[data-level]')].find(
-        el => !el.closest('[hidden]') && !el.hasAttribute('data-covered'),
-      )!;
     openActions();
     fireEvent.click(stage(/^StreamManager/));
     fireEvent.click(listed()[0]);
     fireEvent.click(screen.getByRole('button', { name: 'Live' }));
     // the newest the steps go through: StreamManager's, not the app's
-    expect(top().textContent).toContain('↑ sent it');
+    expect(visibleTop().textContent).toContain('↑ sent it');
   });
 
   it("tags the store's actions with the manager that sent them", async () => {

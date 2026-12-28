@@ -6,13 +6,13 @@ import {
   Controller,
 } from '@data-client/core';
 import { act, render } from '@testing-library/react';
+import { payload } from '__tests__/fixtures';
 import { CoolerArticleResource } from '__tests__/new';
 import nock from 'nock';
 import React, { useContext, Suspense, StrictMode } from 'react';
 
 import { ControllerContext, StateContext } from '../../context';
 import { useController, useSuspense } from '../../hooks';
-import { payload } from '../../test-fixtures';
 import DataProvider from '../DataProvider';
 import { getDefaultManagers } from '../getDefaultManagers';
 import { LegacyReact } from '../LegacyReact';

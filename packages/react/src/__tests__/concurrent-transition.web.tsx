@@ -34,6 +34,7 @@ import {
   expectOnlyNormalCommits,
   resetCommits,
 } from '__tests__/reactCommitProbe';
+import { describeConcurrent } from '__tests__/reactVersion';
 import { recordConsoleErrors } from '__tests__/streamingHarness';
 import React, {
   startTransition,
@@ -41,11 +42,7 @@ import React, {
   useState,
   useSyncExternalStore,
   useTransition,
-  version,
 } from 'react';
-
-const LegacyReact = version.startsWith('16') || version.startsWith('17');
-const describeConcurrent = LegacyReact ? describe.skip : describe;
 
 const resolvers: Record<
   string,

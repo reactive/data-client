@@ -1,21 +1,12 @@
 import { CoolerArticleResource } from '__tests__/new';
+import { silenceErrorEvents } from '__tests__/utils';
 
 import { Controller, initialState } from '../..';
 import { FETCH, RESET } from '../../actionTypes';
 import { createSetResponse } from '../../controller/actions';
 import LogoutManager from '../LogoutManager.js';
 
-function onError(e: any) {
-  e.preventDefault();
-}
-beforeEach(() => {
-  if (typeof addEventListener === 'function')
-    addEventListener('error', onError);
-});
-afterEach(() => {
-  if (typeof removeEventListener === 'function')
-    removeEventListener('error', onError);
-});
+silenceErrorEvents();
 
 describe('LogoutManager', () => {
   const manager = new LogoutManager();

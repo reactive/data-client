@@ -1,4 +1,5 @@
 import { Article } from '__tests__/new';
+import { silenceErrorEvents } from '__tests__/utils';
 
 import { createSet } from '../../controller/actions';
 import Controller from '../../controller/Controller';
@@ -10,17 +11,7 @@ import applyManager, {
 } from '../applyManager';
 import NetworkManager from '../NetworkManager';
 
-function onError(e: any) {
-  e.preventDefault();
-}
-beforeEach(() => {
-  if (typeof addEventListener === 'function')
-    addEventListener('error', onError);
-});
-afterEach(() => {
-  if (typeof removeEventListener === 'function')
-    removeEventListener('error', onError);
-});
+silenceErrorEvents();
 
 it('applyManagers should console.warn() when no NetworkManager is provided', () => {
   const warnspy = jest

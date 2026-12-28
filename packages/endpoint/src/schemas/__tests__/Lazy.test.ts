@@ -2,9 +2,9 @@
 /// <reference types="jest" />
 import { normalize, MemoCache } from '@data-client/normalizr';
 import { denormalize as plainDenormalize } from '@data-client/normalizr';
+import { SimpleMemoCache } from '__tests__/denormalizeHelpers';
 import { IDEntity } from '__tests__/new';
 
-import { SimpleMemoCache } from './denormalize';
 import { schema } from '../..';
 
 let dateSpy: jest.Spied<any>;

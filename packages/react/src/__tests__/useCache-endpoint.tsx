@@ -1,4 +1,5 @@
 import { CacheProvider } from '@data-client/react';
+import { articlesPages, payload, nested } from '__tests__/fixtures';
 import {
   CoolerArticleResource,
   PaginatedArticleResource,
@@ -13,7 +14,6 @@ import React, { useEffect } from 'react';
 // relative imports to avoid circular dependency in tsconfig references
 import { makeRenderDataClient } from '../../../test';
 import { useCache } from '../hooks';
-import { articlesPages, payload, nested } from '../test-fixtures';
 
 describe('useCache()', () => {
   let renderDataClient: ReturnType<typeof makeRenderDataClient>;

@@ -11,22 +11,23 @@ import {
 } from '@data-client/rest';
 import { resource } from '@data-client/rest';
 import {
+  paginatedFirstPage,
+  paginatedSecondPage,
+  valuesFixture,
+} from '__tests__/fixtures';
+import {
   IDEntity,
   Article,
   UnionSchema,
   FirstUnion,
   SecondUnion,
 } from '__tests__/new';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
 import nock from 'nock';
 import qs from 'qs';
 
 import { makeRenderDataClient, act } from '../../../test';
 import { useSuspense } from '../hooks';
-import {
-  paginatedFirstPage,
-  paginatedSecondPage,
-  valuesFixture,
-} from '../test-fixtures';
 
 class QSEndpoint<O extends RestGenerics = any> extends RestEndpoint<O> {
   searchToString(searchParams: any) {
@@ -219,10 +220,7 @@ describe.each([
   });
 
   it('pagination should work with cursor field from getList.paginated', async () => {
-    const mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    const mynock = jsonNock();
 
     mynock.get(`/article`).reply(200, paginatedFirstPage);
     mynock.get(`/article?userId=2`).reply(200, paginatedFirstPage);
@@ -300,10 +298,7 @@ describe.each([
         meta: { page: 0, totalPages: 0 },
       },
     });
-    const mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    const mynock = jsonNock();
     mynock.get(`/comments?discussionId=a`).reply(200, {
       data: [{ id: '1', body: 'one' }],
       meta: { page: 1, totalPages: 2 },
@@ -342,10 +337,7 @@ describe.each([
   });
 
   it('pagination should ignore undefined values', async () => {
-    const mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    const mynock = jsonNock();
 
     mynock.get(`/article`).reply(200, paginatedFirstPage);
     mynock.get(`/article?userId=2`).reply(200, paginatedFirstPage);
@@ -413,10 +405,7 @@ describe.each([
   });
 
   it('should use custom Collection class', async () => {
-    const mynock = nock(/.*/).defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    });
+    const mynock = jsonNock();
     mynock
       .get(`/todos?sorted=true`)
       .reply(200, [
@@ -502,14 +491,7 @@ describe.each([
       let mynock: nock.Scope;
 
       beforeEach(() => {
-        nock(/.*/)
-          .persist()
-          .defaultReplyHeaders({
-            'Access-Control-Allow-Origin': '*',
-            'Content-Type': 'application/json',
-          })
-          .options(/.*/)
-          .reply(200)
+        persistentJsonNock()
           .get(`/users/1`)
           .reply(200, {
             id: '1',
@@ -538,10 +520,7 @@ describe.each([
             ...ensurePojo(body),
           }));
 
-        mynock = nock(/.*/).defaultReplyHeaders({
-          'Access-Control-Allow-Origin': '*',
-          'Content-Type': 'application/json',
-        });
+        mynock = jsonNock();
       });
 
       afterEach(() => {

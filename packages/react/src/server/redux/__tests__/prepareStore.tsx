@@ -1,5 +1,6 @@
 import { Controller, initialState } from '@data-client/core';
 import { render } from '@testing-library/react';
+import { reactMajor } from '__tests__/reactVersion';
 import React from 'react';
 import { Provider, useSelector } from 'react-redux';
 
@@ -18,7 +19,7 @@ describe('prepareStore()', () => {
   }
 
   // react-redux 9 needs React 18's useSyncExternalStore
-  const itReact18 = Number(React.version.split('.')[0]) >= 18 ? it : it.skip;
+  const itReact18 = reactMajor >= 18 ? it : it.skip;
 
   itReact18('returns a redux Store that react-redux <Provider> accepts', () => {
     const { store, selector, controller } = makeStore();

@@ -7,9 +7,9 @@ import {
 import { MemoPolicy as ImmPolicy } from '@data-client/normalizr/imm';
 import { useQuery, useSuspense, __INTERNAL__ } from '@data-client/react';
 import { RestEndpoint } from '@data-client/rest';
+import { fromJSState, SimpleMemoCache } from '__tests__/denormalizeHelpers';
 import { IDEntity } from '__tests__/new';
 
-import { fromJSState, SimpleMemoCache } from './denormalize';
 import { schema, DenormalizeNullable, Query, All, Collection } from '../..';
 
 const { initialState } = __INTERNAL__;

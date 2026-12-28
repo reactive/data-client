@@ -1,4 +1,5 @@
 import { Article, PollingArticleResource } from '__tests__/new';
+import { silenceErrorEvents } from '__tests__/utils';
 
 import { actionTypes, Controller, initialState } from '../..';
 import { SubscribeAction, UnsubscribeAction } from '../../types';
@@ -6,17 +7,7 @@ import SubscriptionManager, { Subscription } from '../SubscriptionManager.js';
 
 const { UNSUBSCRIBE, SUBSCRIBE, SET_RESPONSE } = actionTypes;
 
-function onError(e: any) {
-  e.preventDefault();
-}
-beforeEach(() => {
-  if (typeof addEventListener === 'function')
-    addEventListener('error', onError);
-});
-afterEach(() => {
-  if (typeof removeEventListener === 'function')
-    removeEventListener('error', onError);
-});
+silenceErrorEvents();
 
 describe('SubscriptionManager', () => {
   class TestSubscription implements Subscription {

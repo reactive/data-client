@@ -5,6 +5,21 @@ export const payload = {
   tags: ['a', 'best', 'react'],
 };
 
+export const payload2 = {
+  id: 6,
+  title: 'next',
+  content: 'my best content yet',
+  tags: ['b'],
+};
+
+export const payloadSlug = {
+  id: 5,
+  title: 'hi ho',
+  slug: 'hi-ho',
+  content: 'whatever',
+  tags: ['a', 'best', 'react'],
+};
+
 export const createPayload = {
   id: 1,
   title: 'hi ho',
@@ -57,6 +72,11 @@ export const users = [
   },
 ];
 
+export const editorPayload = {
+  ...payload,
+  editor: users[0],
+};
+
 export const nested = [
   {
     id: 5,
@@ -103,6 +123,28 @@ export const moreNested = [
   },
 ];
 
+export const coAuthored = {
+  id: 5,
+  title: 'hi ho',
+  content: 'whatever',
+  tags: ['a', 'best', 'react'],
+  author: {
+    id: 23,
+    username: 'bob',
+  },
+  coAuthors: [
+    {
+      id: 42,
+      username: 'charles',
+      email: 'charles@gmail.com',
+    },
+    {
+      id: 51,
+      username: 'xavier',
+    },
+  ],
+};
+
 export const valuesFixture = {
   first: {
     id: 1,
@@ -119,10 +161,21 @@ export const valuesFixture = {
 };
 
 export const paginatedFirstPage = {
+  results: nested,
+  nextPage: 2,
+};
+
+export const paginatedSecondPage = {
+  results: moreNested,
+  nextPage: 3,
+};
+
+/** Pages whose list is under `data`, with a string cursor */
+export const dataPaginatedFirstPage = {
   nextPage: '2',
   data: { results: nested },
 };
 
-export const paginatedSecondPage = {
+export const dataPaginatedSecondPage = {
   data: { results: moreNested },
 };

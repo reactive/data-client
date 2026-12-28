@@ -28,6 +28,7 @@ import {
   expectNoImmediateCommit,
   resetCommits,
 } from '__tests__/reactCommitProbe';
+import { describeConcurrent, reactMajor } from '__tests__/reactVersion';
 import {
   captureStream,
   discoverPendingBoundary,
@@ -50,9 +51,7 @@ import React, {
   version,
 } from 'react';
 
-const LegacyReact = version.startsWith('16') || version.startsWith('17');
-const isReact18 = version.startsWith('18');
-const describeConcurrent = LegacyReact ? describe.skip : describe;
+const isReact18 = reactMajor === 18;
 
 const fetchTodo = jest.fn(
   ({ id }: { id: string }) =>

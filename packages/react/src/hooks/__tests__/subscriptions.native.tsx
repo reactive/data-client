@@ -3,11 +3,13 @@ import { CacheProvider, useCache } from '@data-client/react';
 import { DataProvider as ExternalDataProvider } from '@data-client/react/redux';
 import { makeRenderDataClient } from '@data-client/test';
 import { renderHook } from '@testing-library/react-native';
+import { payload as articlePayload } from '__tests__/fixtures';
 import {
   PollingArticleResource,
   ArticleResource,
   Article,
 } from '__tests__/new';
+import { silenceErrorEvents } from '__tests__/utils';
 
 import { ControllerContext } from '../../context';
 import useSubscription from '../useSubscription';
@@ -16,12 +18,6 @@ describe.each([
   ['CacheProvider', CacheProvider],
   ['ExternalDataProvider', ExternalDataProvider],
 ] as const)(`%s with subscriptions`, (_, makeProvider) => {
-  const articlePayload = {
-    id: 5,
-    title: 'hi ho',
-    content: 'whatever',
-    tags: ['a', 'best', 'react'],
-  };
   let renderDataClient: ReturnType<typeof makeRenderDataClient>;
   let infoSpy: jest.SpyInstance;
   let errorSpy: jest.SpyInstance;
@@ -66,17 +62,7 @@ describe.each([
     await waitFor(() => expect((result.current as any).title).toBe('fiver'));
   }
 
-  function onError(e: any) {
-    e.preventDefault();
-  }
-  beforeEach(() => {
-    if (typeof addEventListener === 'function')
-      addEventListener('error', onError);
-  });
-  afterEach(() => {
-    if (typeof removeEventListener === 'function')
-      removeEventListener('error', onError);
-  });
+  silenceErrorEvents();
 
   beforeAll(() => {
     ArticleResource.get.pollFrequency;

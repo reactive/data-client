@@ -9,13 +9,13 @@ import { Endpoint, Entity } from '@data-client/endpoint';
 import { MemoCache } from '@data-client/normalizr';
 import { MockResolver } from '@data-client/test';
 import { act, render, screen } from '@testing-library/react-native';
+import { payload } from '__tests__/fixtures';
 import { CoolerArticleResource } from '__tests__/new';
 import React, { useContext, Suspense } from 'react';
 import { Text } from 'react-native';
 
 import { ControllerContext, StateContext } from '../../context';
 import { useController, useSuspense } from '../../hooks';
-import { payload } from '../../test-fixtures';
 import DataProvider from '../DataProvider';
 import type { MemoCommit } from '../DataStore.native';
 

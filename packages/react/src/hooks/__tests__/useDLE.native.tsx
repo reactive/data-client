@@ -10,6 +10,9 @@ import { makeRenderDataClient, renderHook } from '@data-client/test';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { act, render } from '@testing-library/react-native';
+import { users, payload } from '__tests__/fixtures';
+import { jsonNock, persistentJsonNock } from '__tests__/jsonNock';
+import { expectOneFetchDispatched } from '__tests__/nativeDispatchFetch';
 import {
   ArticleResource,
   CoolerArticle,
@@ -24,37 +27,7 @@ import { Text, View } from 'react-native';
 
 import { AsyncBoundary } from '../..';
 import { StateContext, ControllerContext } from '../../context';
-import { users, payload } from '../test-fixtures';
 import useDLE from '../useDLE';
-
-async function testDispatchFetch(
-  Component: React.FunctionComponent<any>,
-  payloads: any[],
-) {
-  const dispatch = jest.fn();
-  const controller = new Controller({ dispatch });
-
-  const tree = (
-    <ControllerContext.Provider value={controller}>
-      <Suspense fallback={<Text></Text>}>
-        <Component />
-      </Suspense>
-    </ControllerContext.Provider>
-  );
-  await render(tree);
-  expect(dispatch).toHaveBeenCalled();
-  expect(dispatch.mock.calls.length).toBe(payloads.length);
-  const i = 0;
-  for (const call of dispatch.mock.calls) {
-    delete call[0]?.meta?.fetchedAt;
-    delete call[0]?.meta?.promise;
-    expect(call[0]).toMatchSnapshot();
-    // const action = call[0];
-    // const res = await action.payload();
-    // expect(res).toEqual(payloads[i]);
-    // i++;
-  }
-}
 
 function testDataClient(
   callback: () => void,
@@ -97,18 +70,8 @@ function ArticleComponentTester({ endpoint = CoolerArticleResource.get }) {
 let mynock: nock.Scope;
 
 beforeAll(() => {
-  nock(/.*/)
-    .persist()
-    .defaultReplyHeaders({
-      'Access-Control-Allow-Origin': '*',
-      'Content-Type': 'application/json',
-    })
-    .options(/.*/)
-    .reply(200);
-  mynock = nock(/.*/).defaultReplyHeaders({
-    'Access-Control-Allow-Origin': '*',
-    'Content-Type': 'application/json',
-  });
+  persistentJsonNock();
+  mynock = jsonNock();
 });
 
 afterAll(() => {
@@ -135,7 +98,7 @@ describe('useDLE', () => {
       useDLE(CoolerArticleResource.get, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, [payload]);
+    await expectOneFetchDispatched(FetchTester);
   });
 
   it('should not dispatch will null params', () => {
@@ -157,7 +120,7 @@ describe('useDLE', () => {
       useDLE(StaticArticleResource.get, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, [payload]);
+    await expectOneFetchDispatched(FetchTester);
   });
 
   it('should dispatch with fetch shape defined dataExpiryLength', async () => {
@@ -165,7 +128,7 @@ describe('useDLE', () => {
       useDLE(StaticArticleResource.longLiving, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, [payload]);
+    await expectOneFetchDispatched(FetchTester);
   });
 
   it('should dispatch with fetch shape defined errorExpiryLength', async () => {
@@ -173,7 +136,7 @@ describe('useDLE', () => {
       useDLE(StaticArticleResource.neverRetryOnError, { id: payload.id });
       return <Text></Text>;
     }
-    await testDispatchFetch(FetchTester, [payload]);
+    await expectOneFetchDispatched(FetchTester);
   });
 
   it('should not refetch after expiry and render', async () => {

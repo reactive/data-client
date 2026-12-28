@@ -30,7 +30,7 @@ import {
 } from '../store/callSite';
 import { userEvent } from '../store/fetchCause';
 import { interactionsOf, rootEvent } from '../store/interactions';
-import SchemaRegistry from '../store/schemaRegistry';
+import SchemaRegistry, { loggedManagers } from '../store/schemaRegistry';
 import {
   documentLine,
   joinDocuments,
@@ -112,10 +112,11 @@ function ShowComment() {
 function mount(view: React.ReactNode = <ShowPost />) {
   const registry = new SchemaRegistry({ trimEvery: 1, caller: callerNow });
   const network = new NetworkManager();
-  const log = registry.log.connect(0, undefined, action =>
-    network.skipLogging(action),
-  );
-  const managers = [log.head, registry, ...log.track([network]), log.tail];
+  const managers = loggedManagers(registry, {
+    history: 0,
+    managers: [network],
+    network,
+  });
   const ref: { ctrl?: Controller } = {};
   function Buttons() {
     // the code's, naming its methods; the test's own calls name none

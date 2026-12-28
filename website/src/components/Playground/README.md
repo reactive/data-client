@@ -314,9 +314,10 @@ preview header's toggle in every layout.
   (`layoutDependency={storeMoves}`, `Preview.tsx`) keys on the same count.
   Hydration, a tab showing the playground, a resize, or another Store in the
   group closing this one must land without animating (`StoreMotion.test.tsx`).
-- `Preview.tsx` connects `registry.log` with `log.head` first and `log.tail`
-  last; keep that order when adding managers (the head credits the sender,
-  the tail sees what reaches the store). `usePreviewReset` owns the
+- `loggedManagers` (`store/schemaRegistry.ts`) builds each store's manager
+  chain, with `log.head` first and `log.tail` last; keep that order when
+  adding managers (the head credits the sender, the tail sees what reaches
+  the store). `usePreviewReset` owns the
   `history` id: a fresh store starts a new one, a retry-restored store
   continues its own. `DOCS_LOG` shortens the log's defaults because a page
   holds several playgrounds.

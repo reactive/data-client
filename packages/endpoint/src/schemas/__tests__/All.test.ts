@@ -10,10 +10,10 @@ import {
   MemoPolicy as ImmDelegate,
   denormalize as immDenormalize,
 } from '@data-client/normalizr/imm';
+import { fromJSState } from '__tests__/denormalizeHelpers';
 import { IDEntity } from '__tests__/new';
 
 import { schema, All } from '../..';
-import { fromJSState } from './denormalize';
 
 let dateSpy: jest.Spied<typeof Date.now>;
 beforeAll(() => {

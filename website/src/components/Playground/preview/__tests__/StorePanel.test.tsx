@@ -17,6 +17,7 @@ import SchemaRegistry from '../store/schemaRegistry';
 import type { ShowStore } from '../store/storeView';
 import { StoreHeaderToggle, StoreToggle, useStoreOpen } from '../StoreToggle';
 import { InspectedPanel } from '../testing/inspected';
+import { crumbs, press, scrubber, top } from '../testing/panelQueries';
 
 jest.mock('../../../../utils/tabStorage', () => ({
   useTabStorage: () => require('react').useState(null),
@@ -101,13 +102,6 @@ function registry() {
   r.learn(comments);
   return r;
 }
-
-const top = () =>
-  document.querySelector<HTMLElement>('[data-level]:not([data-covered])')!;
-const crumbs = () =>
-  [...top().querySelectorAll('nav > *')].map(el => el.textContent);
-const press = (key: string) =>
-  fireEvent.keyDown(document.activeElement ?? top(), { key });
 
 function mount(s = state, r = registry()) {
   return render(
@@ -587,12 +581,13 @@ describe('StorePanel table view', () => {
 
   it("puts the shown tab's view switches in the scrubber's row", () => {
     mount();
-    const bar = () => screen.getByRole('group', { name: /^Scrubber/ });
-    expect(bar().contains(screen.getByLabelText('Tree view'))).toBe(true);
+    expect(scrubber().contains(screen.getByLabelText('Tree view'))).toBe(true);
     // the Actions tab has its own
     fireEvent.click(screen.getByRole('tab', { name: 'Actions' }));
     expect(screen.queryByLabelText('Tree view')).toBeNull();
-    expect(bar().contains(screen.getByLabelText('Every action'))).toBe(true);
+    expect(scrubber().contains(screen.getByLabelText('Every action'))).toBe(
+      true,
+    );
   });
 
   it('keeps the levels open across the tree view, without replaying them', () => {
