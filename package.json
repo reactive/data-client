@@ -144,7 +144,7 @@
     "tar": ">=7.5.22",
     "serialize-javascript": ">=7.0.5",
     "dompurify": ">=3.5.0",
-    "editorconfig/minimatch": "11.0.13",
+    "editorconfig/minimatch": "11.0.25",
     "sockjs/websocket-driver": "0.8.3",
     "socks": ">=2.8.9",
     "uuid": ">=11.1.1",
