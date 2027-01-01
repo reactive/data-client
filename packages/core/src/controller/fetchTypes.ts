@@ -56,8 +56,8 @@ type NoCall = readonly [
  * still reports errors over all args, like the endpoint's own union of signatures does */
 type KeepUnion<A> = A | { readonly [K in keyof A]: never };
 
-/** Args of an endpoint whose schema adds to a list (like Collection.push) and whose
- * body can be a list (like RestEndpoint.push); NoCall for every other endpoint
+/** Args of an endpoint whose schema changes a list's items (like Collection.push or remove) and
+ * whose body can be a list (like RestEndpoint.push or remove); NoCall for every other endpoint
  *
  * ListBody: true for the signatures with a list body, false for the rest */
 type AdderArgs<E extends (...args: any) => any, ListBody extends boolean> =
@@ -77,6 +77,22 @@ type SchemaResult<E extends (...args: any) => any> =
     : Denormalize<S>
   : ResolveType<E>;
 
+/** Resolved value of a (union member) endpoint called with a list as its last argument
+ *
+ * Without a `body` member that list may not be a list of items, so a typed response decides: a list,
+ * one item, or either when it can be both. A response type that says nothing, being empty or fitting any list, keeps the list.
+ * A RestEndpoint's response type can't tell: push takes process() from its list, which may give a page */
+type ListBodyResult<E extends (...args: any) => any> =
+  E extends { schema: { _denormalizeList(): infer L } } ?
+    'body' extends keyof E ? L
+    : [Exclude<ResolveType<E>, void | null>] extends [never] ? L
+    : Exclude<ResolveType<E>, void | null> extends infer R ?
+      R extends readonly any[] ? L
+      : any[] extends R ? L
+      : SchemaResult<E>
+    : never
+  : SchemaResult<E>;
+
 export interface ControllerFetch {
   /**
    * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
@@ -84,23 +100,22 @@ export interface ControllerFetch {
    */
   <E extends (...args: any) => any>(
     endpoint: E,
-    // a non-list (or `any`) body, or none, on an endpoint that adds to a list and whose body can be a list;
+    // a non-list (or `any`) body, or none, on an endpoint that changes a list's items and whose body can be a list;
     // other endpoints skip this signature by arity, so their errors stay those of the last one
     ...args: AdderArgs<E, false>
   ): Promise<SchemaResult<E>>;
   /**
    * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
    *
-   * A list body on a schema that adds to a list (like Collection.push) resolves a list.
+   * A list body on a schema that changes a list's items (like Collection.push or remove) resolves a list,
+   * unless a custom Endpoint's response is typed as one item.
    * The body is the last argument, after at most one params argument.
    * @see https://dataclient.io/docs/api/Controller#fetch
    */
   <E extends (...args: any) => any>(
     endpoint: E,
     ...args: AdderArgs<E, true>
-  ): Promise<
-    E extends { schema: { _denormalizeList(): infer L } } ? L : SchemaResult<E>
-  >;
+  ): Promise<ListBodyResult<E>>;
   /**
    * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
    * @see https://dataclient.io/docs/api/Controller#fetch

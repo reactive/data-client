@@ -377,6 +377,19 @@ describe('Scalar', () => {
       ]);
     });
 
+    it('removes several cells from Collection([Scalar])', () => {
+      const columns = new Collection([PortfolioScalar], {
+        argsKey: ({ portfolio }: { portfolio: string }) => ({ portfolio }),
+      });
+      const args = [{ portfolio: 'portfolioB' }];
+      const cells = ['1', '2', '3'].map(id => ({ id, shares: 1 }));
+      const state = normalize(columns, cells, args);
+      const removed = normalize(columns.remove, cells.slice(1), args, state);
+      expect(removed.entities[columns.key]).toEqual({
+        '{"portfolio":"portfolioB"}': ['Company|1|portfolioB'],
+      });
+    });
+
     it('joins array-fetched cells onto existing entities', () => {
       const initial = normalize(
         [Company],

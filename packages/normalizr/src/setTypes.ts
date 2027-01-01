@@ -87,9 +87,11 @@ export type SetManyValue<S> =
 export type SetValue<S> =
   InputSchema<InputSchema<InputSchema<S>>> extends infer N ?
     N extends EntityInterface ? SetRow<Denormalize<N>>
-    : // adding to a list (Collection.push) takes one item or a list
+    : // changing a list's items (Collection.push, remove) takes one item or a list
     N extends { _denormalizeList(): infer L } ?
-      SetInput<Denormalize<N>> | SetInput<L>
+      0 extends 1 & Denormalize<N> ?
+        UntypedInput
+      : SetInput<Denormalize<N>> | SetInput<L>
     : SetInput<Denormalize<N>>
   : never;
 
@@ -108,6 +110,14 @@ type InputSchema<S> =
   ) ?
     Sch
   : S;
+
+/** One untyped item (like Scalar's) or a list, whose elements stay unchecked: Entities also take their ids
+ *
+ * Not an updater function, as push and remove never run it: only functions have Symbol.hasInstance */
+type UntypedInput = {
+  readonly [k: string]: any;
+  readonly [Symbol.hasInstance]?: never;
+};
 
 /** Raw input for a denormalized value, like a Collection's list or a Union's row */
 type SetInput<T> =

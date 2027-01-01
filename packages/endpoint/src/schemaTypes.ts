@@ -1,5 +1,6 @@
 import type { schema, Collection } from './index.js';
 import type {
+  EntityInterface,
   SchemaSimple,
   Schema,
   PolymorphicInterface,
@@ -18,17 +19,25 @@ export { EntityMap, Invalidate };
 
 export { EntityInterface } from './interface.js';
 
-/** Schema when adding to an Array Collection (push, unshift)
+/** Schema when changing an Array Collection's items (push, unshift, remove, move)
  * Denormalizes one item for a single input, or a list for a list input.
  */
 export interface CollectionArrayAdder<
   S extends PolymorphicInterface,
   Args extends any[] = any[],
   Parent = any,
+  Normalized = string,
 > extends Omit<
   CollectionInterface<S, Args, Parent>,
-  'denormalize' | '_denormalizeNullable' | '_normalizeNullable'
+  'normalize' | 'denormalize' | '_denormalizeNullable' | '_normalizeNullable'
 > {
+  normalize(
+    input: any,
+    parent: Parent,
+    key: string,
+    delegate: INormalizeDelegate,
+    parentEntity?: any,
+  ): Normalized;
   // results come from the Collection's denormalize, since S['schema'] of a polymorphic Collection is its entity map
   /** A list input denormalizes to a list, like the Collection's */
   denormalize(
@@ -53,11 +62,18 @@ export interface CollectionArrayAdder<
   _denormalizeList(): ReturnType<S['denormalize']>;
 }
 
-/** CollectionArrayAdder for Array Collections; never for Values Collections */
-type ArrayAdder<S extends PolymorphicInterface, Args extends any[], Parent> =
-  S extends { denormalize(...args: any): any[] } ?
-    CollectionArrayAdder<S, Args, Parent>
-  : never;
+/** CollectionArrayAdder for Array Collections; NotArray for Values Collections */
+type ArrayAdder<
+  S extends PolymorphicInterface,
+  Args extends any[],
+  Parent,
+  NotArray = never,
+  Normalized = string,
+  Member = unknown,
+> =
+  S extends { denormalize(...args: any): any[]; schema: Member } ?
+    CollectionArrayAdder<S, Args, Parent, Normalized>
+  : NotArray;
 
 /** Schema when assigning to a Values Collection
  * Conceptually only returns a single item
@@ -72,19 +88,25 @@ export type CollectionValuesAdder<S extends PolymorphicInterface> =
     T
   : never;
 
+/** Members whose rows have an identity, so move can find them in a list */
+type EntityMember = EntityInterface | EntityMap | schema.UnionInstance;
+
 /** Schema to remove/move (by value) from a Collection(Array|Values)
- * Conceptually only returns a single item
+ * Array Collections of Member resolve one item or a list, like push; others conceptually only return a single item
  */
-export type CollectionArrayOrValuesAdder<S extends PolymorphicInterface> =
-  S extends (
-    {
-      denormalize(...args: any): any;
-      // get what we are a record of
-      schema: infer T;
-    }
-  ) ?
-    T
-  : never;
+export type CollectionArrayOrValuesAdder<
+  S extends PolymorphicInterface,
+  Args extends any[] = any[],
+  Parent = any,
+  Member = EntityMember,
+> = ArrayAdder<
+  S,
+  Args,
+  Parent,
+  S['schema'],
+  ReturnType<S['normalize']>,
+  Member
+>;
 
 export interface CollectionInterface<
   S extends PolymorphicInterface = any,
@@ -235,12 +257,19 @@ export interface CollectionInterface<
   /** Schema to remove (by value) from a Collection(Array|Values)
    * @see https://dataclient.io/rest/api/Collection#remove
    */
-  remove: CollectionArrayOrValuesAdder<S>;
+  remove: CollectionArrayOrValuesAdder<
+    S,
+    Args,
+    Parent,
+    EntityMember | schema.Scalar
+  >;
 
   /** Schema to move items between Collections (remove from old, add to new)
+   *
+   * Its args identify the item, like getList.move's, instead of the Collection
    * @see https://dataclient.io/rest/api/Collection#move
    */
-  move: CollectionArrayOrValuesAdder<S>;
+  move: CollectionArrayOrValuesAdder<S, DefaultArgs, Parent>;
 }
 export type CollectionFromSchema<
   S extends any[] | PolymorphicInterface = any,

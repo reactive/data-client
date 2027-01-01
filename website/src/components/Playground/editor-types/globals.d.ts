@@ -121,7 +121,7 @@ type SetRow<U> = 0 extends 1 & U ? {
 /** Raw input `set()` normalizes for a Queryable */
 type SetValue<S> = InputSchema<InputSchema<InputSchema<S>>> extends infer N ? N extends EntityInterface ? SetRow<Denormalize<N>> : N extends {
     _denormalizeList(): infer L;
-} ? SetInput<Denormalize<N>> | SetInput<L> : SetInput<Denormalize<N>> : never;
+} ? 0 extends 1 & Denormalize<N> ? UntypedInput : SetInput<Denormalize<N>> | SetInput<L> : SetInput<Denormalize<N>> : never;
 /** Query normalizes with its inner schema; its process() output is not input
  *
  * Applied three times in SetValue to unwrap nested Queries (TS 4.0 has no recursive aliases)
@@ -131,6 +131,13 @@ type InputSchema<S> = S extends ({
     process(...args: any): any;
     pk?: never;
 }) ? Sch : S;
+/** One untyped item (like Scalar's) or a list, whose elements stay unchecked: Entities also take their ids
+ *
+ * Not an updater function, as push and remove never run it: only functions have Symbol.hasInstance */
+type UntypedInput = {
+    readonly [k: string]: any;
+    readonly [Symbol.hasInstance]?: never;
+};
 /** Raw input for a denormalized value, like a Collection's list or a Union's row */
 type SetInput<T> = 0 extends 1 & T ? any : [
     T
@@ -978,10 +985,11 @@ type CollectionOptions<Args extends any[] = DefaultArgs, Parent = any> = {
     nonFilterArgumentKeys?: ((key: string) => boolean) | string[] | RegExp;
 });
 
-/** Schema when adding to an Array Collection (push, unshift)
+/** Schema when changing an Array Collection's items (push, unshift, remove, move)
  * Denormalizes one item for a single input, or a list for a list input.
  */
-interface CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> extends Omit<CollectionInterface<S, Args, Parent>, 'denormalize' | '_denormalizeNullable' | '_normalizeNullable'> {
+interface CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any, Normalized = string> extends Omit<CollectionInterface<S, Args, Parent>, 'normalize' | 'denormalize' | '_denormalizeNullable' | '_normalizeNullable'> {
+    normalize(input: any, parent: Parent, key: string, delegate: INormalizeDelegate, parentEntity?: any): Normalized;
     /** A list input denormalizes to a list, like the Collection's */
     denormalize(input: readonly any[], delegate: IDenormalizeDelegate): ReturnType<S['denormalize']>;
     denormalize(input: any, delegate: IDenormalizeDelegate): ReturnType<S['denormalize']>[number];
@@ -991,10 +999,11 @@ interface CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[
     _normalizeNullable(): NormalizeNullable<S['schema']>;
     _denormalizeList(): ReturnType<S['denormalize']>;
 }
-/** CollectionArrayAdder for Array Collections; never for Values Collections */
-type ArrayAdder<S extends PolymorphicInterface, Args extends any[], Parent> = S extends {
+/** CollectionArrayAdder for Array Collections; NotArray for Values Collections */
+type ArrayAdder<S extends PolymorphicInterface, Args extends any[], Parent, NotArray = never, Normalized = string, Member = unknown> = S extends {
     denormalize(...args: any): any[];
-} ? CollectionArrayAdder<S, Args, Parent> : never;
+    schema: Member;
+} ? CollectionArrayAdder<S, Args, Parent, Normalized> : NotArray;
 /** Schema when assigning to a Values Collection
  * Conceptually only returns a single item
  */
@@ -1002,13 +1011,12 @@ type CollectionValuesAdder<S extends PolymorphicInterface> = S extends ({
     denormalize(...args: any): Record<string, unknown>;
     schema: infer T;
 }) ? T : never;
+/** Members whose rows have an identity, so move can find them in a list */
+type EntityMember = EntityInterface | EntityMap | UnionInstance;
 /** Schema to remove/move (by value) from a Collection(Array|Values)
- * Conceptually only returns a single item
+ * Array Collections of Member resolve one item or a list, like push; others conceptually only return a single item
  */
-type CollectionArrayOrValuesAdder<S extends PolymorphicInterface> = S extends ({
-    denormalize(...args: any): any;
-    schema: infer T;
-}) ? T : never;
+type CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any, Member = EntityMember> = ArrayAdder<S, Args, Parent, S['schema'], ReturnType<S['normalize']>, Member>;
 interface CollectionInterface<S extends PolymorphicInterface = any, Args extends any[] = any[], Parent = any> {
     /** Constructs a custom creation schema for this collection
      *
@@ -1102,11 +1110,13 @@ interface CollectionInterface<S extends PolymorphicInterface = any, Args extends
     /** Schema to remove (by value) from a Collection(Array|Values)
      * @see https://dataclient.io/rest/api/Collection#remove
      */
-    remove: CollectionArrayOrValuesAdder<S>;
+    remove: CollectionArrayOrValuesAdder<S, Args, Parent, EntityMember | Scalar>;
     /** Schema to move items between Collections (remove from old, add to new)
+     *
+     * Its args identify the item, like getList.move's, instead of the Collection
      * @see https://dataclient.io/rest/api/Collection#move
      */
-    move: CollectionArrayOrValuesAdder<S>;
+    move: CollectionArrayOrValuesAdder<S, DefaultArgs, Parent>;
 }
 type CollectionFromSchema<S extends any[] | PolymorphicInterface = any, Args extends any[] = DefaultArgs, Parent = any> = CollectionInterface<S extends any[] ? Array$1<S[number]> : S, Args, Parent>;
 interface CollectionConstructor {
@@ -1449,8 +1459,8 @@ type schema_d_All<S extends EntityMap | EntityInterface = EntityMap | EntityInte
 declare const schema_d_All: typeof All;
 type schema_d_Collection<S extends any[] | PolymorphicInterface = any, Args extends any[] = DefaultArgs, Parent = any> = Collection<S, Args, Parent>;
 declare const schema_d_Collection: typeof Collection;
-type schema_d_CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any> = CollectionArrayAdder<S, Args, Parent>;
-type schema_d_CollectionArrayOrValuesAdder<S extends PolymorphicInterface> = CollectionArrayOrValuesAdder<S>;
+type schema_d_CollectionArrayAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any, Normalized = string> = CollectionArrayAdder<S, Args, Parent, Normalized>;
+type schema_d_CollectionArrayOrValuesAdder<S extends PolymorphicInterface, Args extends any[] = any[], Parent = any, Member = EntityMember> = CollectionArrayOrValuesAdder<S, Args, Parent, Member>;
 type schema_d_CollectionConstructor = CollectionConstructor;
 type schema_d_CollectionFromSchema<S extends any[] | PolymorphicInterface = any, Args extends any[] = DefaultArgs, Parent = any> = CollectionFromSchema<S, Args, Parent>;
 type schema_d_CollectionInterface<S extends PolymorphicInterface = any, Args extends any[] = any[], Parent = any> = CollectionInterface<S, Args, Parent>;

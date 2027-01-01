@@ -377,7 +377,7 @@ type SetManyValue<S> = S extends readonly (infer E)[] ? true extends IsUnion<E> 
 /** Raw input `set()` normalizes for a Queryable */
 type SetValue<S> = InputSchema<InputSchema<InputSchema<S>>> extends infer N ? N extends EntityInterface ? SetRow<Denormalize<N>> : N extends {
     _denormalizeList(): infer L;
-} ? SetInput<Denormalize<N>> | SetInput<L> : SetInput<Denormalize<N>> : never;
+} ? 0 extends 1 & Denormalize<N> ? UntypedInput : SetInput<Denormalize<N>> | SetInput<L> : SetInput<Denormalize<N>> : never;
 /** Query normalizes with its inner schema; its process() output is not input
  *
  * Applied three times in SetValue to unwrap nested Queries (TS 4.0 has no recursive aliases)
@@ -387,6 +387,13 @@ type InputSchema<S> = S extends ({
     process(...args: any): any;
     pk?: never;
 }) ? Sch : S;
+/** One untyped item (like Scalar's) or a list, whose elements stay unchecked: Entities also take their ids
+ *
+ * Not an updater function, as push and remove never run it: only functions have Symbol.hasInstance */
+type UntypedInput = {
+    readonly [k: string]: any;
+    readonly [Symbol.hasInstance]?: never;
+};
 /** Raw input for a denormalized value, like a Collection's list or a Union's row */
 type SetInput<T> = 0 extends 1 & T ? any : [
     T
@@ -534,8 +541,8 @@ type NoCall = readonly [
 type KeepUnion<A> = A | {
     readonly [K in keyof A]: never;
 };
-/** Args of an endpoint whose schema adds to a list (like Collection.push) and whose
- * body can be a list (like RestEndpoint.push); NoCall for every other endpoint
+/** Args of an endpoint whose schema changes a list's items (like Collection.push or remove) and
+ * whose body can be a list (like RestEndpoint.push or remove); NoCall for every other endpoint
  *
  * ListBody: true for the signatures with a list body, false for the rest */
 type AdderArgs<E extends (...args: any) => any, ListBody extends boolean> = E extends {
@@ -553,6 +560,16 @@ type SchemaResult<E extends (...args: any) => any> = E extends {
 } ? [
     S
 ] extends [undefined | null] ? ResolveType<E> : Denormalize<S> : ResolveType<E>;
+/** Resolved value of a (union member) endpoint called with a list as its last argument
+ *
+ * Without a `body` member that list may not be a list of items, so a typed response decides: a list,
+ * one item, or either when it can be both. A response type that says nothing, being empty or fitting any list, keeps the list.
+ * A RestEndpoint's response type can't tell: push takes process() from its list, which may give a page */
+type ListBodyResult<E extends (...args: any) => any> = E extends {
+    schema: {
+        _denormalizeList(): infer L;
+    };
+} ? 'body' extends keyof E ? L : [Exclude<ResolveType<E>, void | null>] extends [never] ? L : Exclude<ResolveType<E>, void | null> extends infer R ? R extends readonly any[] ? L : any[] extends R ? L : SchemaResult<E> : never : SchemaResult<E>;
 interface ControllerFetch {
     /**
      * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
@@ -562,15 +579,12 @@ interface ControllerFetch {
     /**
      * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
      *
-     * A list body on a schema that adds to a list (like Collection.push) resolves a list.
+     * A list body on a schema that changes a list's items (like Collection.push or remove) resolves a list,
+     * unless a custom Endpoint's response is typed as one item.
      * The body is the last argument, after at most one params argument.
      * @see https://dataclient.io/docs/api/Controller#fetch
      */
-    <E extends (...args: any) => any>(endpoint: E, ...args: AdderArgs<E, true>): Promise<E extends {
-        schema: {
-            _denormalizeList(): infer L;
-        };
-    } ? L : SchemaResult<E>>;
+    <E extends (...args: any) => any>(endpoint: E, ...args: AdderArgs<E, true>): Promise<ListBodyResult<E>>;
     /**
      * Fetches the endpoint with given args, updating the Reactive Data Client cache with the response or error upon completion.
      * @see https://dataclient.io/docs/api/Controller#fetch

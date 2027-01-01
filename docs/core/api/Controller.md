@@ -746,8 +746,9 @@ takes the input of the schema it wraps, since `set()` normalizes that schema rat
 ctrl.set(TodoResource.getList.schema, [{ id: '5', completed: true }]);
 ```
 
-[Collection.push](/rest/api/Collection#push) and [unshift](/rest/api/Collection#unshift) take the Collection's args,
-which pick the lists to add to, and one row or a list of rows.
+[Collection.push](/rest/api/Collection#push), [unshift](/rest/api/Collection#unshift) and
+[remove](/rest/api/Collection#remove) take the Collection's args, which pick the lists to change, and one row or a list
+of rows.
 
 ```ts
 ctrl.set(TodoResource.getList.schema.push, { userId: '1' }, [
@@ -766,6 +767,7 @@ error. Only declared fields are accepted, so a key read by a
 :::
 
 Pass a function to derive the value from the stored one. This [prevents race conditions](https://react.dev/reference/react/useState#updating-state-based-on-the-previous-state).
+`push`, `unshift`, `remove` and `move` have no stored value to derive from, so they take rows and not a function.
 
 ```ts
 const id = '2';
