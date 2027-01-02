@@ -104,19 +104,86 @@ Immutable.Map {
 }
 `;
 
-exports[`Invalidate normalization normalizes already processed entities 1`] = `
+exports[`Invalidate normalization invalidates number pks within array 1`] = `
 {
-  "entities": {},
-  "entitiesMeta": {},
+  "entities": {
+    "MyEntity": {
+      "1": Symbol(INVALID),
+      "2": Symbol(INVALID),
+      "3": Symbol(INVALID),
+    },
+  },
+  "entitiesMeta": {
+    "MyEntity": {
+      "1": {
+        "date": 1557831718135,
+        "expiresAt": Infinity,
+        "fetchedAt": 0,
+      },
+      "2": {
+        "date": 1557831718135,
+        "expiresAt": Infinity,
+        "fetchedAt": 0,
+      },
+      "3": {
+        "date": 1557831718135,
+        "expiresAt": Infinity,
+        "fetchedAt": 0,
+      },
+    },
+  },
+  "indexes": {},
+  "result": [
+    "1",
+    "2",
+    "3",
+  ],
+}
+`;
+
+exports[`Invalidate normalization invalidates pks given by themselves 1`] = `
+{
+  "entities": {
+    "MyEntity": {
+      "1": Symbol(INVALID),
+    },
+  },
+  "entitiesMeta": {
+    "MyEntity": {
+      "1": {
+        "date": 1557831718135,
+        "expiresAt": Infinity,
+        "fetchedAt": 0,
+      },
+    },
+  },
   "indexes": {},
   "result": "1",
 }
 `;
 
-exports[`Invalidate normalization normalizes already processed entities 2`] = `
+exports[`Invalidate normalization invalidates pks given by themselves 2`] = `
 {
-  "entities": {},
-  "entitiesMeta": {},
+  "entities": {
+    "MyEntity": {
+      "1": Symbol(INVALID),
+      "2": Symbol(INVALID),
+    },
+  },
+  "entitiesMeta": {
+    "MyEntity": {
+      "1": {
+        "date": 1557831718135,
+        "expiresAt": Infinity,
+        "fetchedAt": 0,
+      },
+      "2": {
+        "date": 1557831718135,
+        "expiresAt": Infinity,
+        "fetchedAt": 0,
+      },
+    },
+  },
   "indexes": {},
   "result": [
     "1",
@@ -143,19 +210,6 @@ exports[`Invalidate normalization normalizes an object 1`] = `
   },
   "indexes": {},
   "result": "1",
-}
-`;
-
-exports[`Invalidate normalization normalizes number input within array (already processed pk) 1`] = `
-{
-  "entities": {},
-  "entitiesMeta": {},
-  "indexes": {},
-  "result": [
-    1,
-    2,
-    3,
-  ],
 }
 `;
 

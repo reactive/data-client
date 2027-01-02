@@ -209,12 +209,7 @@ Commonly used with [Controller.fetch](https://dataclient.io/vue/api/Controller#f
 - method: 'DELETE'
 - path: `path`
 - schema: [new Invalidate(schema)](https://dataclient.io/rest/api/Invalidate)
-- process:
-  ```ts
-  (value, params) {
-    return value && Object.keys(value).length ? value : params;
-  },
-  ```
+- process: see [resource().delete](./resource.vue.md#delete)
 
 ```typescript
 // DELETE //test.com/api/abc/xyz

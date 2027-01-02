@@ -768,20 +768,35 @@ PostResource.delete({ group: 'react', id: '1' });
 
 Commonly used with [Controller.fetch](/docs/api/Controller#fetch)
 
-#### Response
+#### Response {#delete-response}
 
-```json
-{ "id": "xyz" }
+Any successful response removes the entity when the url parameters hold its [pk](./Entity.md#pk). They fill in what the
+response leaves out:
+
+| Response to `PostResource.delete({ group: 'react', id: '1' })` | Members used for the pk                                |
+| -------------------------------------------------------------- | ------------------------------------------------------ |
+| none, a string, or an array                                    | `{ group: 'react', id: '1' }`                          |
+| `{ "id": null, "message": "Post deleted" }`                    | `{ group: 'react', id: '1', message: 'Post deleted' }` |
+| `{ "id": "1", "title": "Hello" }`                              | `{ id: '1', title: 'Hello' }`                          |
+
+If the server answers a delete it did not complete with a success status, like `{ "success": false }`, throw from
+[process](./RestEndpoint.md#process) to keep the entity.
+
+The last path parameter sent names the entity, and those before it name its parents. The parameters aren't used when the
+pk would come from a parent's. In `/posts/:id/comments/:commentId`, when the comment's pk is `id`, the path's `id` is the
+post's, and `commentId` isn't in the pk. Nothing is removed then, unless the response has the pk. Otherwise return it from
+[process](./RestEndpoint.md#process). Do so too when a custom `pk()` reads `args`, as it can get a parent's `id` from there:
+
+```ts
+export const CommentResource = resource({
+  path: '/posts/:id/comments/:commentId',
+  schema: Comment,
+}).extend({
+  delete: { process: (value, { commentId }) => ({ id: commentId }) },
+});
 ```
 
-Response should either be the [pk](./Entity.md#pk) as a string (like `'xyz'`). Or an object with the members needed to compute
-[Entity.pk](./Entity.md#pk) (like `{id: 'xyz'}`).
-
-If no response is provided, the `process` implementation will attempt to use the url parameters sent as an object to compute
-the [Entity.pk](./Entity.md#pk). This enables the default implementation to still work with no response, so long as standard
-arguments are used.
-
-This allows [Invalidate](./Invalidate.md) to remove the entity from the [entity table](/docs/concepts/normalization)
+For a [Union](./Union.md), a response that doesn't say its type removes the entity [found in the store](./Invalidate.md#with-union-schema).
 
 ### extend() {#extend}
 
